@@ -108,7 +108,7 @@ select pg_temp.ok((select referral_status(page_token)->>'share_status' = 'submit
 -- share_events: RLS on, no anon access.
 select pg_temp.ok((select relrowsecurity from pg_class where oid = 'public.share_events'::regclass), 'share_events RLS');
 select pg_temp.ok(not has_table_privilege('anon', 'public.share_events', 'select,insert'), 'share_events closed to anon');
-select pg_temp.ok(has_function_privilege('anon', 'public.submit_share(text,text)', 'execute'), 'anon can submit_share');
+select pg_temp.ok(not has_function_privilege('anon', 'public.submit_share(text,text)', 'execute') and has_function_privilege('service_role', 'public.submit_share(text,text)', 'execute'), 'submit_share is service_role only (#395)');
 
 -- Steps: record_step share kinds dedupe per (ref_code, step); old kinds unchanged.
 select pg_temp.ok((select (record_step(page_token, 'opened') ->> 'ref_code') = ref_code from c where who = 'vic'), 'record_step opened');
