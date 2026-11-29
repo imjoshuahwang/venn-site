@@ -1,12 +1,12 @@
 ---
 import Portal from '../../layouts/Portal.astro';
 import '../../components/portal/results/outcome.css';
-import { mailtoFor, refFor } from '../../lib/portal/stay-in-touch.ts';
+import { mailtoFor, refFor, safePath } from '../../lib/portal/stay-in-touch.ts';
 
 export const prerender = false;
 // Self-contained: ?id= (fixtures) or the signed-in applicant; ?back= and ?next= let #336 chain it into /demo.
 const id = Astro.locals.user?.id ?? Astro.url.searchParams.get('id') ?? 'demo-applicant';
-const safe = (v: string | null, d: string) => (v && v.startsWith('/') && !v.startsWith('//') ? v : d);
+const safe = safePath;
 const back = safe(Astro.url.searchParams.get('back'), '/portal');
 const next = safe(Astro.url.searchParams.get('next'), '/portal');
 ---

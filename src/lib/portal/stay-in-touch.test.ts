@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { refFor, subjectFor, bodyFor, mailtoFor, QUESTIONS } from './stay-in-touch.ts';
+import { refFor, subjectFor, bodyFor, mailtoFor, safePath, QUESTIONS } from './stay-in-touch.ts';
 
 test('ref is stable and exactly 4 digits', () => {
   for (const id of ['a1', 'f3b2c1d0-0000-4000-8000-000000000001', '', 'zzzz']) {
@@ -25,4 +25,9 @@ test('mailto carries encoded subject and body to the Venn team', () => {
   assert.ok(u.startsWith('mailto:contact@joinvenn.org?subject='));
   assert.ok(u.includes(encodeURIComponent(subjectFor(refFor('applicant-1')))));
   assert.ok(u.includes(encodeURIComponent(bodyFor())));
+});
+
+test('safePath keeps same-site paths and rejects open redirects', () => {
+  assert.equal(safePath('/demo', '/x'), '/demo');
+  for (const v of ['//evil.com', '/\\evil.com', 'https://evil.com', '/\t/evil.com', null, '']) assert.equal(safePath(v, '/x'), '/x');
 });

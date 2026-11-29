@@ -27,3 +27,8 @@ export function bodyFor(): string {
 export function mailtoFor(applicantId: string, to: string = VENN_TEAM): string {
   return `mailto:${to}?subject=${encodeURIComponent(subjectFor(refFor(applicantId)))}&body=${encodeURIComponent(bodyFor())}`;
 }
+
+/** Same-site path only: rejects //host, /\\host (browsers read it as //host) and control characters. */
+export function safePath(v: string | null, d: string): string {
+  return v && /^\/(?![/\\])/.test(v) && !/[\u0000-\u001f]/.test(v) ? v : d;
+}
