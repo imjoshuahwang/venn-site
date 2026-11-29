@@ -116,3 +116,7 @@ test('dual acceptance exposes both cohorts, others keep the single shape', () =>
   assert.deepEqual(b.result.cohorts.map((c: any) => [c.slug, c.seat_cap]), [['aws', 10], ['quadron', 20]]);
   assert.equal(seedDemo('cohort-aws', { minor: false }).result.cohorts, undefined);
 });
+
+test('no outcome letter greets a named student as "Dear Applicant"', () => {
+  for (const o of OUTCOMES) assert.doesNotMatch(seedDemo(o, { minor: false }).result.letter, /Dear Applicant/i);
+});

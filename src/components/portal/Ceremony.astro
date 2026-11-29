@@ -6,13 +6,13 @@ import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
 import { splitLetter } from '../../lib/portal/ceremony.mjs';
 import { lettersFor } from '../../data/reveal-letters';
+import { revealLetter } from '../../data/reveal-letter';
 import { SHARE_TEXT, cohortLine, intentUrl } from '../../lib/portal/letter-share';
 const { result, replay = false } = Astro.props;
-const { headline, body } = splitLetter(result.letter);
+const { body } = splitLetter(result.letter);
 const isCohort = result.outcome === 'cohort';
 const cohorts: { slug: string; name: string; seatCap?: number | null }[] = isCohort ? (result.cohorts?.length ? result.cohorts : [{ slug: 'cohort', name: result.cohortName ?? 'Your cohort' }]) : [];
-const lead = isCohort ? cohorts.map((c) => c.name).join(' and ') : result.outcome === 'peer' ? 'Your peer match is ready.' : body[0] ?? '';
-const rest = isCohort || result.outcome === 'peer' ? [] : body.slice(1);
+const reveal = revealLetter({ outcome: result.outcome, firstName: result.firstName, cohorts });
 const answerCta = isCohort ? 'Continue' : result.outcome === 'peer' ? 'See my match' : 'Go to my portal';
 const letters = cohorts.map((c) => ({ c, slides: lettersFor(c.slug, { seatCap: c.seatCap }) }));
 const shareNames = cohorts.map((c) => c.name.replace(/ Fall Cohort 2026$/, ''));
@@ -21,8 +21,11 @@ const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outco
 <div data-ceremony data-config={config} data-outcome={result.outcome}>
   <SlideDeck label="Your result">
     <Slide title="Your Fall '26 Result" cta="Open" />
-    <Slide title={headline} lead={lead} cta={answerCta}>
-      {rest.map((p) => <p>{p}</p>)}
+    <Slide title={reveal.headline} lead={reveal.greeting} cta={answerCta} data-reveal={reveal.tone}>
+      <div class="reveal-logos" data-reveal-logos>
+        {reveal.logos.map((l, i) => <>{i > 0 && <span class="reveal-x" aria-hidden="true">+</span>}<img src={l.src} alt={l.alt} height="32" /></>)}
+      </div>
+      {reveal.paragraphs.map((p) => <p>{p}</p>)}
     </Slide>
     {letters.map(({ c, slides }) => slides ? slides.map((l) => (
       <Slide title={l.title} lead={l.lead} cta={l.cta}>
@@ -52,6 +55,18 @@ const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outco
   <canvas class="celebrate" data-celebrate aria-hidden="true"></canvas>
 </div>
 <style is:global>
+  [data-ceremony] [data-reveal] { background: radial-gradient(60% 40% at 15% 8%, rgba(31,169,113,.22), transparent 70%), radial-gradient(60% 40% at 90% 95%, rgba(47,107,255,.18), transparent 70%); }
+  [data-ceremony] [data-reveal] h1 { font-size: clamp(2.25rem, 11vw, 4rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
+  [data-ceremony] [data-reveal] p { margin: 0 0 var(--sp-12); font-size: var(--fs-17); }
+  [data-ceremony] .reveal-logos { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-16); margin-bottom: var(--sp-16); }
+  [data-ceremony] .reveal-logos img { height: 32px; width: auto; max-width: 40vw; object-fit: contain; }
+  [data-ceremony] .reveal-x { font-size: var(--fs-17); color: var(--muted); }
+  @keyframes reveal-pop { 0% { opacity: 0; transform: scale(.82) translateY(24px); } 60% { transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ceremony] [data-reveal][data-pos="current"] .inner { animation: reveal-pop var(--dur-4) var(--ease-spring) both; }
+    [data-ceremony] [data-reveal="win"][data-pos="current"] h1 { animation: reveal-pop var(--dur-5) var(--ease-spring) var(--dur-1) both; }
+  }
+  [data-ceremony] .linklike:focus-visible, [data-ceremony] [data-next]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .celebrate { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 40; pointer-events: none; }
   [data-ceremony] .deck .slide:first-of-type .inner { transition: opacity var(--dur-slide) var(--ease), transform var(--dur-slide) var(--ease); }
   [data-ceremony] .deck[data-opening] .slide[data-pos="current"] .inner { opacity: .35; transform: scale(.94); }

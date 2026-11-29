@@ -11,7 +11,7 @@ if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 const q = Astro.url.searchParams;
 const outcome = q.get('outcome') ?? 'network_waitlist';
 const state = q.get('state') ?? 'ready';
-const letter = state === 'empty' ? null : `Dear Applicant,\n\nThank you for the care you put into your application. This fixture letter stands in for the one the team writes for you.\n\nThe Venn team`;
+const letter = state === 'empty' ? null : `Dear Maya,\n\nThank you for the care you put into your application. This fixture letter stands in for the one the team writes for you.\n\nThe Venn team`;
 // Peer states: not-tapped (default), waiting, both-down. `fail=1` makes the tap error; `mutual=1` makes the tap complete the pair.
 const peerState = state === 'waiting' ? 'waiting' : state === 'both-down' ? 'both' : 'none';
 const peerEndpoint = '/portal/dev/peer-down?' + (q.get('fail') ? 'fail=1' : q.get('mutual') ? 'mutual=1' : '');

@@ -48,7 +48,7 @@ async function openSeal(page) {
   await current(page).getByRole('button', { name: 'Open' }).click();
 }
 
-for (const [outcome, answer, partners] of [['cohort-aws', /You are in|Dear Applicant/, ['AWS']], ['cohort-quadron', /You are in|Dear Applicant/, ['Quadron']], ['cohort-both', /You are in|Dear Applicant/, ['AWS', 'Quadron']]]) {
+for (const [outcome, answer, partners] of [['cohort-aws', /You are in the .* Fall 2026/, ['AWS']], ['cohort-quadron', /You are in the .* Fall 2026/, ['Quadron']], ['cohort-both', /You are in the .* Fall 2026/, ['AWS', 'Quadron']]]) {
   test(`${outcome}: seal, pause, celebration, answer first, letter slots`, async () => {
     const { ctx, page, errors, external } = await open(outcome);
     await page.waitForTimeout(300);
@@ -60,6 +60,8 @@ for (const [outcome, answer, partners] of [['cohort-aws', /You are in|Dear Appli
     const first = await current(page).innerText();
     assert.match(first, answer, 'first slide after the open answers "Am I in?"');
     for (const p of partners) assert.match(first, new RegExp(p));
+    assert.match(first, /^Maya,/m, 'greets by first name');
+    assert.deepEqual(await current(page).locator('[data-reveal-logos] img').evaluateAll((els) => els.map((e) => e.alt)), ['Venn', ...partners], 'Venn logo first, partners beside it');
     await page.locator('[data-celebrate][data-state="done"]').waitFor({ timeout: 6000 });
     const gaps = await page.evaluate(() => window.__gaps.slice(5).sort((a, b) => a - b));
     assert.ok(gaps[Math.floor(gaps.length * 0.95)] < 50, `rAF gap p95 ${gaps[Math.floor(gaps.length * 0.95)]}ms`);
@@ -89,6 +91,8 @@ test('reduced motion skips the confetti', async () => {
   await openSeal(page);
   await page.locator('[data-celebrate][data-state="skipped"]').waitFor({ timeout: 3000 });
   assert.match(await current(page).innerText(), /AWS/);
+  assert.equal(await current(page).locator('[data-reveal-logos] img').first().getAttribute('alt'), 'Venn');
+  assert.equal(await current(page).locator('.inner').evaluate((e) => getComputedStyle(e).animationName), 'none', 'static reveal, no pop animation');
   assert.equal(await page.locator('[data-celebrate][data-state="running"]').count(), 0);
   assert.deepEqual(errors, []);
   await ctx.close();
