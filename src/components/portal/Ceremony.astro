@@ -19,7 +19,8 @@ const dual = isCohort ? dualLetters(cohorts, { danEmail: DAN_EMAIL }) : null;
 const answerCta = isCohort ? 'Continue' : result.outcome === 'peer' ? 'See my match' : 'Go to my portal';
 const letters = cohorts.map((c) => ({ c, slides: lettersFor(c.slug, { seatCap: c.seatCap, danEmail: DAN_EMAIL }) }));
 const shareNames = cohorts.map((c) => c.name.replace(/ Fall Cohort 2026$/, ''));
-const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id, outcome: result.outcome, viewedAt: result.viewedAt, doneAt: result.doneAt, replay, accents: cohorts.map((c) => c.slug), celebrateAt: steps.map((_, i) => i + 1) });
+const introEnv = import.meta.env.PUBLIC_REVEAL_INTRO ?? null;
+const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: result.id, outcome: result.outcome, viewedAt: result.viewedAt, doneAt: result.doneAt, replay, accents: cohorts.map((c) => c.slug), celebrateAt: steps.map((_, i) => i + 1) });
 ---
 <div data-ceremony data-config={config} data-outcome={result.outcome}>
   <SlideDeck label="Your result">
@@ -81,6 +82,7 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
       </Slide>
     )}
   </SlideDeck>
+  <div class="intro" data-intro hidden aria-live="polite"><div class="intro-text" data-intro-text></div><p class="intro-close" data-intro-close></p><button type="button" class="intro-skip" data-intro-skip hidden>Tap to skip</button></div>
   <canvas class="celebrate" data-celebrate aria-hidden="true"></canvas>
 </div>
 <style is:global>
@@ -153,6 +155,21 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
     [data-ceremony] [data-reveal][data-pos="current"] .inner { animation: reveal-pop var(--dur-4) var(--ease-spring) both; }
     [data-ceremony] [data-reveal="win"][data-pos="current"] h1 { animation: reveal-pop var(--dur-5) var(--ease-spring) var(--dur-1) both; }
   }
+  /* Dark intro (#359): same font as the letters, white on near-black, above the confetti canvas. */
+  [data-ceremony] .intro { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-24); padding: var(--sp-24) var(--sp-24) 18vh; background: #0b0b0d; color: #fff; font-family: var(--font); opacity: 0; transition: opacity var(--ms, 600ms) ease; }
+  [data-ceremony] .intro[hidden] { display: none; }
+  [data-ceremony] .intro[data-dark] { opacity: 1; }
+  [data-ceremony] .intro[data-leaving] { opacity: 0; }
+  [data-ceremony] .intro-text { width: min(34rem, 100%); margin: 0 auto; display: grid; gap: var(--sp-16); transition: transform var(--lift, 900ms) var(--ease-out, ease), opacity var(--lift, 900ms) ease; }
+  [data-ceremony] .intro-text p { margin: 0; font-size: clamp(1.125rem, 4.6vw, 1.5rem); line-height: 1.35; font-weight: var(--fw-600); opacity: 0; transition: opacity var(--fade, 1500ms) ease; }
+  [data-ceremony] .intro-text p[data-on] { opacity: 1; }
+  [data-ceremony] .intro-close { position: absolute; right: var(--sp-24); bottom: 10vh; margin: 0; max-width: calc(100% - 2 * var(--sp-24)); text-align: right; font-size: clamp(1.5rem, 7vw, 2.5rem); font-weight: 800; letter-spacing: -0.03em; opacity: 0; transition: opacity var(--fade, 1500ms) ease, transform var(--lift, 900ms) var(--ease-out, ease); }
+  [data-ceremony] .intro-close[data-on] { opacity: 1; }
+  [data-ceremony] .intro[data-lifting] .intro-text, [data-ceremony] .intro[data-lifting] .intro-close { transform: translateY(-14vh); opacity: 0; }
+  [data-ceremony] .intro-skip { position: absolute; left: 50%; bottom: var(--sp-16); translate: -50% 0; min-height: 44px; padding: 0 var(--sp-16); border: 0; background: none; font: inherit; font-size: var(--fs-15); color: rgba(255,255,255,.7); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  [data-ceremony] .intro-skip[hidden] { display: none; }
+  @keyframes mail-in { 0% { opacity: 0; transform: translateY(48px) scale(.94); } 100% { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) { [data-ceremony][data-arrive] .deck .slide:first-of-type .inner { animation: mail-in var(--dur-5) var(--ease-spring) both; } }
   [data-ceremony] .linklike:focus-visible, [data-ceremony] [data-next]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .celebrate { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 40; pointer-events: none; }
   [data-ceremony] .deck .slide:first-of-type .inner { transition: opacity var(--dur-slide) var(--ease), transform var(--dur-slide) var(--ease); }
@@ -175,9 +192,10 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
   import { shareStart, shareReturn, type BoomState } from '../../lib/portal/share-boom';
   import { reducedMotion } from '../../lib/portal/motion';
   import { renderLetterCard } from '../../lib/portal/letter-share';
+  import { introPlan, introSpeed } from '../../lib/portal/stood-out.mjs';
 
   const root = document.querySelector<HTMLElement>('[data-ceremony]')!;
-  const cfg = JSON.parse(root.dataset.config!) as { id: number; outcome: string; viewedAt: string | null; doneAt: string | null; replay: boolean; accents: string[]; shareNames: string[]; celebrateAt: number[] };
+  const cfg = JSON.parse(root.dataset.config!) as { introEnv: string | null; id: number; outcome: string; viewedAt: string | null; doneAt: string | null; replay: boolean; accents: string[]; shareNames: string[]; celebrateAt: number[] };
   const deck = root.querySelector<HTMLElement>('[data-deck]')!;
   const canvas = root.querySelector<HTMLCanvasElement>('[data-celebrate]')!;
   const reduced = reducedMotion();
@@ -188,6 +206,44 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
     if (!r.ok) throw new Error(action);
   };
   const c = createCeremony({ result: { id: cfg.id, outcome: cfg.outcome, viewedAt: cfg.viewedAt, doneAt: cfg.doneAt }, setup: { consent: true, parent: true, phone: true }, reduced, api: { markViewed: () => post('viewed'), finishCeremony: () => post('finish') } });
+
+
+  // Dark intro (#359): plays before the sealed card, then the mail arrives. ?intro=fast|full|off beats PUBLIC_REVEAL_INTRO.
+  const introEl = root.querySelector<HTMLElement>('[data-intro]')!;
+  const plan = introPlan({ outcome: cfg.outcome, speed: introSpeed(location.search, cfg.introEnv ?? undefined), reduced, replay: cfg.replay });
+  if (plan.kind === 'none') root.dataset.intro = 'done';
+  else {
+    root.dataset.intro = 'playing';
+    const text = introEl.querySelector<HTMLElement>('[data-intro-text]')!;
+    const close = introEl.querySelector<HTMLElement>('[data-intro-close]')!;
+    const skip = introEl.querySelector<HTMLButtonElement>('[data-intro-skip]')!;
+    const paras = plan.paragraphs.map((t) => { const p = document.createElement('p'); p.textContent = t; text.append(p); return p; });
+    close.textContent = plan.closing ?? '';
+    introEl.style.setProperty('--fade', `${plan.fadeMs}ms`);
+    introEl.style.setProperty('--lift', `${plan.liftMs}ms`);
+    introEl.style.setProperty('--ms', `${plan.leaveMs}ms`);
+    introEl.hidden = false;
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      timers.forEach(clearTimeout);
+      root.dataset.arrive = '';
+      introEl.dataset.leaving = '';
+      setTimeout(() => { introEl.hidden = true; root.dataset.intro = 'done'; }, plan.leaveMs);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => { introEl.dataset.dark = ''; }));
+    for (const s of plan.steps) {
+      if (s.name === 'text') paras.forEach((p, i) => at(plan.paragraphStartsMs[i], () => { p.dataset.on = ''; }));
+      if (s.name === 'closing') at(s.at, () => { close.dataset.on = ''; });
+      if (s.name === 'lift') at(s.at, () => { introEl.dataset.lifting = ''; });
+      if (s.name === 'arrive') at(s.at, end);
+    }
+    at(plan.skipAfterMs, () => { skip.hidden = false; });
+    skip.addEventListener('click', end);
+  }
 
   // Weighted pause: the seal dims and shrinks for 700ms before the deck opens. A tap or Enter on the seal goes through here.
   let opened = false, opening = false, replaying = false;
