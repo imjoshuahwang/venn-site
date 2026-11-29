@@ -8,7 +8,7 @@ import Ceremony from '../../components/portal/Ceremony.astro';
 import { getCeremonyData, stubMode } from '../../lib/portal/ceremony-data';
 import { initialScreen } from '../../lib/portal/ceremony.mjs';
 import { getConsentState } from '../../lib/portal/api';
-import { loadHome } from '../../lib/portal/home';
+import { loadHome, resultCardHref } from '../../lib/portal/home';
 import { CONSENT_VERSION } from '../../data/consent';
 import { nextStepsFor } from '../../data/next-steps';
 import { getMyMatch } from '../../lib/portal/match-rpc';
@@ -40,7 +40,7 @@ const failed = ceremony.status === 'error' || consentFailed;
 const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatch(Astro.locals.supabase).then((m) => !!m?.status && ['approved', 'revealed', 'requested', 'accepted'].includes(m.status), () => false);
 ---
 <Portal title="Your Venn home">
-  {inCeremony ? <Ceremony result={replay ? { ...ceremony.result, viewedAt: ceremony.result.viewedAt ?? ceremony.result.doneAt } : ceremony.result} setup={setup} replay={replay} /> : failed ? (
+  {inCeremony ? <Ceremony after={Astro.url.searchParams.get('next') === 'logistics' && ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? '/portal/logistics' : undefined} result={replay ? { ...ceremony.result, viewedAt: ceremony.result.viewedAt ?? ceremony.result.doneAt } : ceremony.result} setup={setup} replay={replay} /> : failed ? (
     <SlideDeck label="Home"><Slide title="We could not load this page." lead="That one is on us. Give it another go in a moment." cta=""><form method="get" action="/portal"><button class="btn" type="submit" data-retry>Try again</button></form></Slide></SlideDeck>
   ) : none ? (
     <SlideDeck label="Home"><Slide title="We could not find a result for you." lead={`Nothing turned up for ${email}. If you applied with another address, sign in with that one.`} cta="">
@@ -49,12 +49,11 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
   ) : (
     <SlideDeck label="Home" data-home>
       <Slide title="Your results are here." lead={ceremony.status === 'ok' && ceremony.result.cohortName ? ceremony.result.cohortName : 'Read your letter, then see what comes next.'} cta="">
+        {ceremony.status === 'ok' && <a class="result-card" href={resultCardHref(ceremony.result)} data-result-card><strong>Your Venn Fall 2026 result is out</strong></a>}
         <div class="actions" data-home>
           <a class="btn" href="/portal/result">View your results</a>
           {hasMatchLink && <a class="btn btn-ghost" href="/portal/match" data-match-link>Your match</a>}
           <a class="btn btn-ghost" href="/portal/next-steps" data-next-step>Next: {ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? nextStepsFor(null).steps[0] : 'what to do from here'}</a>
-          {ceremony.status === 'ok' && <a class="btn btn-ghost" href="/portal?replay=1" data-watch-again>Watch again</a>}
-          <a class="btn btn-ghost" href="/portal/consent">Review consent</a>
           {inDemo && <a class="btn btn-ghost" href="/demo" data-demo-back>Back to the demo</a>}
         </div>
         <p class="hub-note" data-hub-note>This is your portal, and you can always come back to it at joinvenn.org/portal for your results, your next steps and anything new from Venn.</p>
@@ -62,3 +61,7 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
     </SlideDeck>
   )}
 </Portal>
+<style is:global>
+  .result-card { display: flex; flex-direction: column; gap: var(--sp-4); width: 100%; padding: var(--sp-24); border-radius: var(--r-20); background: var(--green); color: var(--ink); text-decoration: none; }
+  .result-card strong { font-size: var(--fs-22); line-height: 1.15; }
+</style>

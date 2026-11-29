@@ -1,0 +1,71 @@
+---
+// Logistics and legal (#345): five deep questions, one per slide, then (under 18) a consent step with a parent link, then Gmail compose.
+import SlideDeck from './slides/SlideDeck.astro';
+import Slide from './slides/Slide.astro';
+import { LOGISTICS_QUESTIONS } from '../../data/next-steps';
+const { name = '', minor = false } = Astro.props as { name?: string; minor?: boolean };
+const cfg = JSON.stringify({ name, minor, questions: LOGISTICS_QUESTIONS.map((x) => x.q) });
+---
+<div data-logistics data-config={cfg}>
+  <SlideDeck label="Logistics and legal">
+    {LOGISTICS_QUESTIONS.map((x) => (
+      <Slide title={x.q} lead={x.hint} cta="Next" data-q={x.id}>
+        <textarea name={x.id} rows="6" maxlength="1500" aria-label={x.q}></textarea>
+      </Slide>
+    ))}
+    {minor && (
+      <Slide title="Does a parent or guardian agree?" lead="You are under 18, so a parent or guardian needs to say yes before you work with Venn. We will email them a short link to review and sign." cta="Send them the link" data-consent>
+        <label class="choice tick"><input type="checkbox" name="consent_yes" /><span>Yes, my parent or guardian agrees</span></label>
+        <input name="parent_email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" aria-label="parent or guardian email" placeholder="parent@email.com" />
+      </Slide>
+    )}
+    <Slide title="Send it to Venn." lead="This opens Gmail with your answers already written, and your mentor copied. Read it over, then press send." cta="" data-final>
+      <div class="actions">
+        <a class="btn" data-compose target="_blank" rel="noopener" href="#">Email this to Venn</a>
+        <a class="btn btn-ghost" href="/portal">Back to your home</a>
+      </div>
+    </Slide>
+  </SlideDeck>
+</div>
+<script>
+  import { composeUrl, ccFromEnv } from '../../lib/portal/compose';
+  const root = document.querySelector<HTMLElement>('[data-logistics]')!;
+  const cfg = JSON.parse(root.dataset.config!) as { name: string; minor: boolean; questions: string[] };
+  const deck = root.querySelector<HTMLElement>('[data-deck]')!;
+  const link = root.querySelector<HTMLAnchorElement>('[data-compose]')!;
+  const areas = [...root.querySelectorAll<HTMLTextAreaElement>('textarea')];
+  const refresh = () => { link.href = composeUrl({ name: cfg.name, cc: ccFromEnv(), answers: areas.map((t, i) => ({ q: cfg.questions[i], a: t.value })) }); };
+  deck.addEventListener('input', refresh);
+  refresh();
+  const consent = root.querySelector<HTMLElement>('[data-consent]');
+  if (consent) {
+    const idx = [...deck.querySelectorAll('[data-slide]')].indexOf(consent);
+    const err = consent.querySelector<HTMLElement>('[data-err]')!;
+    let sentTo = '';
+    deck.addEventListener('deck:before', async (e) => {
+      if ((e as CustomEvent<{ index: number }>).detail.index !== idx) return;
+      e.preventDefault();
+      const yes = consent.querySelector<HTMLInputElement>('[name=consent_yes]')!.checked;
+      const email = consent.querySelector<HTMLInputElement>('[name=parent_email]')!.value.trim();
+      if (!yes) { err.textContent = 'Tick the box once your parent or guardian has said yes.'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Type your parent or guardian\'s email.'; return; }
+      if (email.toLowerCase() === sentTo) { err.textContent = ''; deck.dispatchEvent(new CustomEvent('deck:goto', { detail: idx + 1 })); return; }
+      const btn = consent.querySelector<HTMLButtonElement>('[data-next]')!;
+      btn.disabled = true;
+      const r = await fetch('/portal/mou/minor/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'send', parentEmail: email }) }).catch(() => null);
+      btn.disabled = false;
+      if (!r?.ok) { err.textContent = r ? ((await r.json().catch(() => ({}))).error ?? 'That did not send. Try again.') : 'No connection. Try again.'; return; }
+      sentTo = email.toLowerCase();
+      err.textContent = '';
+      deck.dispatchEvent(new CustomEvent('deck:goto', { detail: idx + 1 }));
+    });
+  }
+</script>
+<style is:global>
+  [data-logistics] .deck textarea { border: 1px solid var(--line); border-radius: var(--r-12); padding: var(--sp-12); }
+  [data-logistics] .deck .choice.tick { gap: var(--sp-12); min-height: 56px; padding: 0 var(--sp-16); border-radius: var(--r-20); }
+  [data-logistics] .deck .choice.tick input { position: static; opacity: 1; pointer-events: auto; flex: none; appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin: 0; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--ink); background: var(--white) center / 18px no-repeat; cursor: pointer; }
+  [data-logistics] .deck .choice.tick input:checked { background-color: var(--green); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3 9.5l4 4 8-9' fill='none' stroke='%2318181a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  [data-logistics] .deck .choice.tick input::after { content: ''; position: absolute; inset: -10px; }
+  [data-logistics] .deck .choice.tick input { position: relative; }
+</style>

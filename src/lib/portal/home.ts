@@ -17,3 +17,9 @@ export async function loadHome({ ceremony, consent }: Deps) {
   const redirectToConsent = !consentFailed && !!k.r?.data?.application && k.r.data.done === false;
   return { ceremony: c, consentFailed, redirectToConsent };
 }
+
+/** Link for the green result card on the home page: replays the slideshow, then accepted students go on to Logistics and legal (#345). */
+export function resultCardHref(result: { outcome?: string } | null | undefined): string | null {
+  if (!result) return null;
+  return result.outcome === 'cohort' ? '/portal?replay=1&next=logistics' : '/portal?replay=1';
+}

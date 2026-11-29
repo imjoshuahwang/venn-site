@@ -70,3 +70,12 @@ export const NEXT_STEPS: Record<string, NextStepsConfig> = {
 export function nextStepsFor(partner: string | null | undefined): NextStepsConfig {
   return partner != null && Object.hasOwn(NEXT_STEPS, partner) ? NEXT_STEPS[partner] : NEXT_STEPS.venn;
 }
+
+// Logistics and legal (#345): five guiding questions, one per slide, each a textarea.
+export const LOGISTICS_QUESTIONS: { id: string; q: string; hint: string }[] = [
+  { id: 'want', q: 'What do you want to do?', hint: 'The thing you hope to build or run this fall, in your own words.' },
+  { id: 'about', q: 'Tell me more about what you do.', hint: 'Your organization or project: who is in it, what you make, what you are proudest of so far.' },
+  { id: 'why', q: 'Why does this matter to you?', hint: 'What made you start, and what would it mean to you if this worked?' },
+  { id: 'stuck', q: 'What is the hardest part right now?', hint: 'Where you are stuck, or what keeps you up at night about it.' },
+  { id: 'help', q: 'What would great help from Venn look like?', hint: 'Picture the end of the fall. What did we do that made the difference?' },
+];
