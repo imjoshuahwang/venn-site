@@ -1,5 +1,5 @@
 import { parentEmailDiffers } from './minor-mou.ts';
-import { type Store } from './ratelimit.ts';
+import { memoryStore, type Store } from './ratelimit.ts';
 
 /** Parent-link mails one student may trigger per hour, whatever the addresses. */
 export const PARENT_MAIL_LIMIT = 3;
@@ -11,3 +11,6 @@ export async function guardParentMail(a: { userId: string; studentEmail: string;
   if (e.length > 254 || /[\r\n,;<>]/.test(e) || !parentEmailDiffers(a.studentEmail, e)) return 'invalid';
   return (await (typeof a.store === 'function' ? a.store() : a.store).hit(`parent_mail:user:${a.userId}`, WINDOW_SECONDS)) > PARENT_MAIL_LIMIT ? 'limited' : 'ok';
 }
+
+/** Dev demo sessions have no service role; they share one in-process store so the limit still applies. */
+export const demoStore = memoryStore();

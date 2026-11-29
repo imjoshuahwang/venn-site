@@ -3,8 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import { sameSite } from '../../../../lib/portal/same-site.ts';
 import { parseSignBody } from '../../../../lib/portal/minor-mou.ts';
 import { sendParentLink } from '../../../../lib/portal/mail.ts';
-import { guardParentMail } from '../../../../lib/portal/parent-guard.ts';
-import { memoryStore, rpcStore } from '../../../../lib/portal/ratelimit.ts';
+import { guardParentMail, demoStore } from '../../../../lib/portal/parent-guard.ts';
+import { rpcStore } from '../../../../lib/portal/ratelimit.ts';
 
 export const prerender = false;
 const json = (status: number, body: unknown = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -28,7 +28,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
   if (body?.action === 'send') {
     const email = String(body.parentEmail ?? '').trim();
     const svc = locals.demo ? locals.supabase : createClient(import.meta.env.PUBLIC_SUPABASE_URL, import.meta.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-    const verdict = await guardParentMail({ userId: locals.user.id, studentEmail: locals.user.email ?? '', parentEmail: email, store: locals.demo ? memoryStore() : rpcStore(svc, { failClosed: true }) });
+    const verdict = await guardParentMail({ userId: locals.user.id, studentEmail: locals.user.email ?? '', parentEmail: email, store: locals.demo ? demoStore : rpcStore(svc, { failClosed: true }) });
     if (verdict === 'invalid') return json(400, { error: 'Use a parent or guardian email that is not your own.' });
     if (verdict === 'limited') return json(429, { error: 'Too many links sent. Try again in an hour.' });
     const { data: token, error } = await svc.rpc('request_parent_consent', { p_user_id: locals.user.id, p_parent_email: email });

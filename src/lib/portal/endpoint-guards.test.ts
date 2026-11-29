@@ -47,3 +47,10 @@ test('minor mou send: a valid parent email reaches the consent RPC (the limit it
   assert.notEqual(res.status, 429);
   assert.deepEqual(sb.calls, ['request_parent_consent']);
 });
+test('minor mou send: the fourth link in an hour is 429 and mints nothing more', async () => {
+  const sb = spy();
+  const call = () => minorApi({ request: req(JSON.stringify({ action: 'send', parentEmail: 'mom@example.com' }), 'https://joinvenn.org'), locals: { user: { id: 'limit-user', email: 'k@example.org' }, supabase: sb, demo: true } } as never) as Promise<Response>;
+  for (let i = 0; i < 3; i++) assert.notEqual((await call()).status, 429);
+  assert.equal((await call()).status, 429);
+  assert.equal(sb.calls.length, 3);
+});

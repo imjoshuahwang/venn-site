@@ -3,8 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import { getConsentState } from '../../lib/portal/api.ts';
 import { sendParentLink } from '../../lib/portal/mail.ts';
 import { sameSite } from '../../lib/portal/same-site.ts';
-import { guardParentMail } from '../../lib/portal/parent-guard.ts';
-import { memoryStore, rpcStore } from '../../lib/portal/ratelimit.ts';
+import { guardParentMail, demoStore } from '../../lib/portal/parent-guard.ts';
+import { rpcStore } from '../../lib/portal/ratelimit.ts';
 import { CONSENT_VERSION } from '../../data/consent.ts';
 
 export const prerender = false;
@@ -17,7 +17,7 @@ export const POST: APIRoute = async ({ locals, request, redirect }) => {
   if (!state?.minor) return new Response(null, { status: 403 });
   const mkSvc = () => locals.demo ? locals.supabase : createClient(import.meta.env.PUBLIC_SUPABASE_URL, import.meta.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
   let svc: ReturnType<typeof mkSvc> | undefined;
-  const verdict = await guardParentMail({ userId: locals.user.id, studentEmail: locals.user.email ?? '', parentEmail: email, store: () => { svc = mkSvc(); return locals.demo ? memoryStore() : rpcStore(svc, { failClosed: true }); } });
+  const verdict = await guardParentMail({ userId: locals.user.id, studentEmail: locals.user.email ?? '', parentEmail: email, store: () => { svc = mkSvc(); return locals.demo ? demoStore : rpcStore(svc, { failClosed: true }); } });
   if (verdict === 'invalid') return redirect('/portal?parent=invalid', 303);
   if (verdict === 'limited') return redirect('/portal?parent=error', 303);
   const { data: token, error } = await svc!.rpc('request_parent_consent', { p_user_id: locals.user.id, p_parent_email: email });
