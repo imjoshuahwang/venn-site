@@ -12,7 +12,7 @@ const views = ([] as any[]).concat(view ?? []).filter((v) => v?.card?.firstName)
   <SlideDeck label="Your result">
     {views.map((v, i) => (
       <Slide title="Your match." lead="" cta="" data-peer-slide>
-        <div class="pm" data-peer data-match={v.matchId} data-endpoint={endpoint} data-stage={v.stage} data-i={i} data-tiles={JSON.stringify(PEER_MATCH.tiles)} data-last={i === views.length - 1 ? '1' : '0'}>
+        <div class="pm" data-peer data-match={v.matchId} data-endpoint={endpoint} data-stage={v.stage} data-i={i} data-tiles={PEER_MATCH.tiles.join('|')} data-last={i === views.length - 1 ? '1' : '0'}>
           <div class="pm-pair" data-pair>
             <div class="pm-half l"><b>You</b><span>{thing}</span></div>
             <div class="pm-half r" aria-live="polite"><span data-spin>{PEER_MATCH.tiles[0]}</span><b data-who hidden>{v.card.firstName}</b></div>
@@ -23,7 +23,7 @@ const views = ([] as any[]).concat(view ?? []).filter((v) => v?.card?.firstName)
           </div>
           <div class="pm-ask" data-ask hidden>
             <button class="btn" type="button" data-down>{PEER_MATCH.ask}</button>
-            <p class="pm-check" data-check hidden><span aria-hidden="true">&#10003;</span></p>
+            <p class="pm-check" data-check hidden><span aria-hidden="true">✓</span></p>
             <p class="pm-done" data-done role="status" hidden>{PEER_MATCH.done}</p>
             <p data-retry role="alert" hidden>{PEER_COPY.retry}</p>
           </div>
@@ -41,12 +41,13 @@ const views = ([] as any[]).concat(view ?? []).filter((v) => v?.card?.firstName)
 <style is:global>
   .pm { width: 100%; display: grid; gap: var(--sp-24); justify-items: center; }
   .pm-pair { display: flex; justify-content: center; gap: var(--sp-4); transition: transform var(--dur-3) var(--ease); }
-  .pm-half { width: min(132px, 38vw); height: 220px; background: #1d2823; color: #dfe8e3; display: grid; place-content: center; gap: var(--sp-4); text-align: center; padding: 0 var(--sp-16); font-size: var(--fs-15); overflow: hidden; }
-  .pm-half.l { border-radius: var(--r-pill) 0 0 var(--r-pill); background: #35463f; }
+  .pm-half { width: min(132px, 38vw); height: 220px; background: var(--ink); color: var(--panel); display: grid; place-content: center; gap: var(--sp-4); text-align: center; padding: 0 var(--sp-16); font-size: var(--fs-15); overflow: hidden; }
+  .pm-half.l { border-radius: var(--r-pill) 0 0 var(--r-pill); background: var(--muted); }
   .pm-half.r { border-radius: 0 var(--r-pill) var(--r-pill) 0; }
   .pm-half b { font-size: var(--fs-22); font-weight: var(--fw-800); }
   .pm[data-beat="cards"] .pm-pair { transform: scale(0.6); margin-block: calc(var(--sp-48) * -1); }
   .pm-cards { display: grid; gap: var(--sp-12); width: 100%; grid-template-columns: 1fr; animation: pm-rise var(--dur-3) var(--ease); }
+  .pm-cards .person { align-content: start; }
   .pm-ask { display: grid; justify-items: center; gap: var(--sp-12); width: 100%; text-align: center; }
   .pm-check span { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-pill); background: var(--green); font-size: var(--fs-22); }
   .pm-done { margin: 0; font-size: var(--fs-17); color: var(--ink); }
@@ -61,7 +62,7 @@ const views = ([] as any[]).concat(view ?? []).filter((v) => v?.card?.firstName)
   const wait = (ms: number) => new Promise((r) => setTimeout(r, fast ? 0 : ms));
   document.querySelectorAll<HTMLElement>('[data-peer]').forEach((root) => {
     const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-    const tiles: string[] = JSON.parse(root.dataset.tiles ?? '[]');
+    const tiles: string[] = (root.dataset.tiles ?? '').split('|');
     let started = false;
     const spin = async () => {
       if (started) return; started = true;
