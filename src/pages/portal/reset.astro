@@ -5,6 +5,7 @@ import Slide from '../../components/portal/slides/Slide.astro';
 import AuthBits from '../../components/portal/AuthBits.astro';
 import { TURNSTILE_TEST } from '../../lib/portal/turnstile-test-keys.ts';
 import { rpcStore } from '../../lib/portal/ratelimit';
+import { adminFor } from '../../lib/portal/supabase';
 import { authGuard, guardStatus } from '../../scripts/portal/auth-errors';
 
 export const prerender = false;
@@ -18,7 +19,7 @@ let notice = '';
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   const email = String(f.get('email') ?? '').trim().toLowerCase();
-  error = (await authGuard('reset', Astro.request, { skipTurnstile: !!Astro.locals.demo, form: f, store: rpcStore(Astro.locals.supabase) })) ?? '';
+  error = (await authGuard('reset', Astro.request, { skipTurnstile: !!Astro.locals.demo, form: f, store: rpcStore(adminFor(Astro.locals)) })) ?? '';
   if (error) Astro.response.status = guardStatus(error);
   if (!error) {
     if (RESET_ALLOWED.includes(email)) {

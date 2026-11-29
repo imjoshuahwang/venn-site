@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import AuthForm from '../../components/portal/AuthForm.astro';
 import { rpcStore } from '../../lib/portal/ratelimit';
+import { adminFor } from '../../lib/portal/supabase';
 import { authGuard, guardStatus } from '../../scripts/portal/auth-errors';
 import { requestResend, signInLinkSender } from '../../lib/portal/resend';
 
@@ -14,7 +15,7 @@ let email = '';
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   email = String(f.get('email') ?? '').trim();
-  error = (await authGuard('resend', Astro.request, { skipTurnstile: !!Astro.locals.demo, form: f, store: rpcStore(Astro.locals.supabase) })) ?? '';
+  error = (await authGuard('resend', Astro.request, { skipTurnstile: !!Astro.locals.demo, form: f, store: rpcStore(adminFor(Astro.locals)) })) ?? '';
   if (error) Astro.response.status = guardStatus(error);
   if (!error) {
     notice = await requestResend(email, {

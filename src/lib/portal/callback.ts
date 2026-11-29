@@ -26,9 +26,9 @@ export async function handleCallbackGet(url: URL, supabase: SupabaseClient): Pro
 
 /**
  * POST: a link is single-use. portal_link_live rejects a reused or expired one before GoTrue is asked, verifyOtp is the real check,
- * and portal_consume_link marks the row used only after verifyOtp succeeded, so a failed verify leaves the link live.
+ * and portal_consume_link (service role only, so `admin`) marks the row used only after verifyOtp succeeded, so a failed verify leaves the link live.
  */
-export async function handleCallbackPost(form: FormData, supabase: SupabaseClient): Promise<string> {
+export async function handleCallbackPost(form: FormData, supabase: SupabaseClient, admin: SupabaseClient = supabase): Promise<string> {
   const tokenHash = String(form.get('token_hash') ?? '');
   const type = String(form.get('type') ?? '');
   const next = safeRedirect(String(form.get('next') ?? ''));
@@ -37,7 +37,7 @@ export async function handleCallbackPost(form: FormData, supabase: SupabaseClien
   if (!live.error && live.data === false) return EXPIRED_PATH;
   const res = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as EmailOtpType });
   if (res.error) return EXPIRED_PATH;
-  const consumed = await supabase.rpc('portal_consume_link', { p_token_hash: hashOf(tokenHash) });
+  const consumed = await admin.rpc('portal_consume_link', { p_token_hash: hashOf(tokenHash) });
   if (consumed.error) console.error('portal_consume_link failed after verifyOtp:', consumed.error.message);
   return next;
 }

@@ -1,4 +1,5 @@
 import { createServerClient as createSsrClient, parseCookieHeader } from '@supabase/ssr';
+import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 type Ctx = { cookies: import('astro').AstroCookies; request: Request };
@@ -28,4 +29,10 @@ export async function getUser(Astro: Ctx): Promise<User | null> {
   if (!/(^|;\s*)sb-[^=]*-auth-token/.test(Astro.request.headers.get('cookie') ?? '')) return null;
   const { data, error } = await createServerClient(Astro).auth.getUser();
   return error ? null : data.user;
+}
+
+/** Service-role client for the server-only RPCs (portal_rate_hit, portal_consume_link). The demo fake stands in during dev. */
+export function adminFor(locals: { demo?: boolean; supabase: SupabaseClient }): SupabaseClient {
+  if (locals.demo) return locals.supabase;
+  return createClient(import.meta.env.PUBLIC_SUPABASE_URL, import.meta.env.SUPABASE_SERVICE_ROLE_KEY ?? 'x', { auth: { persistSession: false } });
 }
