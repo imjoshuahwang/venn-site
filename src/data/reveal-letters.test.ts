@@ -82,3 +82,7 @@ test('Email Dan is the only action on the Quadron letters', () => {
   const actions = lettersFor('quadron', { seatCap: 20, danEmail: 'dan@invented.test' })!.filter((l) => l.action).map((l) => l.action!.label);
   assert.deepEqual(actions, ['Email Dan']);
 });
+test('quadron path shows one photo of Dan and no screenshot', () => {
+  const imgs = lettersFor('quadron', { seatCap: 20 })!.flatMap((s) => s.images ?? []);
+  assert.deepEqual(imgs.map((i) => i.src), ['/quadron/dan-pratl.jpg']);
+});

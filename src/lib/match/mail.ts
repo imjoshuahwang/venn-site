@@ -57,7 +57,7 @@ export type RequestIn = { matchId: number; peerEmail: string; peerName: string |
 export function buildRequest(t: Templates, kind: 'request' | 'reminder', i: RequestIn): Mail {
   const requester = firstName(i.requesterName);
   const html = fill(t[kind], {
-    Name: firstName(i.peerName), Requester: requester, Org: i.requesterOrg?.trim() || 'their club', Message: i.message,
+    Name: firstName(i.peerName), Requester: requester, Org: i.requesterOrg?.trim() || 'their Thing', Message: i.message,
     Link: `${SITE}/intro/${i.token}`, StopLink: `${SITE}/intro/${i.token}?stop=1`,
   });
   return base(kind, i.matchId, [i.peerEmail], kind === 'request' ? `${requester} would like to connect` : `${requester} is still waiting`, html);

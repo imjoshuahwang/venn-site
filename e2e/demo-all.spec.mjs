@@ -266,7 +266,7 @@ for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true],
     // The green result card replays the slideshow, which ends on the email step.
     const card = page.locator('[data-result-card]');
     await card.waitFor();
-    assert.match(await card.innerText(), /Your Venn Fall 2026 result is out/);
+    assert.match(await card.innerText(), /Your Fall 2026 result\s*Open/);
     assert.match(await card.getAttribute('href'), /replay=1&next=email/);
     await shot(page, 'r3-home-card');
     await card.click();

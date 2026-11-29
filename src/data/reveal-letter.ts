@@ -27,7 +27,7 @@ export function revealLetter(o: { outcome: string; firstName?: string | null; co
       headline: names ? `You are in the ${names} Fall 2026 ${cs.length > 1 ? 'cohorts' : 'cohort'}.` : 'You are in the Fall 2026 cohort.',
       paragraphs: [
         `You are ${seat} we picked this season, out of a very large pile of applications, and the way you described what you want to build is the reason you made it.`,
-        names ? `That matters because ${names} ${cs.length > 1 ? 'work' : 'works'} with Venn to give a few students real courses, real Venn coaches and a real club to run, and your seat means that door is open to you.` : 'That matters because a seat means real courses, real Venn coaches and a real club to run.',
+        names ? `That matters because ${names} ${cs.length > 1 ? 'work' : 'works'} with Venn to give a few students real courses, real Venn coaches and a real Thing to run, and your seat means that door is open to you.` : 'That matters because a seat means real courses, real Venn coaches and a real Thing to run.',
         'Next, read the pages that follow, sign your agreement, and write to the Venn team, who will walk you through your first session.',
       ] };
   }

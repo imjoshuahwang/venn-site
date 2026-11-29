@@ -61,4 +61,4 @@ export const linkedinAllowed = (birthday: string | null | undefined, today?: Dat
 
 export const composerUrl = (text: string) => `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
 export const EXPERIENCE_URL = 'https://www.linkedin.com/in/me/edit/forms/position/new/';
-export const fillOrg = (post: string, org: string) => post.replace('{org}', org || 'my club');
+export const fillOrg = (post: string, org: string) => post.replace('{org}', org || 'my Thing');

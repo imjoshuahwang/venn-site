@@ -46,7 +46,6 @@ const quadron = ({ seatCap, danEmail }: LetterCtx): LetterSlide[] => [
   ], cta: 'Who is Dan?' },
   { title: 'Who is Dan?', lead: 'Dan Pratl, founder and CEO of Quadron.', images: [
     { src: '/quadron/dan-pratl.jpg', alt: 'Dan Pratl', width: 441, height: 640 },
-    { src: '/quadron/quadron.jpg', alt: 'Quadron: your work does not speak for itself anymore, prove what is yours', width: 900, height: 472 },
   ], paragraphs: [
     'Quadron is what he is building now. It is verification infrastructure for credible human insight, which is his answer to a world where AI can do the work and the harder question becomes who can prove it was theirs.',
   ], list: [
@@ -59,12 +58,12 @@ const quadron = ({ seatCap, danEmail }: LetterCtx): LetterSlide[] => [
     'Dan wants to see how Quadron can help you, so the first thing on offer here is a real conversation with him and not a form to fill out.',
     'He would also love your help with the rollout, because Quadron is fresh out of development and the people who use it first shape what it becomes.',
   ], cta: 'What do I get?' },
-  { title: 'Your club builds something real.', paragraphs: [
-    'Your club will create an event, a competition or a community benefit, and you decide which. Venn gives you the courses, the curriculum and the materials, and matches you with a Venn mentor.',
+  { title: 'Your Thing builds something real.', paragraphs: [
+    'Your Thing will create an event, a competition or a community benefit, and you decide which. Venn gives you the courses, the curriculum and the materials, and matches you with a Venn mentor.',
     'This is an informal association between Venn and Quadron, not an official, paid or corporate deal.',
   ], cta: 'What do I do next?' },
   { title: 'Email Dan.', lead: 'One email to schedule a time is the whole job.', paragraphs: [
-    'Tell him who you are and what your club wants to build, and ask for a time that works for you. From there the conversation is between you and Dan, and Venn stays out of it.',
+    'Tell him who you are and what your Thing wants to build, and ask for a time that works for you. From there the conversation is between you and Dan, and Venn stays out of it.',
   ], cta: 'Continue', action: { label: 'Email Dan', href: danMailto(danEmail ?? DAN_EMAIL) } },
 ];
 
