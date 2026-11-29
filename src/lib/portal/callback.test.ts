@@ -124,3 +124,12 @@ test('POST consumes through the admin client, never the session client', async (
   await handleCallbackPost(f(body), supabase, admin);
   assert.deepEqual(calls, ['portal_link_live', 'verifyOtp', 'admin:portal_consume_link']);
 });
+
+test('an oversize token hash goes to the resend page without touching the database or GoTrue', async () => {
+  const { supabase, calls } = mk();
+  const form = new FormData();
+  form.set('token_hash', 'a'.repeat(600)); form.set('type', 'invite');
+  const admin = { rpc: async (fn: string) => { calls.push('admin:' + fn); return { data: true, error: null }; } } as never;
+  assert.equal(await handleCallbackPost(form, supabase, admin), EXPIRED_PATH);
+  assert.deepEqual(calls, []);
+});

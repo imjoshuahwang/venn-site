@@ -36,3 +36,10 @@ test('clientIp prefers the first forwarded address', () => {
   assert.equal(clientIp(new Request('http://x', { headers: { 'x-forwarded-for': '5.5.5.5, 6.6.6.6' } })), '5.5.5.5');
   assert.equal(clientIp(new Request('http://x')), 'unknown');
 });
+test('rpc store fails open by default and closed on request', async () => {
+  const bad = { rpc: async () => { throw new Error('down'); } };
+  assert.equal(await rpcStore(bad as never).hit('k', 60), 0);
+  assert.equal(await rpcStore(bad as never, { failClosed: true }).hit('k', 60), Number.POSITIVE_INFINITY);
+  const err = { rpc: async () => ({ data: null, error: { message: 'x' } }) };
+  assert.equal(await rpcStore(err as never, { failClosed: true }).hit('k', 60), Number.POSITIVE_INFINITY);
+});

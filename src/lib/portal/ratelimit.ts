@@ -23,15 +23,16 @@ export function memoryStore(now: () => number = Date.now): Store {
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 32);
 
-/** Backed by the portal_rate_hit security-definer RPC. Keys are hashed, so no email or IP is stored. Fails open on error. */
-export function rpcStore(supabase: Pick<SupabaseClient, 'rpc'>): Store {
+/** Backed by the portal_rate_hit security-definer RPC. Keys are hashed, so no email or IP is stored. Fails open on error unless `failClosed` (use it before sending mail). */
+export function rpcStore(supabase: Pick<SupabaseClient, 'rpc'>, opts: { failClosed?: boolean } = {}): Store {
+  const down = opts.failClosed ? Number.POSITIVE_INFINITY : 0;
   return {
     async hit(key, windowSeconds) {
       try {
         const { data, error } = await supabase.rpc('portal_rate_hit', { p_key: hash(key), p_window_seconds: windowSeconds });
-        return error || typeof data !== 'number' ? 0 : data;
+        return error || typeof data !== 'number' ? down : data;
       } catch {
-        return 0;
+        return down;
       }
     },
   };
