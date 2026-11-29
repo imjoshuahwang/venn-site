@@ -28,6 +28,12 @@ const LETTERS: Record<string, string> = {
   track_waitlist: 'Dear Maya,\n\nYou were one of our closest calls. If a Cohort seat goes unclaimed after 5 days, runners-up like you get the first look, and we will write the moment one opens.\n\nWarmly,\nThe Venn team',
   not_this_season: 'Dear Maya,\n\nWe read your application closely, and we are sorry to say it is a no for this season. That says more about how few seats we have than about your work. We would be glad to see you apply again.\n\nWarmly,\nThe Venn team',
 };
+/** Invented goals for the demo AWS path (never real students). */
+const DEMO_GOALS = [
+  { title: 'Ship the homework helper to 50 classmates', how: 'You build the first version on AWS Lambda and a small database, then hand it to your robotics club in week four.' },
+  { title: 'Cut its answer time under two seconds', how: 'Your mentor reviews your setup with you and you test two caching choices against real questions.' },
+  { title: 'Demo it to the AWS mentors', how: 'In the last week you present what teachers said about it and what you would change next.' },
+];
 const LETTER = (o: string) => LETTERS[o] ?? 'Dear Maya,\n\nThank you for applying this Season.\n\nThe Venn team';
 
 export function seedDemo(outcome: DemoOutcome, opts: { minor: boolean; onboarded?: boolean }, id = newDemoId()): DemoState {
@@ -38,7 +44,7 @@ export function seedDemo(outcome: DemoOutcome, opts: { minor: boolean; onboarded
   // The results schema is unique (application_id, season) with one cohort_id, so a dual acceptance exists only in the demo: `cohorts` lists both (#318).
   const cohorts = outcome === 'cohort-both' ? [mk('aws'), mk('quadron')] : undefined;
   const o = isCohort ? 'cohort' : outcome;
-  const result = { id: 1, outcome: o, first_name: 'Maya', status: 'approved', approved_at: now(), cohort_id: cohort ? cohort.id : null, ...(cohorts ? { cohorts } : {}), why_matched: 'You build for teachers and ship.', letter: isCohort ? 'Dear Maya,\n\nWe picked you for this cohort. The Venn team' : LETTER(o), season: 'fall-2026', viewed_at: null, ceremony_done_at: null };
+  const result = { id: 1, outcome: o, first_name: 'Maya', status: 'approved', approved_at: now(), cohort_id: cohort ? cohort.id : null, ...(cohorts ? { cohorts } : {}), why_matched: 'You build for teachers and ship.', ...(isCohort ? { goals: DEMO_GOALS } : {}), letter: isCohort ? 'Dear Maya,\n\nWe picked you for this cohort. The Venn team' : LETTER(o), season: 'fall-2026', viewed_at: null, ceremony_done_at: null };
   return {
     id, user: { id: `demo-user-${id}`, email: demoEmail(outcome) }, minor: opts.minor, season: 'fall-2026', result, cohort, mou: null, guiding: [],
     team: [], nextMember: 1, peer: { match_id: 1, i_am_down: false, they_are_down: false },

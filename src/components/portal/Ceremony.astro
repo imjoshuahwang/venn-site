@@ -6,6 +6,7 @@ import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
 import { splitLetter } from '../../lib/portal/ceremony.mjs';
 import { lettersFor, dualLetters, DAN_EMAIL } from '../../data/reveal-letters';
+import GoalsSlide from './GoalsSlide.astro';
 import { revealSteps } from '../../data/reveal-letter';
 import { BOOM_LINE } from '../../lib/portal/share-boom';
 import { SHARE_TEXT, cohortLine, intentUrl } from '../../lib/portal/letter-share';
@@ -55,6 +56,7 @@ const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outco
     )) : (
       <Slide title={c.name} cta="Continue"><div data-letter-slot data-cohort={c.slug}>{body.map((p) => <p>{p}</p>)}</div></Slide>
     ))}
+    {cohorts.some((c) => c.slug === 'aws') && <GoalsSlide goals={result.goals} firstName={result.firstName} />}
     {isCohort && (
       <Slide title="Show people." lead={`Your card names ${cohortLine(shareNames)}.`} cta="Go to my portal" ghost data-share-slide>
         <div data-share>
