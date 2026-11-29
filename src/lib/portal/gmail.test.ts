@@ -10,7 +10,7 @@ test('gmailComposeUrl: to, cc, subject set; body round-trips with newlines and &
   assert.equal(u.searchParams.get('view'), 'cm');
   assert.equal(u.searchParams.get('fs'), '1');
   assert.equal(u.searchParams.get('to'), 'contact@joinvenn.org');
-  assert.equal(u.searchParams.get('cc'), 'imjoshuahwang@gmail.com');
+  assert.equal(u.searchParams.get('cc'), 'cc@example.com');
   assert.equal(u.searchParams.get('su'), 'Venn x AWS: intro & plan');
   assert.equal(u.searchParams.get('body'), body);
   const q = raw.split('?')[1];

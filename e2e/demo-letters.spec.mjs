@@ -7,11 +7,12 @@ import * as pw from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
 import { stopServer } from '../scripts/qa/dev-server.mjs';
 
-const BASE = 'http://127.0.0.1:8039';
+const PORT = process.env.PORT || '8039';
+const BASE = process.env.BASE || `http://127.0.0.1:${PORT}`;
 let server, browser;
 before(async () => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/SUPABASE|TURNSTILE|RESEND/.test(k)));
-  server = spawn('npx', ['astro', 'dev', '--host', '127.0.0.1', '--port', '8039'], { env: localServerEnv('http://127.0.0.1:1', 'x', {}, env), stdio: 'ignore', detached: true });
+  server = spawn('npx', ['astro', 'dev', '--host', '127.0.0.1', '--port', new URL(BASE).port], { env: localServerEnv('http://127.0.0.1:1', 'x', {}, env), stdio: 'ignore', detached: true });
   for (let i = 0; i < 120; i++) {
     if (await fetch(`${BASE}/demo`).then((r) => r.ok, () => false)) break;
     await new Promise((r) => setTimeout(r, 500));
@@ -31,6 +32,7 @@ async function walk(outcome) {
   await page.goto(`${BASE}/demo`);
   await page.getByLabel('Already onboarded').check();
   await page.locator(`button[value="${outcome}"]`).click();
+  await page.frameLocator('iframe[title="Email"]').locator('a[href*="/portal/set-password?token="]').first().click();
   await page.waitForURL(/\/portal\/set-password/);
   await page.goto(`${BASE}/portal`);
   await page.locator('[data-ceremony][data-ready]').waitFor({ state: 'attached' });

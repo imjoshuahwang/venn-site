@@ -9,7 +9,7 @@ export const VENN_CONTACT = 'contact@joinvenn.org';
 /** Read from PUBLIC_QUADRON_CONTACT_EMAIL so no real address lives in this public repo (#322). Never shown as text; only the Email Dan action points at it. */
 const DAN_EMAIL_FALLBACK = 'dan@example.com';
 export const resolveDanEmail = (v?: string | null): string => v?.trim() || DAN_EMAIL_FALLBACK;
-export const DAN_EMAIL: string = resolveDanEmail((import.meta as { env?: Record<string, string | undefined> }).env?.PUBLIC_QUADRON_CONTACT_EMAIL);
+export const DAN_EMAIL: string = resolveDanEmail(import.meta.env ? import.meta.env.PUBLIC_QUADRON_CONTACT_EMAIL : undefined);
 export const danMailto = (email: string = DAN_EMAIL): string => founderMailto('Venn x Quadron Fall 2026: hello Dan', { to: email });
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];

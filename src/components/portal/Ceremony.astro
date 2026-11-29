@@ -114,8 +114,9 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
   [data-ceremony] .share-note { margin: 0; font-size: 0.875rem; opacity: 0.7; }
   [data-ceremony] .share-row { display: flex; gap: var(--sp-8); flex-wrap: wrap; }
   [data-ceremony] .linklike { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-15); font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  [data-ceremony] .letter-images { display: flex; gap: var(--sp-8); margin: 0 0 var(--sp-12); }
-  [data-ceremony] .letter-images img { height: 120px; width: auto; min-width: 0; flex: 0 1 auto; border-radius: var(--r-20); object-fit: cover; box-shadow: inset 0 0 0 1px var(--line); }
+  [data-ceremony] .letter-images { display: grid; gap: var(--sp-12); justify-items: start; margin: 0 0 var(--sp-12); }
+  [data-ceremony] .letter-images img:first-child { width: 168px; }
+  [data-ceremony] .letter-images img { width: 100%; height: auto; max-width: 100%; border-radius: var(--r-20); object-fit: cover; box-shadow: inset 0 0 0 1px var(--line); }
   [data-ceremony] [data-letter-slot] p { margin: 0 0 var(--sp-12); font-size: var(--fs-17); }
 </style>
 <script>
