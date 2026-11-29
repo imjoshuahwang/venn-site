@@ -1,0 +1,61 @@
+---
+// Program guide (#356): self-contained so the portal shell, flow and share work can change around it. Copy lives in src/data/program-guide.ts.
+import { GUIDE, PILLARS, supportFor } from '../../data/program-guide.ts';
+interface Props { phone?: string }
+const support = supportFor(Astro.props.phone);
+---
+<section class="pg" data-program-guide>
+  <h1>{GUIDE.title}</h1>
+  <p class="lead">{GUIDE.intro}</p>
+
+  <h2>How to come up with an idea</h2>
+  <ol>{GUIDE.ideate.map((s) => <li>{s}</li>)}</ol>
+
+  <h2>{GUIDE.materialsTitle}</h2>
+  <ul>{GUIDE.materials.map((m) => <li><a href={m.href} rel="noopener" target="_blank">{m.label}</a></li>)}</ul>
+
+  <h2>{GUIDE.ideasTitle}</h2>
+  <ul>{GUIDE.ideas.map((s) => <li>{s}</li>)}</ul>
+
+  <h2>{GUIDE.pastTitle}</h2>
+  <ul>{GUIDE.past.map((s) => <li>{s}</li>)}</ul>
+
+  <form class="q" data-pillar-question>
+    <fieldset>
+      <legend>{GUIDE.question}</legend>
+      {PILLARS.map((p) => (
+        <label class="opt">
+          <input type="radio" name="pillar" value={p.id} required />
+          <span><b>{p.label}</b> {p.line} <a href={p.source} rel="noopener" target="_blank">Source</a></span>
+        </label>
+      ))}
+    </fieldset>
+  </form>
+
+  <h2>{GUIDE.buildTitle}</h2>
+  <ol>{GUIDE.build.map((s) => <li>{s}</li>)}</ol>
+
+  <h2>{GUIDE.supportTitle}</h2>
+  <p>{GUIDE.support}</p>
+  {support && <p data-support-line>{support.text} <a href={support.href}>{support.number}</a></p>}
+
+  <h2>{GUIDE.getTitle}</h2>
+  <ul>{GUIDE.get.map((s) => <li>{s}</li>)}</ul>
+  <ul class="logos" aria-label="Past partners">{GUIDE.logos.map((l) => <li><img src={l.src} alt={l.name} loading="lazy" /></li>)}</ul>
+</section>
+<style>
+  .pg { display: grid; gap: var(--sp-12); }
+  .pg h1 { margin: 0; font-size: var(--fs-28); font-weight: var(--fw-800); letter-spacing: var(--track-tight); line-height: 1.15; }
+  .pg h2 { margin: var(--sp-24) 0 0; font-size: var(--fs-22); font-weight: var(--fw-800); letter-spacing: var(--track-tight); }
+  .pg p, .pg ol, .pg ul { margin: 0; }
+  .pg ol, .pg ul:not(.logos) { padding-left: var(--sp-24); display: grid; gap: var(--sp-8); }
+  .pg a { color: var(--ink); text-decoration: underline; }
+  .lead { color: var(--body); }
+  .q { margin-top: var(--sp-24); background: var(--panel); border-radius: var(--r-20); padding: var(--sp-24); }
+  .q fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--sp-12); min-width: 0; }
+  .q legend { padding: 0; margin-bottom: var(--sp-12); font-size: var(--fs-22); font-weight: var(--fw-800); letter-spacing: var(--track-tight); }
+  .opt { display: flex; gap: var(--sp-12); align-items: flex-start; min-height: 44px; cursor: pointer; }
+  .opt input { flex: none; width: 24px; height: 24px; margin: 0; }
+  .logos { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-24); align-items: center; margin-top: var(--sp-12); }
+  .logos img { height: 28px; width: auto; max-width: 120px; object-fit: contain; display: block; }
+</style>
