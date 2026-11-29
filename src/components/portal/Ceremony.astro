@@ -14,6 +14,7 @@ import { SHARE_TEXT, cohortLine, intentUrl } from '../../lib/portal/letter-share
 const { result, replay = false, after } = Astro.props;
 const { body } = splitLetter(result.letter);
 const isCohort = result.outcome === 'cohort';
+const toDan = isCohort && result.cohorts?.length === 1 && result.cohorts[0].slug === 'quadron';
 const cohorts: { slug: string; name: string; seatCap?: number | null }[] = isCohort ? (result.cohorts?.length ? result.cohorts : [{ slug: 'cohort', name: result.cohortName ?? 'Your cohort' }]) : [];
 const steps = revealSteps({ outcome: result.outcome, firstName: result.firstName, cohorts });
 const dual = isCohort ? dualLetters(cohorts, { danEmail: DAN_EMAIL }) : null;
@@ -69,7 +70,7 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
     ))}
     {cohorts.some((c) => c.slug === 'aws') && <GoalsSlide goals={result.goals} firstName={result.firstName} />}
     {isCohort && (
-      <Slide title="Show people." lead={`Your card names ${cohortLine(shareNames)}.`} cta="Write my email to Venn" ghost data-share-slide>
+      <Slide title="Show people." lead={`Your card names ${cohortLine(shareNames)}.`} cta={toDan ? 'Write my email to Dan' : 'Write my email to Venn'} ghost data-share-slide>
         <div data-share>
           <img data-share-preview alt={`${SHARE_TEXT}: ${cohortLine(shareNames)}`} width="1200" height="1200" />
           <div class="share-row">

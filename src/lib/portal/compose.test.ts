@@ -44,3 +44,13 @@ test('no Gmail: mailto and copy text carry the same to, cc, subject and body', (
   const c = composeCopyText({ name: 'Maya', answers, cc: 'boss@example.org' });
   assert.ok(c.startsWith('To: contact@joinvenn.org\nCc: boss@example.org\nSubject: ') && c.includes('Run a hack night & demo day'));
 });
+
+test('to Dan: Gmail and mailto go to Dan with the Venn cc, and the greeting names Dan (#386)', () => {
+  const o = { name: 'Maya', answers, cc: 'boss@example.org', to: 'dan@invented.test', greet: 'Dan' };
+  const u = new URL(composeUrl(o));
+  assert.equal(u.searchParams.get('to'), 'dan@invented.test');
+  assert.equal(u.searchParams.get('cc'), 'boss@example.org');
+  assert.ok(u.searchParams.get('body')!.startsWith('Hi Dan,'));
+  assert.ok(mailtoUrl(o).startsWith('mailto:dan@invented.test?cc=boss%40example.org'));
+  assert.ok(composeCopyText(o).startsWith('To: dan@invented.test\nCc: boss@example.org'));
+});

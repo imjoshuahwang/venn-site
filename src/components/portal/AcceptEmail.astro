@@ -4,12 +4,13 @@ import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
 import { EMAIL_QUESTIONS } from '../../data/next-steps';
 import { PILLARS } from '../../data/program-guide';
-const { name = '' } = Astro.props as { name?: string };
+const { name = '', to } = Astro.props as { name?: string; to?: string };
+const who = to ? 'Dan' : 'Venn';
 const total = EMAIL_QUESTIONS.length;
-const cfg = JSON.stringify({ name, questions: EMAIL_QUESTIONS.map((x) => x.q) });
+const cfg = JSON.stringify({ name, to: to ?? null, questions: EMAIL_QUESTIONS.map((x) => x.q) });
 ---
 <div data-accept-email data-config={cfg}>
-  <SlideDeck label="Your email to Venn">
+  <SlideDeck label={`Your email to ${who}`}>
     {EMAIL_QUESTIONS.map((x, i) => (
       <Slide title={x.q} lead={x.hint} cta="Next" data-q={x.id}>
         <p class="step" slot="top">Step {i + 1} of {total}</p>
@@ -31,10 +32,10 @@ const cfg = JSON.stringify({ name, questions: EMAIL_QUESTIONS.map((x) => x.q) })
     <Slide title="Send your email." lead="Your answers are already written. Skipped ones are left out. Read it over, then send it." cta="" data-final>
       <p class="step" slot="top">Last step</p>
       <div class="actions">
-        <a class="btn" data-compose target="_blank" rel="noopener" href="#">Email this to Venn with Gmail</a>
+        <a class="btn" data-compose target="_blank" rel="noopener" href="#">Email this to {who} with Gmail</a>
         <a class="btn btn-ghost" data-mailto href="#">No Gmail? Open my mail app</a>
         <button type="button" class="btn btn-ghost" data-copy>Copy the email instead</button>
-        <p class="copied" role="status" aria-live="polite" data-copied hidden>Copied. Paste it into any email and send it to Venn.</p>
+        <p class="copied" role="status" aria-live="polite" data-copied hidden>Copied. Paste it into any email and send it to {who}.</p>
         <a class="btn btn-ghost" href="/portal">Back to your home</a>
       </div>
     </Slide>
@@ -43,14 +44,14 @@ const cfg = JSON.stringify({ name, questions: EMAIL_QUESTIONS.map((x) => x.q) })
 <script>
   import { composeUrl, mailtoUrl, composeCopyText, ccFromEnv } from '../../lib/portal/compose';
   const root = document.querySelector<HTMLElement>('[data-accept-email]')!;
-  const cfg = JSON.parse(root.dataset.config!) as { name: string; questions: string[] };
+  const cfg = JSON.parse(root.dataset.config!) as { name: string; to: string | null; questions: string[] };
   const deck = root.querySelector<HTMLElement>('[data-deck]')!;
   const link = root.querySelector<HTMLAnchorElement>('[data-compose]')!;
   const slides = [...root.querySelectorAll<HTMLElement>('[data-q]')];
   const answerOf = (s: HTMLElement) => s.querySelector<HTMLTextAreaElement>('textarea')?.value ?? s.querySelector<HTMLInputElement>('input:checked')?.value ?? '';
   const mailto = root.querySelector<HTMLAnchorElement>('[data-mailto]')!;
   const copied = root.querySelector<HTMLElement>('[data-copied]')!;
-  const input = () => ({ name: cfg.name, cc: ccFromEnv(), answers: slides.map((s, i) => ({ q: cfg.questions[i], a: answerOf(s) })) });
+  const input = () => ({ name: cfg.name, ...(cfg.to ? { to: cfg.to, greet: 'Dan' } : {}), cc: ccFromEnv(), answers: slides.map((s, i) => ({ q: cfg.questions[i], a: answerOf(s) })) });
   const refresh = () => { link.href = composeUrl(input()); mailto.href = mailtoUrl(input()); };
   root.querySelector('[data-copy]')!.addEventListener('click', async () => {
     const text = composeCopyText(input());
