@@ -24,7 +24,7 @@ const title = popupTitle(partner);
     <h2 id="rv-title" data-popup-title>{title}</h2>
     <p class="line" data-popup-line>{partner.line}</p>
     <div data-reveal-extra>{hasCopy && <RevealActions cfg={partner} org={org} birthday={birthday} />}</div>
-    {!hasCopy && <a class="pill go" href="/portal" data-reveal-next>Write my email to Venn</a>}
+    {!hasCopy && <a class="pill go" href="/portal/email" data-reveal-next>Write my email to Venn</a>}
   </div>
 </div>
 <script>

@@ -25,7 +25,7 @@ const cfg = JSON.stringify({ name, questions: EMAIL_QUESTIONS.map((x) => x.q) })
         ) : (
           <textarea name={x.id} rows="6" maxlength="1500" aria-label={x.q} placeholder={x.example}></textarea>
         )}
-        <button type="button" class="link" slot="more" data-next>Skip this one</button>
+        <button type="button" class="link" slot="more" data-next data-skip>Skip this one</button>
       </Slide>
     ))}
     <Slide title="Send your email." lead="Your answers are already written. Skipped ones are left out. Read it over, then send it." cta="" data-final>
@@ -58,6 +58,14 @@ const cfg = JSON.stringify({ name, questions: EMAIL_QUESTIONS.map((x) => x.q) })
       const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
     }
     copied.hidden = false;
+  });
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-skip]');
+    const s = b?.closest<HTMLElement>('[data-q]');
+    if (!s) return;
+    const t = s.querySelector<HTMLTextAreaElement>('textarea'); if (t) t.value = '';
+    s.querySelectorAll<HTMLInputElement>('input:checked').forEach((i) => { i.checked = false; });
+    refresh();
   });
   deck.addEventListener('input', refresh);
   refresh();
