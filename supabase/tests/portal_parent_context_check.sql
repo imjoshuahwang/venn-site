@@ -71,6 +71,10 @@ begin
   update public.parent_consents set signed_at = null, expires_at = now() - interval '1 minute' where user_id = hs;
   select count(*) into n from public.parent_consent_context(t);
   if n <> 0 then raise exception 'expired token returned a row'; end if;
+  -- a token signed more than a day ago returns nothing
+  update public.parent_consents set signed_at = now() - interval '2 days', expires_at = now() + interval '1 day' where user_id = hs;
+  select count(*) into n from public.parent_consent_context(t);
+  if n <> 0 then raise exception 'long-signed token still returned a row'; end if;
   update public.parent_consents set signed_at = now() where user_id = hs;
 
   -- no result with a cohort yet: no row (page falls back to generic copy)

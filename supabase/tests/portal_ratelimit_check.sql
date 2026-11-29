@@ -17,8 +17,19 @@ begin
   select public.portal_consume_link('live') into ok; if ok is not true then raise exception 'live link refused'; end if;
   select public.portal_consume_link('live') into ok; if ok is not false then raise exception 'reused link accepted'; end if;
   select public.portal_consume_link('old') into ok; if ok is not false then raise exception 'expired link accepted'; end if;
-  select public.portal_consume_link('unknown') into ok; if ok is not true then raise exception 'unknown hash should defer to GoTrue'; end if;
+  select public.portal_consume_link('unknown') into ok; if ok is not false then raise exception 'unknown hash must not consume'; end if;
 
+  if has_function_privilege('anon', 'public.portal_rate_hit(text,int)', 'execute') or has_function_privilege('authenticated', 'public.portal_rate_hit(text,int)', 'execute')
+     or has_function_privilege('anon', 'public.portal_consume_link(text)', 'execute') or has_function_privilege('authenticated', 'public.portal_consume_link(text)', 'execute') then
+    raise exception 'clients can execute the server-only RPCs';
+  end if;
+  if not has_function_privilege('service_role', 'public.portal_rate_hit(text,int)', 'execute') or not has_function_privilege('service_role', 'public.portal_consume_link(text)', 'execute') then
+    raise exception 'service_role lost the RPCs';
+  end if;
+  if exists (select 1 from pg_proc where proname in ('portal_rate_hit', 'portal_consume_link', 'portal_link_live', 'parent_consent_context')
+             and not exists (select 1 from unnest(proconfig) c where c = 'search_path=""')) then
+    raise exception 'search_path not empty';
+  end if;
   if has_table_privilege('anon', 'public.portal_rate_hits', 'select') or has_table_privilege('authenticated', 'public.portal_rate_hits', 'insert') then
     raise exception 'rate table is reachable by clients';
   end if;

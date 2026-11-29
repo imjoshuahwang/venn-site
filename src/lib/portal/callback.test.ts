@@ -71,7 +71,7 @@ test('route: a POST with a foreign Origin is 403 and leaves the link unused', as
   const { supabase, calls, st } = mk();
   const post = (origin: string) => POST({
     request: new Request('https://joinvenn.org/portal/auth/callback', { method: 'POST', headers: { origin }, body: f(body) }),
-    url: new URL('https://joinvenn.org/portal/auth/callback'), locals: { supabase }, redirect: (to: string, status: number) => new Response(null, { status, headers: { location: to } }),
+    url: new URL('https://joinvenn.org/portal/auth/callback'), locals: { supabase, demo: true }, redirect: (to: string, status: number) => new Response(null, { status, headers: { location: to } }),
   } as never) as Promise<Response>;
   assert.equal((await post('https://evil.example')).status, 403);
   assert.equal((await post('null')).status, 403);
@@ -116,4 +116,11 @@ test('Continue page is branded and declares color-scheme', async () => {
   const p = await page('token_hash=a&type=recovery&next=/portal/set-password');
   assert.match(p, /color-scheme/);
   assert.match(p, /class="wordmark"[^>]*>Venn</);
+});
+
+test('POST consumes through the admin client, never the session client', async () => {
+  const { supabase, calls } = mk();
+  const admin = { rpc: async (fn: string) => { calls.push('admin:' + fn); return { data: true, error: null }; } } as never;
+  await handleCallbackPost(f(body), supabase, admin);
+  assert.deepEqual(calls, ['portal_link_live', 'verifyOtp', 'admin:portal_consume_link']);
 });

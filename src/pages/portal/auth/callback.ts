@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { handleCallbackGet, handleCallbackPost, sameOrigin, EXPIRED_PATH } from '../../../lib/portal/callback.ts';
+import { adminFor } from '../../../lib/portal/supabase.ts';
 import { portalEvent } from '../../../lib/portal/api.ts';
 
 export const prerender = false;
@@ -14,7 +15,7 @@ export const GET: APIRoute = async ({ url, locals, redirect }) => {
 
 export const POST: APIRoute = async ({ request, url, locals, redirect }) => {
   if (!sameOrigin(request.headers.get('origin'), url)) return new Response('Forbidden', { status: 403 });
-  const to = await handleCallbackPost(await request.formData(), locals.supabase);
+  const to = await handleCallbackPost(await request.formData(), locals.supabase, adminFor(locals));
   if (to !== EXPIRED_PATH) await portalEvent(locals.supabase, 'link_opened');
   return redirect(to, 303);
 };
