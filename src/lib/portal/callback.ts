@@ -3,6 +3,7 @@ import type { EmailOtpType, SupabaseClient } from '@supabase/supabase-js';
 import { safeRedirect } from '../../scripts/portal/auth-errors.ts';
 
 export const EXPIRED_PATH = '/portal/resend?expired=1';
+const MAX_TOKEN = 512; // real hashes are ~64 chars; refuse junk before it reaches the database or GoTrue
 const TYPES = ['invite', 'recovery', 'signup', 'magiclink', 'email', 'email_change'];
 const hashOf = (t: string) => createHash('sha256').update(t).digest('hex');
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -32,7 +33,7 @@ export async function handleCallbackPost(form: FormData, supabase: SupabaseClien
   const tokenHash = String(form.get('token_hash') ?? '');
   const type = String(form.get('type') ?? '');
   const next = safeRedirect(String(form.get('next') ?? ''));
-  if (!tokenHash || !TYPES.includes(type)) return EXPIRED_PATH;
+  if (!tokenHash || tokenHash.length > MAX_TOKEN || !TYPES.includes(type)) return EXPIRED_PATH;
   const live = await supabase.rpc('portal_link_live', { p_token_hash: hashOf(tokenHash) });
   if (!live.error && live.data === false) return EXPIRED_PATH;
   const res = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as EmailOtpType });
