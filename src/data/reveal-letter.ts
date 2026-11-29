@@ -1,5 +1,6 @@
 // The opening of the result moment (#335): who it is for, what they won and why it matters, in long plain sentences.
 // Seat counts always come from the cohort row's seat_cap. The Venn logo is on every letter; partner logos sit beside it.
+import { ACCEPTANCE } from '../lib/portal/proud.ts';
 export const VENN_LOGO = '/venn-logo.png';
 export type RevealCohort = { slug: string; name: string; seatCap?: number | null };
 export type RevealLetter = { greeting: string; headline: string; paragraphs: string[]; logos: { src: string; alt: string }[]; tone: 'win' | 'calm' };
@@ -22,13 +23,13 @@ export function revealLetter(o: { outcome: string; firstName?: string | null; co
   if (o.outcome === 'cohort') {
     const names = join(partners.map((p) => p.name));
     const seats = cs.map((c) => (c.seatCap && c.seatCap > 0 ? `one of ${inWords(c.seatCap)} students` : 'one of a small group of students'));
-    const seat = cs.length > 1 ? `${seats[0]} in the ${partners[0].name} cohort and ${seats[1]} in the ${partners[1].name} cohort` : seats[0] ?? 'one of a small group of students';
+    const seat = cs.length > 1 ? `${seats[0]} in the ${partners[0].name} cohort and ${seats[1]} in the ${partners[1].name} cohort` : `${seats[0] ?? 'one of a small group of students'}${partners[0] ? ` in the ${partners[0].name} cohort` : ''}`;
     return { tone: 'win', greeting, logos: [venn, ...partners.map((p) => ({ src: p.src, alt: p.name }))],
       headline: names ? `You are in the ${names} Fall 2026 ${cs.length > 1 ? 'cohorts' : 'cohort'}.` : 'You are in the Fall 2026 cohort.',
       paragraphs: [
-        `You are ${seat} we picked this season, out of a very large pile of applications, and the way you described what you want to build is the reason you made it.`,
+        `You are ${seat}, and one of the ${ACCEPTANCE.accepted} students we picked across all cohorts this season, and the way you described what you want to build is the reason you made it.`,
         names ? `That matters because ${names} ${cs.length > 1 ? 'work' : 'works'} with Venn to give a few students real courses, real Venn coaches and a real Thing to run, and your seat means that door is open to you.` : 'That matters because a seat means real courses, real Venn coaches and a real Thing to run.',
-        'Next, read the pages that follow, sign your agreement, and write to the Venn team, who will walk you through your first session.',
+        'Next, read about your cohort, share your news, and write to the Venn team, who will walk you through your first session.',
       ] };
   }
   const base = { greeting, logos: [venn] };
@@ -51,7 +52,7 @@ export function revealSteps(o: { outcome: string; firstName?: string | null; coh
   const first = revealLetter({ ...o, cohorts: [aws] });
   const second = revealLetter({ ...o, cohorts: [quadron] });
   return [first, { ...second, headline: 'Double congratulations, you are in the Quadron Fall 2026 cohort too.', paragraphs: [
-    second.paragraphs[0].replace('we picked this season', 'we picked for Quadron this season'),
+    second.paragraphs[0],
     'Quadron wants to meet you as well, and the next page puts both of your letters side by side.',
   ] }];
 }

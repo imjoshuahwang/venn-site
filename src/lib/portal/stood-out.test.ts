@@ -9,13 +9,19 @@ test('cohort gets the full intro: 5 paragraphs, closing line, about 15 seconds',
   assert.equal(p.closing, 'But you stood out.');
   assert.ok(p.totalMs >= 12000 && p.totalMs <= 16000, String(p.totalMs));
   assert.equal(p.skipAfterMs, SKIP_AFTER_MS);
-  assert.ok(p.skipAfterMs >= 2500 && p.skipAfterMs <= 3500);
+  assert.equal(p.skipAfterMs, 0, 'Tap to skip shows from the first frame (#379)');
 });
 
 test('facts: 450+ applications and 27 accepted, nothing else numeric', () => {
   const text = introPlan({ outcome: 'cohort', speed: 'full', reduced: false }).paragraphs.join(' ');
   assert.match(text, /450\+ applications/);
   assert.match(text, /\b27\b/);
+});
+
+test('one spot count: the intro says 27 across all cohorts, matching the share card', async () => {
+  const { ACCEPTANCE } = await import('./proud.ts');
+  const text = introPlan({ outcome: 'cohort', speed: 'full', reduced: false }).paragraphs.join(' ');
+  assert.match(text, new RegExp(`Only ${ACCEPTANCE.accepted} students got a spot across all cohorts`));
 });
 
 test('copy rules: no em dashes, no email, no phone', () => {
@@ -46,14 +52,15 @@ test('fast flag shrinks every timing; query beats env', () => {
   const full = introPlan({ outcome: 'cohort', speed: 'full', reduced: false });
   const fast = introPlan({ outcome: 'cohort', speed: 'fast', reduced: false });
   assert.ok(fast.totalMs < 1500);
-  assert.ok(fast.skipAfterMs < full.skipAfterMs);
+  assert.equal(fast.skipAfterMs, 0);
+  assert.equal(full.skipAfterMs, 0);
   assert.equal(introSpeed('?intro=fast', 'full'), 'fast');
   assert.equal(introSpeed('', 'fast'), 'fast');
   assert.equal(introSpeed('?intro=bogus', undefined), 'full');
   assert.equal(introSpeed('', undefined), 'full');
 });
 
-test('reduced motion: no lift, text shown together, still skippable at ~3s', () => {
+test('reduced motion: no lift, text shown together, skippable from the start', () => {
   const p = introPlan({ outcome: 'cohort', speed: 'full', reduced: true });
   assert.equal(p.motion, false);
   assert.equal(p.skipAfterMs, SKIP_AFTER_MS);

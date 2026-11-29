@@ -86,3 +86,20 @@ test('quadron path shows one photo of Dan and no screenshot', () => {
   const imgs = lettersFor('quadron', { seatCap: 20 })!.flatMap((s) => s.images ?? []);
   assert.deepEqual(imgs.map((i) => i.src), ['/quadron/dan-pratl.jpg']);
 });
+
+test('AWS framing comes on the first slide, before the cohort is explained (#379)', () => {
+  const first = lettersFor('aws', { seatCap: 10 })![0].paragraphs.join(' ');
+  assert.match(first, /AWS staff worked with Venn to build the curriculum/);
+  assert.match(first, /Venn runs the program/);
+  assert.match(first, /AWS tools are optional/);
+});
+test('AWS cohort copy never says club', () => {
+  assert.doesNotMatch(text('aws', 10), /\bclub/i);
+});
+test('Quadron says what Dan wants before who he is, and his bio is one line (#379)', () => {
+  const titles = lettersFor('quadron', { seatCap: 20 })!.map((s) => s.title);
+  assert.ok(titles.findIndex((t) => /wants to talk/.test(t)) < titles.findIndex((t) => /Who is Dan/.test(t)), titles.join('|'));
+  const who = lettersFor('quadron', { seatCap: 20 })!.find((s) => /Who is Dan/.test(s.title))!;
+  assert.equal(who.list, undefined);
+  assert.doesNotMatch(text('quadron', 20), /verification infrastructure|Ava Labs|Great Recession/);
+});

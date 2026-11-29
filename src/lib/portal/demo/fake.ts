@@ -30,7 +30,7 @@ const LETTERS: Record<string, string> = {
 };
 /** Invented goals for the demo AWS path (never real students). */
 const DEMO_GOALS = [
-  { title: 'Ship the homework helper to 50 classmates', how: 'Build a first version, then hand it to your robotics club in week four. If you like, try AWS Lambda for it.' },
+  { title: 'Ship the homework helper to 50 classmates', how: 'Build a first version, then hand it to the rest of your Thing in week four. If you like, try AWS Lambda for it.' },
   { title: 'Cut its answer time under two seconds', how: 'Your Venn coach can look at your setup with you, and you can test two caching choices against real questions.' },
   { title: 'Demo it to your Venn coaches', how: 'In the last week, share what teachers said about it and what you would change next.' },
 ];

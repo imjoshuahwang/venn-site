@@ -50,3 +50,14 @@ test('single cohort and other outcomes stay one step', () => {
   assert.equal(revealSteps({ outcome: 'cohort', firstName: 'Maya', cohorts: [cohort('aws', 10)] }).length, 1);
   assert.equal(revealSteps({ outcome: 'peer', firstName: 'Maya' }).length, 1);
 });
+
+test('seat count says which cohort and ties to the one season total (#379)', () => {
+  const t = revealLetter({ outcome: 'cohort', firstName: 'Maya', cohorts: [cohort('aws', 10)] }).paragraphs[0];
+  assert.match(t, /one of ten students in the AWS cohort/);
+  assert.match(t, /27 students .*across all cohorts/);
+});
+test('Next sentence follows the real order: cohort pages, share, then the email; no signing', () => {
+  const t = revealLetter({ outcome: 'cohort', firstName: 'Maya', cohorts: [cohort('aws', 10)] }).paragraphs.at(-1)!;
+  assert.doesNotMatch(t, /sign/i);
+  assert.ok(t.indexOf('cohort') < t.indexOf('share') && t.indexOf('share') < t.indexOf('write'), t);
+});
