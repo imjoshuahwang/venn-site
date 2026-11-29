@@ -259,9 +259,12 @@ for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true],
     }
     await page.evaluate(() => document.querySelector('[data-linkedin]').addEventListener('click', (e) => e.preventDefault()));
     await cur(page).locator('[data-next]').first().click();
-    await page.waitForURL(/\/portal(\/result)?(\?.*)?$/);
+    // Right after the result, accepted students land on the email step; home (with the result card) is one click away.
+    await page.waitForURL(/\/portal\/email/);
     await cur(page).waitFor();
-    if (/\/portal\/result/.test(page.url())) { await page.getByRole('link', { name: 'Back to your home' }).first().click(); await page.waitForURL(/\/portal(\?.*)?$/); }
+    await shot(page, 'r3-email-entry');
+    await page.goto(`${BASE}/portal`);
+    await cur(page).waitFor();
     // The green result card replays the slideshow, which ends on the email step.
     const card = page.locator('[data-result-card]');
     await card.waitFor();
