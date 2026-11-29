@@ -1,6 +1,8 @@
 // Acceptance letters (#322): one slide list per cohort, shown after the celebration. Each slide answers one question the student has at that
 // moment: am I in, what is it, what do I get, what do I do next. Copy is long and human on purpose. `seatCap` always comes from the cohort row.
-export type LetterSlide = { title: string; lead?: string; paragraphs: string[]; list?: { head: string; text: string }[]; cta: string; action?: { label: string; href: string } };
+import { founderMailto } from '../lib/portal/founder-mail.ts';
+export type LetterImage = { src: string; alt: string; width: number; height: number };
+export type LetterSlide = { title: string; lead?: string; images?: LetterImage[]; paragraphs: string[]; list?: { head: string; text: string }[]; cta: string; action?: { label: string; href: string } };
 export type LetterCtx = { seatCap?: number | null; danEmail?: string };
 
 export const VENN_CONTACT = 'contact@joinvenn.org';
@@ -8,7 +10,7 @@ export const VENN_CONTACT = 'contact@joinvenn.org';
 const DAN_EMAIL_FALLBACK = 'dan@example.com';
 export const resolveDanEmail = (v?: string | null): string => v?.trim() || DAN_EMAIL_FALLBACK;
 export const DAN_EMAIL: string = resolveDanEmail((import.meta as { env?: Record<string, string | undefined> }).env?.PUBLIC_QUADRON_CONTACT_EMAIL);
-export const danMailto = (email: string = DAN_EMAIL): string => `mailto:${email}?subject=${encodeURIComponent('Venn x Quadron Fall 2026: hello Dan')}`;
+export const danMailto = (email: string = DAN_EMAIL): string => founderMailto('Venn x Quadron Fall 2026: hello Dan', { to: email });
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const count = (n: number) => NUMBER_WORDS[n] ?? String(n);
@@ -41,6 +43,17 @@ const quadron = ({ seatCap, danEmail }: LetterCtx): LetterSlide[] => [
     `You are ${oneOf(seatCap)} we picked for the Venn x Quadron Fall 2026 cohort. We read a lot of applications this season, and yours made the short pile for a reason we were glad to find.`,
     'Take a second with that, then read on for who you will be talking to and the one thing to do next.',
   ], cta: 'Who is Dan?' },
+  { title: 'Who is Dan?', lead: 'Dan Pratl, founder and CEO of Quadron.', images: [
+    { src: '/quadron/dan-pratl.jpg', alt: 'Dan Pratl', width: 441, height: 640 },
+    { src: '/quadron/quadron.jpg', alt: 'Quadron: your work does not speak for itself anymore, prove what is yours', width: 900, height: 472 },
+  ], paragraphs: [
+    'Quadron is what he is building now. It is verification infrastructure for credible human insight, which is his answer to a world where AI can do the work and the harder question becomes who can prove it was theirs.',
+  ], list: [
+    { head: 'SEC', text: 'Started there after law school, during the Great Recession.' },
+    { head: 'Red Hat', text: 'Chief of staff to the CTO as open source took off.' },
+    { head: 'A crowdfunding startup', text: 'Built it after helping write the enabling legislation.' },
+    { head: 'Ava Labs', text: 'Went deep into crypto.' },
+  ], cta: 'What does he want?' },
   { title: 'Dan Pratl wants to talk to you.', lead: 'He is the founder of Quadron and a great mentor.', paragraphs: [
     'Dan wants to see how Quadron can help you, so the first thing on offer here is a real conversation with him and not a form to fill out.',
     'He would also love your help with the rollout, because Quadron is fresh out of development and the people who use it first shape what it becomes.',

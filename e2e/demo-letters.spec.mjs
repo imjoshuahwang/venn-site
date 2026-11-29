@@ -60,12 +60,12 @@ const dims = async (page, size) => {
 
 for (const [outcome, names, texts] of [
   ['cohort-aws', ['AWS'], [/one of ten students/, /Bias for Action/, /contact@joinvenn\.org/]],
-  ['cohort-quadron', ['Quadron'], [/one of 20 students/, /Dan Pratl wants to talk to you/, /Email Dan/]],
+  ['cohort-quadron', ['Quadron'], [/one of 20 students/, /Who is Dan/, /Ava Labs/, /Dan Pratl wants to talk to you/, /Email Dan/]],
   ['cohort-both', ['AWS', 'Quadron'], [/one of ten students/, /one of 20 students/, /Email Dan/]],
 ]) {
   test(`${outcome}: letters, share card sizes, LinkedIn intent`, async () => {
     const { ctx, page, errors, external } = await walk(outcome);
-    const seen = (await readLetters(page, 4 * names.length)).join('\n');
+    const seen = (await readLetters(page, names.reduce((n, x) => n + (x === 'Quadron' ? 5 : 4), 0))).join('\n');
     for (const t of texts) assert.match(seen, t);
     await page.screenshot({ path: `/tmp/322-${outcome}-share.png` });
     assert.match(await current(page).innerText(), new RegExp(`names ${names.join(' and ')}`));
