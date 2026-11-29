@@ -12,7 +12,7 @@ const stub = import.meta.env.DEV ? Astro.url.searchParams.get('stub') : null;
 const ASKED = ['requested', 'accepted', 'declined', 'expired'];
 const fixture = (viewed: boolean, asked?: string): MyMatch => ({
   match_id: 1, status: asked ?? (viewed ? 'revealed' : 'approved'), viewed_at: viewed ? '2026-11-27T00:00:00Z' : null,
-  fit: { you_do: 'You run a robotics club of 14 that builds one working tool a term.', they_do: 'Daniel leads a STEM collective that gets teams from idea to a real user.', together: ['Swap how each club picks a first project.', 'Share one build night over video.'], common: ['Robotics', 'Small teams', 'Teaching tools'], ask: 'How does your club get new members to finish a first build?' },
+  fit: { you_do: 'Your Thing is a robotics group of 14 that builds one working tool a term.', they_do: 'Daniel leads a STEM collective that gets teams from idea to a real user.', together: ['Swap how each Thing picks a first project.', 'Share one build night over video.'], common: ['Robotics', 'Small teams', 'Teaching tools'], ask: 'How does your Thing get new members to finish a first build?' },
   peer_first_name: 'Daniel', peer_org: 'Ohio STEM Collective', peer_region: 'Ohio', peer_project: 'Robotics',
 } as MyMatch);
 const invitedFixture = { match_id: 1, state: 'requested', requester_first_name: 'Daniel', requester_org: 'Ohio STEM Collective', requester_region: 'Ohio', requester_project: 'Robotics', message: 'We run build nights for new members and would love to swap how our clubs pick a first project.', learn: 'How you get members to finish a first build.', expires_at: '2026-12-04T00:00:00Z', own_region: 'Texas' } as Incoming;
