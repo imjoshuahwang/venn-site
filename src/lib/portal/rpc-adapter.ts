@@ -32,7 +32,7 @@ export async function getMyResult(supabase: SupabaseClient): Promise<MyResult | 
 export function stubResult(outcome: string | null): MyResult | null {
   if (outcome === 'cohort') return { outcome, letter: null };
   if (outcome === 'network_waitlist' || outcome === 'track_waitlist' || outcome === 'not_this_season') {
-    return { outcome, letter: `Dear Applicant,\n\nThank you for applying this Season. This is a stand-in letter for ${outcome}.\n\nThe Venn team` };
+    return { outcome, letter: `Dear Maya,\n\nThank you for applying this Season. This is a stand-in letter for ${outcome}.\n\nThe Venn team` };
   }
   return null;
 }
@@ -113,7 +113,7 @@ export function stubCohort(partner: string | null) {
   const slug = partner ?? 'aws';
   const name = slug === 'quadron' ? 'Quadron' : slug === 'aws' ? 'AWS' : 'Venn';
   return {
-    result: { id: 1, letter: 'Dear Applicant,\n\nWe picked you for this cohort. The Venn team', ceremony_done_at: null, cohort: { slug, name: `${name} Fall Cohort 2026`, company: name, logo_path: null, goal: null, criteria: null, timeline: null, video_url: null, slides_url: null } },
+    result: { id: 1, letter: 'Dear Maya,\n\nWe picked you for this cohort. The Venn team', ceremony_done_at: null, cohort: { slug, name: `${name} Fall Cohort 2026`, company: name, logo_path: null, goal: null, criteria: null, timeline: null, video_url: null, slides_url: null } },
     view: { signature: null, isLead: false, orgCount: null },
   };
 }

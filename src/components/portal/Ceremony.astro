@@ -5,44 +5,65 @@
 import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
 import { splitLetter } from '../../lib/portal/ceremony.mjs';
-import { lettersFor } from '../../data/reveal-letters';
+import { lettersFor, dualLetters, DAN_EMAIL } from '../../data/reveal-letters';
+import { revealSteps } from '../../data/reveal-letter';
+import { BOOM_LINE } from '../../lib/portal/share-boom';
 import { SHARE_TEXT, cohortLine, intentUrl } from '../../lib/portal/letter-share';
 const { result, replay = false } = Astro.props;
-const { headline, body } = splitLetter(result.letter);
+const { body } = splitLetter(result.letter);
 const isCohort = result.outcome === 'cohort';
 const cohorts: { slug: string; name: string; seatCap?: number | null }[] = isCohort ? (result.cohorts?.length ? result.cohorts : [{ slug: 'cohort', name: result.cohortName ?? 'Your cohort' }]) : [];
-const lead = isCohort ? cohorts.map((c) => c.name).join(' and ') : result.outcome === 'peer' ? 'Your peer match is ready.' : body[0] ?? '';
-const rest = isCohort || result.outcome === 'peer' ? [] : body.slice(1);
+const steps = revealSteps({ outcome: result.outcome, firstName: result.firstName, cohorts });
+const dual = isCohort ? dualLetters(cohorts, { danEmail: DAN_EMAIL }) : null;
 const answerCta = isCohort ? 'Continue' : result.outcome === 'peer' ? 'See my match' : 'Go to my portal';
-const letters = cohorts.map((c) => ({ c, slides: lettersFor(c.slug, { seatCap: c.seatCap }) }));
+const letters = cohorts.map((c) => ({ c, slides: lettersFor(c.slug, { seatCap: c.seatCap, danEmail: DAN_EMAIL }) }));
 const shareNames = cohorts.map((c) => c.name.replace(/ Fall Cohort 2026$/, ''));
-const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outcome, viewedAt: result.viewedAt, doneAt: result.doneAt, replay, accents: cohorts.map((c) => c.slug) });
+const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outcome, viewedAt: result.viewedAt, doneAt: result.doneAt, replay, accents: cohorts.map((c) => c.slug), celebrateAt: steps.map((_, i) => i + 1) });
 ---
 <div data-ceremony data-config={config} data-outcome={result.outcome}>
   <SlideDeck label="Your result">
     <Slide title="Your Fall '26 Result" cta="Open" />
-    <Slide title={headline} lead={lead} cta={answerCta}>
-      {rest.map((p) => <p>{p}</p>)}
-    </Slide>
+    {steps.map((reveal, n) => (
+      <Slide title={reveal.headline} lead={reveal.greeting} cta={n === steps.length - 1 && !dual ? answerCta : 'Continue'} data-reveal={reveal.tone} data-step={n}>
+        <div class="reveal-logos" data-reveal-logos>
+          {reveal.logos.map((l, i) => <>{i > 0 && <span class="reveal-x" aria-hidden="true">+</span>}<img src={l.src} alt={l.alt} height="32" /></>)}
+        </div>
+        {reveal.paragraphs.map((p) => <p>{p}</p>)}
+      </Slide>
+    ))}
+    {dual && (
+      <Slide title="Two letters for you." lead={dual.balance} cta="Read my letters" data-dual data-letter>
+        <div class="dual" data-dual-letters>
+          {dual.cards.map((c) => (
+            <article class="dual-card" data-dual-card data-cohort={c.slug}>
+              <div class="dual-logos"><img src="/Venn_Horizontal_Logo_Light.png" alt="Venn" height="18" /><img src={`/logos/${c.slug}.svg`} alt={c.name} height="22" /></div>
+              <h2>{c.name}</h2>
+              <p>{c.summary}</p>
+            </article>
+          ))}
+        </div>
+      </Slide>
+    )}
     {letters.map(({ c, slides }) => slides ? slides.map((l) => (
-      <Slide title={l.title} lead={l.lead} cta={l.cta}>
+      <Slide title={l.title} lead={l.lead} cta={l.cta} ghost={Boolean(l.action)} data-letter>
         <div data-letter-slot data-cohort={c.slug}>
           {l.paragraphs.map((p) => <p>{p}</p>)}
           {l.list && <ul class="principles">{l.list.map((x) => <li><strong>{x.head}</strong> {x.text}</li>)}</ul>}
         </div>
-        {l.action && <a slot="more" data-letter-action href={l.action.href} target={l.action.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.action.label}</a>}
+        {l.action && <a class="btn" data-letter-action href={l.action.href} target={l.action.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.action.label}</a>}
       </Slide>
     )) : (
       <Slide title={c.name} cta="Continue"><div data-letter-slot data-cohort={c.slug}>{body.map((p) => <p>{p}</p>)}</div></Slide>
     ))}
     {isCohort && (
-      <Slide title="Show people." lead={`Your card names ${cohortLine(shareNames)}.`} cta="Go to my portal">
+      <Slide title="Show people." lead={`Your card names ${cohortLine(shareNames)}.`} cta="Go to my portal" ghost data-share-slide>
         <div data-share>
           <img data-share-preview alt={`${SHARE_TEXT}: ${cohortLine(shareNames)}`} width="1200" height="1200" />
           <div class="share-row">
-            <button type="button" class="btn" data-card-dl="square">Download card</button>
-            <a class="btn btn-ghost" data-linkedin target="_blank" rel="noopener" href={intentUrl()}>Post on LinkedIn</a>
+            <button type="button" class="btn btn-ghost" data-card-dl="square">Download card</button>
+            <a class="btn" data-linkedin target="_blank" rel="noopener" href={intentUrl()}>Post on LinkedIn</a>
           </div>
+          <p class="boom" data-boom role="status" hidden>{BOOM_LINE} Your post is out there now, and that is the part most people never get around to.</p>
           <p class="share-note">Attach the card you downloaded to your post.</p>
           <button type="button" class="linklike" data-card-dl="wide">Download wide version</button>
         </div>
@@ -52,6 +73,34 @@ const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outco
   <canvas class="celebrate" data-celebrate aria-hidden="true"></canvas>
 </div>
 <style is:global>
+  [data-ceremony] [data-reveal] { background: radial-gradient(60% 40% at 15% 8%, rgba(31,169,113,.22), transparent 70%), radial-gradient(60% 40% at 90% 95%, rgba(47,107,255,.18), transparent 70%); }
+  [data-ceremony] [data-reveal] h1 { font-size: clamp(2.25rem, 11vw, 4rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
+  [data-ceremony] [data-reveal] p { margin: 0 0 var(--sp-12); font-size: var(--fs-17); }
+  [data-ceremony] .reveal-logos { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-16); margin-bottom: var(--sp-16); }
+  [data-ceremony] .reveal-logos img { height: 32px; width: auto; max-width: 40vw; object-fit: contain; }
+  [data-ceremony] .reveal-x { font-size: var(--fs-17); color: var(--muted); }
+  [data-ceremony] [data-reveal] { background: radial-gradient(70% 45% at 15% 8%, rgba(31,169,113,.35), transparent 70%), radial-gradient(70% 45% at 90% 95%, rgba(47,107,255,.3), transparent 70%), #eef5f0; }
+  [data-ceremony] [data-reveal] .inner { background: #fff; border-radius: var(--r-24); padding: var(--sp-24); box-shadow: 0 30px 80px rgba(24,24,26,.18); }
+  [data-ceremony] [data-reveal] h1 { font-size: clamp(1.75rem, 8vw, 2.75rem); }
+  [data-ceremony] .dual { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-8); width: 100%; }
+  [data-ceremony] .dual-card { min-width: 0; padding: var(--sp-12); border-radius: var(--r-20); background: #fff; box-shadow: 0 12px 40px rgba(24,24,26,.12), inset 0 0 0 1px var(--line); }
+  [data-ceremony] .dual-card h2 { margin: var(--sp-8) 0 var(--sp-4); font-size: var(--fs-17); font-weight: 800; }
+  [data-ceremony] .dual-card p { margin: 0; font-size: 0.8125rem; line-height: 1.45; }
+  [data-ceremony] .dual-logos { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-8); }
+  [data-ceremony] .dual-logos img { height: 20px; width: auto; max-width: 100%; }
+  [data-ceremony] .boom { margin: 0; font-size: var(--fs-17); font-weight: 600; }
+  [data-ceremony] .boom[hidden] { display: none; }
+  @keyframes letter-open { 0% { opacity: 0; transform: perspective(900px) rotateX(-22deg) scale(.86); filter: blur(14px); } 100% { opacity: 1; transform: none; filter: blur(0); } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ceremony] [data-letter][data-pos="current"] .inner { transform-origin: top center; animation: letter-open var(--dur-5) var(--ease-spring) both; }
+    [data-ceremony] .dual-card:nth-child(2) { animation: letter-open var(--dur-5) var(--ease-spring) var(--dur-3) both; }
+  }
+  @keyframes reveal-pop { 0% { opacity: 0; transform: scale(.82) translateY(24px); } 60% { transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ceremony] [data-reveal][data-pos="current"] .inner { animation: reveal-pop var(--dur-4) var(--ease-spring) both; }
+    [data-ceremony] [data-reveal="win"][data-pos="current"] h1 { animation: reveal-pop var(--dur-5) var(--ease-spring) var(--dur-1) both; }
+  }
+  [data-ceremony] .linklike:focus-visible, [data-ceremony] [data-next]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .celebrate { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 40; pointer-events: none; }
   [data-ceremony] .deck .slide:first-of-type .inner { transition: opacity var(--dur-slide) var(--ease), transform var(--dur-slide) var(--ease); }
   [data-ceremony] .deck[data-opening] .slide[data-pos="current"] .inner { opacity: .35; transform: scale(.94); }
@@ -67,11 +116,12 @@ const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outco
 <script>
   import { createCeremony } from '../../lib/portal/ceremony.mjs';
   import { celebrationPlan, runCelebration } from '../../lib/portal/celebrate';
+  import { shareStart, shareReturn, type BoomState } from '../../lib/portal/share-boom';
   import { reducedMotion } from '../../lib/portal/motion';
   import { renderLetterCard } from '../../lib/portal/letter-share';
 
   const root = document.querySelector<HTMLElement>('[data-ceremony]')!;
-  const cfg = JSON.parse(root.dataset.config!) as { id: number; outcome: string; viewedAt: string | null; doneAt: string | null; replay: boolean; accents: string[]; shareNames: string[] };
+  const cfg = JSON.parse(root.dataset.config!) as { id: number; outcome: string; viewedAt: string | null; doneAt: string | null; replay: boolean; accents: string[]; shareNames: string[]; celebrateAt: number[] };
   const deck = root.querySelector<HTMLElement>('[data-deck]')!;
   const canvas = root.querySelector<HTMLCanvasElement>('[data-celebrate]')!;
   const reduced = reducedMotion();
@@ -120,16 +170,34 @@ const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outco
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }));
 
-  let celebrated = false;
+  const celebrated = new Set<number>();
   deck.addEventListener('deck:change', (e) => {
     const { index } = (e as CustomEvent).detail;
-    if (index !== 1 || celebrated || !['cohort', 'peer'].includes(cfg.outcome)) return;
-    celebrated = true;
+    if (!cfg.celebrateAt.includes(index) || celebrated.has(index) || !['cohort', 'peer'].includes(cfg.outcome)) return;
+    celebrated.add(index);
     canvas.dataset.state = reduced ? 'skipped' : 'running';
-    const stop = runCelebration(canvas, celebrationPlan({ reduced, accent: ACCENT[cfg.accents[0]], width: innerWidth }));
+    const stop = runCelebration(canvas, celebrationPlan({ reduced, accent: ACCENT[cfg.accents[Math.min(index - 1, cfg.accents.length - 1)]], width: innerWidth }));
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); }, { once: true });
     setTimeout(() => { canvas.dataset.state = 'done'; }, reduced ? 400 : 3600);
   });
+
+  // LinkedIn: once they have been away a few seconds and come back, say the line and celebrate.
+  let boom: BoomState = { openedAt: null, boomed: false };
+  root.querySelector('[data-linkedin]')?.addEventListener('click', () => { boom = shareStart(boom, Date.now()); });
+  const back = () => {
+    const nb = shareReturn(boom, Date.now());
+    if (nb === boom || document.hidden) return;
+    boom = nb;
+    const slide = root.querySelector<HTMLElement>('[data-share-slide]')!;
+    slide.querySelector<HTMLElement>('[data-boom]')!.hidden = false;
+    slide.querySelector('[data-next]')?.classList.remove('btn-ghost');
+    slide.querySelector('[data-linkedin]')?.classList.add('btn-ghost');
+    canvas.dataset.state = reduced ? 'skipped' : 'running';
+    runCelebration(canvas, celebrationPlan({ reduced, width: innerWidth }));
+    setTimeout(() => { canvas.dataset.state = 'done'; }, reduced ? 400 : 3600);
+  };
+  document.addEventListener('visibilitychange', back);
+  addEventListener('focus', back);
 
   let finishing = false;
   deck.addEventListener('deck:finish', async () => {
