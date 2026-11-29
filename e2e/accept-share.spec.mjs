@@ -141,6 +141,7 @@ test('quadron: Dan note has a clickable compose action, the card is non-blank, a
   const href = await compose.getAttribute('href');
   assert.match(href, /^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&to=dan%40example\.com/);
   assert.match(decodeURIComponent(href), /talk to Dan/);
+  assert.ok((new URL(href).searchParams.get('body') ?? '').trim().length > 20, 'Dan compose is never blank');
   assert.equal(await dan.locator('[data-dan-bio]').getAttribute('href'), 'https://pratl.me');
   for (const el of [compose, dan.locator('[data-dan-bio]')]) assert.ok((await el.boundingBox()).height >= 44);
   assert.equal(await noOverflow(page), true);

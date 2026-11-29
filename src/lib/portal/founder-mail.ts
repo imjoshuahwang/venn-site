@@ -13,7 +13,7 @@ export function founderMailto(subject: string, o: { to?: string | null; cc?: str
 }
 
 /** Gmail compose to Dan with Venn on cc, opened in a new tab: a mailto: does nothing on a computer with no mail app (#386). */
-export function founderCompose(subject: string, o: { to?: string | null; cc?: string | null } = {}): string {
+export function founderCompose(subject: string, o: { to?: string | null; cc?: string | null; body?: string } = {}): string {
   const e = encodeURIComponent;
-  return `https://mail.google.com/mail/?view=cm&fs=1&to=${e(founderTo(o.to))}&cc=${e(founderCc(o.cc))}&su=${e(subject)}`;
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${e(founderTo(o.to))}&cc=${e(founderCc(o.cc))}&su=${e(subject)}${o.body ? `&body=${e(o.body)}` : ''}`;
 }

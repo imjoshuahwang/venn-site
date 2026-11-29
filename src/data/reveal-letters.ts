@@ -11,7 +11,9 @@ export const VENN_CONTACT = 'contact@joinvenn.org';
 const DAN_EMAIL_FALLBACK = 'dan@example.com';
 export const resolveDanEmail = (v?: string | null): string => v?.trim() || DAN_EMAIL_FALLBACK;
 export const DAN_EMAIL: string = resolveDanEmail(import.meta.env ? import.meta.env.PUBLIC_QUADRON_CONTACT_EMAIL : undefined);
-export const danCompose = (email: string = DAN_EMAIL): string => founderCompose('Venn x Quadron Fall 2026: hello Dan', { to: email });
+/** Never open a blank email: the result-page button carries a short starter the student can finish. */
+export const DAN_STARTER = 'Hi Dan,\n\nI am one of the students in the Venn x Quadron cohort and I would love to talk about how Quadron can help.\n\nThanks,';
+export const danCompose = (email: string = DAN_EMAIL): string => founderCompose('Venn x Quadron Fall 2026: hello Dan', { to: email, body: DAN_STARTER });
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const count = (n: number) => NUMBER_WORDS[n] ?? String(n);

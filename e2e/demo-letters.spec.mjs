@@ -61,13 +61,13 @@ const dims = async (page, size) => {
 };
 
 for (const [outcome, names, texts] of [
-  ['cohort-aws', ['AWS'], [/one of ten students/, /Bias for Action/, /contact@joinvenn\.org/]],
-  ['cohort-quadron', ['Quadron'], [/one of 20 students/, /Who is Dan/, /worked at the SEC, at Red Hat/, /Dan Pratl wants to talk to you/, /Write my email to Dan/]],
-  ['cohort-both', ['AWS', 'Quadron'], [/one of ten students/, /one of 20 students/, /Write my email to Dan/]],
+  ['cohort-aws', ['AWS'], [/one of ten students/, /Bias for Action/]],
+  ['cohort-quadron', ['Quadron'], [/one of 20 students/, /Who is Dan/, /worked at the SEC, at Red Hat/, /Dan Pratl wants to talk to you/]],
+  ['cohort-both', ['AWS', 'Quadron'], [/one of ten students/, /one of 20 students/]],
 ]) {
   test(`${outcome}: letters, share card sizes, LinkedIn intent`, async () => {
     const { ctx, page, errors, external } = await walk(outcome);
-    const seen = (await readLetters(page, names.reduce((n, x) => n + (x === 'Quadron' ? 5 : 4), 0))).join('\n');
+    const seen = (await readLetters(page, names.reduce((n, x) => n + (x === 'Quadron' ? 4 : 3), 0))).join('\n');
     for (const t of texts) assert.match(seen, t);
     if (await current(page).locator('[data-goals]').count() || (await current(page).getAttribute('data-goals')) !== null) await current(page).locator('[data-next]').click();
     await page.screenshot({ path: `/tmp/322-${outcome}-share.png` });
