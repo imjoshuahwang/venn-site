@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { composeUrl, ccFromEnv } from './compose.ts';
+
+const answers = [{ q: 'What do you want to do?', a: 'Run a hack night & demo day' }, { q: 'More?', a: 'Line one\nLine two #1 100%' }];
+
+test('composeUrl: native Gmail compose, to, cc, subject with name, body round-trips', () => {
+  const raw = composeUrl({ name: 'Maya', answers, cc: 'boss@example.org' });
+  assert.ok(raw.startsWith('https://mail.google.com/mail/?view=cm&to=contact%40joinvenn.org&cc=boss%40example.org&su='));
+  const u = new URL(raw);
+  assert.equal(u.searchParams.get('to'), 'contact@joinvenn.org');
+  assert.equal(u.searchParams.get('cc'), 'boss@example.org');
+  assert.match(u.searchParams.get('su')!, /Maya/);
+  const body = u.searchParams.get('body')!;
+  assert.ok(body.includes('Run a hack night & demo day') && body.includes('Line one\nLine two #1 100%'));
+  assert.ok(!/[\n ]/.test(raw), 'nothing raw in the url');
+  assert.equal(raw.split('?')[1].split('&').length, 5, 'no raw & inside values');
+});
+
+test('cc comes from env and falls back to example.com', () => {
+  assert.equal(ccFromEnv('team@example.org'), 'team@example.org');
+  assert.equal(ccFromEnv(undefined), 'cc@example.com');
+  assert.equal(ccFromEnv('not an email'), 'cc@example.com');
+  assert.equal(new URL(composeUrl({ name: 'Maya', answers })).searchParams.get('cc'), 'cc@example.com');
+});
+
+test('a blank name still gives a usable subject', () => {
+  assert.match(new URL(composeUrl({ name: ' ', answers })).searchParams.get('su')!, /a new student/);
+});

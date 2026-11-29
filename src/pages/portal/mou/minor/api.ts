@@ -30,7 +30,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
     const { data: token, error } = await svc.rpc('request_parent_consent', { p_user_id: locals.user.id, p_parent_email: email });
     if (error || !token) return json(400, { error: 'We could not send that link.' });
     let sent = false;
-    try { sent = await sendParentLink(email, `${new URL(request.url).origin}/portal/parent/${token}`); } catch { /* same error below */ }
+    try { sent = locals.demo || await sendParentLink(email, `${new URL(request.url).origin}/portal/parent/${token}`); } catch { /* same error below */ }
     return json(sent ? 200 : 502, sent ? { ok: true } : { error: 'We could not send that link.' });
   }
   return json(400);

@@ -1,0 +1,63 @@
+---
+// Logistics and legal (#345): five deep questions, one per slide, then (under 18) a consent step with a parent link, then Gmail compose.
+import SlideDeck from './slides/SlideDeck.astro';
+import Slide from './slides/Slide.astro';
+import { LOGISTICS_QUESTIONS } from '../../data/next-steps';
+const { name = '', minor = false } = Astro.props as { name?: string; minor?: boolean };
+const cfg = JSON.stringify({ name, minor, questions: LOGISTICS_QUESTIONS.map((x) => x.q) });
+---
+<div data-logistics data-config={cfg}>
+  <SlideDeck label="Logistics and legal">
+    {LOGISTICS_QUESTIONS.map((x) => (
+      <Slide title={x.q} lead={x.hint} cta="Next" data-q={x.id}>
+        <textarea name={x.id} rows="6" maxlength="1500" aria-label={x.q}></textarea>
+      </Slide>
+    ))}
+    {minor && (
+      <Slide title="Does a parent or guardian agree?" lead="You are under 18, so a parent or guardian needs to say yes before you work with Venn. We will email them a short link to review and sign." cta="Send them the link" data-consent>
+        <label class="choice"><input type="checkbox" name="consent_yes" /> Yes, my parent or guardian agrees</label>
+        <input name="parent_email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" aria-label="parent or guardian email" placeholder="parent@email.com" />
+      </Slide>
+    )}
+    <Slide title="Send it to Venn." lead="This opens Gmail with your answers already written, and your mentor copied. Read it over, then press send." cta="" data-final>
+      <div class="actions">
+        <a class="btn" data-compose target="_blank" rel="noopener" href="#">Email this to Venn</a>
+        <a class="btn btn-ghost" href="/portal">Back to your home</a>
+      </div>
+    </Slide>
+  </SlideDeck>
+</div>
+<script>
+  import { composeUrl, ccFromEnv } from '../../lib/portal/compose';
+  const root = document.querySelector<HTMLElement>('[data-logistics]')!;
+  const cfg = JSON.parse(root.dataset.config!) as { name: string; minor: boolean; questions: string[] };
+  const deck = root.querySelector<HTMLElement>('[data-deck]')!;
+  const link = root.querySelector<HTMLAnchorElement>('[data-compose]')!;
+  const areas = [...root.querySelectorAll<HTMLTextAreaElement>('textarea')];
+  const refresh = () => { link.href = composeUrl({ name: cfg.name, cc: ccFromEnv(), answers: areas.map((t, i) => ({ q: cfg.questions[i], a: t.value })) }); };
+  deck.addEventListener('input', refresh);
+  refresh();
+  const consent = root.querySelector<HTMLElement>('[data-consent]');
+  if (consent) {
+    const idx = [...deck.querySelectorAll('[data-slide]')].indexOf(consent);
+    const err = consent.querySelector<HTMLElement>('[data-err]')!;
+    deck.addEventListener('deck:before', async (e) => {
+      if ((e as CustomEvent<{ index: number }>).detail.index !== idx) return;
+      e.preventDefault();
+      const yes = consent.querySelector<HTMLInputElement>('[name=consent_yes]')!.checked;
+      const email = consent.querySelector<HTMLInputElement>('[name=parent_email]')!.value.trim();
+      if (!yes) { err.textContent = 'Tick the box once your parent or guardian has said yes.'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Type your parent or guardian\'s email.'; return; }
+      const btn = consent.querySelector<HTMLButtonElement>('[data-next]')!;
+      btn.disabled = true;
+      const r = await fetch('/portal/mou/minor/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'send', parentEmail: email }) }).catch(() => null);
+      btn.disabled = false;
+      if (!r?.ok) { err.textContent = r ? ((await r.json().catch(() => ({}))).error ?? 'That did not send. Try again.') : 'No connection. Try again.'; return; }
+      err.textContent = '';
+      deck.dispatchEvent(new CustomEvent('deck:goto', { detail: idx + 1 }));
+    });
+  }
+</script>
+<style is:global>
+  [data-logistics] .deck textarea { border: 1px solid var(--line); border-radius: var(--r-12); padding: var(--sp-12); }
+</style>

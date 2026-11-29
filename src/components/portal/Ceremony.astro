@@ -10,7 +10,7 @@ import GoalsSlide from './GoalsSlide.astro';
 import { revealSteps } from '../../data/reveal-letter';
 import { BOOM_LINE } from '../../lib/portal/share-boom';
 import { SHARE_TEXT, cohortLine, intentUrl } from '../../lib/portal/letter-share';
-const { result, replay = false } = Astro.props;
+const { result, replay = false, after } = Astro.props;
 const { body } = splitLetter(result.letter);
 const isCohort = result.outcome === 'cohort';
 const cohorts: { slug: string; name: string; seatCap?: number | null }[] = isCohort ? (result.cohorts?.length ? result.cohorts : [{ slug: 'cohort', name: result.cohortName ?? 'Your cohort' }]) : [];
@@ -19,7 +19,7 @@ const dual = isCohort ? dualLetters(cohorts, { danEmail: DAN_EMAIL }) : null;
 const answerCta = isCohort ? 'Continue' : result.outcome === 'peer' ? 'See my match' : 'Go to my portal';
 const letters = cohorts.map((c) => ({ c, slides: lettersFor(c.slug, { seatCap: c.seatCap, danEmail: DAN_EMAIL }) }));
 const shareNames = cohorts.map((c) => c.name.replace(/ Fall Cohort 2026$/, ''));
-const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outcome, viewedAt: result.viewedAt, doneAt: result.doneAt, replay, accents: cohorts.map((c) => c.slug), celebrateAt: steps.map((_, i) => i + 1) });
+const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id, outcome: result.outcome, viewedAt: result.viewedAt, doneAt: result.doneAt, replay, accents: cohorts.map((c) => c.slug), celebrateAt: steps.map((_, i) => i + 1) });
 ---
 <div data-ceremony data-config={config} data-outcome={result.outcome}>
   <SlideDeck label="Your result">
@@ -212,7 +212,7 @@ const config = JSON.stringify({ shareNames, id: result.id, outcome: result.outco
       if (err) err.textContent = 'We could not save that. Please try once more.';
       return;
     }
-    location.assign(cfg.outcome === 'peer' ? '/portal/result' : '/portal');
+    location.assign(cfg.after ?? (cfg.outcome === 'peer' ? '/portal/result' : '/portal'));
   });
   root.dataset.ready = '';
 </script>
