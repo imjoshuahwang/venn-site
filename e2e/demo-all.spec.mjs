@@ -1,5 +1,5 @@
 // G3 (#333, #336): every /demo outcome from the acceptance email: create-account, onboarding (MOU by age), consent, to the sealed reveal. Clicks only after the first /demo load.
-// Own dev server on port 8037 (override with DEMO_PORT, 8032-8039 only) with no secrets. Per path: zero supabase requests, zero console errors, ends on next steps.
+// Own dev server on port 8038 (override with DEMO_PORT or BASE, 8030-8039 only) with no secrets. Per path: zero supabase requests, zero console errors, ends on next steps.
 // Screenshots (fixture names only) go to out/demo-all/<outcome>/<NN>-<slide>.png.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,8 +9,8 @@ import * as pw from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
 import { stopServer } from '../scripts/qa/dev-server.mjs';
 
-const PORT = process.env.DEMO_PORT ?? '8037';
-const BASE = `http://127.0.0.1:${PORT}`;
+const PORT = process.env.DEMO_PORT ?? '8038';
+const BASE = process.env.BASE ?? `http://127.0.0.1:${PORT}`;
 const OUT = new URL('../out/demo-all/', import.meta.url).pathname;
 const CUR = '[data-slide][data-pos="current"]';
 let server, browser;
@@ -231,6 +231,83 @@ for (const [outcome, minor] of [
   test(`${outcome}${minor ? ' (minor)' : ''}: email to the way back to /demo`, { timeout: 120000 }, async () => {
     const { ctx, page, errors, external, shot } = await journey(outcome, minor);
     await finish(outcome, page, shot);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(external, []);
+    await ctx.close();
+  });
+}
+
+// Round 3 (#351): cohort reveal (AWS goals, Dan email), green result card replay, Logistics and legal (5 slides, under-18 consent, Gmail compose).
+const ANSWERS = ['Run a robotics workshop', 'We are six students', 'It got me into building', 'Finding a room', 'An intro to a mentor'];
+for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true], ['cohort-both', false]]) {
+  test(`${outcome}${minor ? ' (minor)' : ''}: round 3 reveal, result card, logistics, Gmail compose`, { timeout: 150000 }, async () => {
+    const { ctx, page, errors, external, shot } = await journey(outcome, minor);
+    const seen = [];
+    let dan = null;
+    for (let i = 0; i < 40 && !(await cur(page).locator('[data-card-dl]').count()); i++) {
+      seen.push(await cur(page).innerText());
+      const a = cur(page).locator('[data-letter-action]');
+      if (await a.count()) { const h = await a.first().getAttribute('href'); if (/dan|quadron/i.test(await a.first().innerText() + h)) dan = h; }
+      await shot(page, `r3-${await slug(page)}`);
+      await cur(page).locator('[data-next]').first().click();
+    }
+    const all = seen.join('\n');
+    if (outcome !== 'cohort-quadron') {
+      assert.match(all, /here is what you will do/i);
+      assert.match(all, /Ship the homework helper/);
+    } else assert.doesNotMatch(all, /Ship the homework helper/);
+    if (outcome !== 'cohort-aws') {
+      assert.ok(dan, 'Email Dan action present');
+      const u = new URL(dan);
+      assert.equal(u.protocol, 'mailto:');
+      assert.match(decodeURIComponent(u.pathname), /^[^\s@]+@[^\s@]+$/);
+      assert.match(u.searchParams.get('cc') ?? '', /^[^\s@]+@[^\s@]+$/);
+    }
+    await page.evaluate(() => document.querySelector('[data-linkedin]').addEventListener('click', (e) => e.preventDefault()));
+    await cur(page).locator('[data-next]').first().click();
+    await page.waitForURL(/\/portal(\/result)?(\?.*)?$/);
+    await cur(page).waitFor();
+    if (/\/portal\/result/.test(page.url())) { await page.getByRole('link', { name: 'Back to your home' }).first().click(); await page.waitForURL(/\/portal(\?.*)?$/); }
+    // The green result card replays the slideshow, which ends on Logistics and legal.
+    const card = page.locator('[data-result-card]');
+    await card.waitFor();
+    assert.match(await card.innerText(), /Your Venn Fall 2026 result is out/);
+    assert.match(await card.getAttribute('href'), /replay=1&next=logistics/);
+    await shot(page, 'r3-home-card');
+    await card.click();
+    for (let i = 0; i < 60 && !/\/portal\/logistics/.test(page.url()); i++) {
+      await page.waitForTimeout(300);
+      const open = cur(page).getByRole('button', { name: 'Open' });
+      if (await open.count()) await open.click();
+      else await cur(page).locator('[data-next]').first().click().catch(() => {});
+    }
+    await page.waitForURL(/\/portal\/logistics/);
+    const qs = await page.locator('[data-logistics] textarea').count();
+    assert.equal(qs, 5, 'five logistics questions');
+    for (let i = 0; i < 5; i++) {
+      await cur(page).locator('textarea').fill(ANSWERS[i]);
+      await shot(page, `r3-logistics-${i + 1}`);
+      await cur(page).locator('[data-next]').first().click();
+    }
+    if (minor) {
+      const c = cur(page);
+      await c.locator('[data-consent], [name=consent_yes]').first().waitFor();
+      await c.locator('[name=consent_yes]').check();
+      await c.locator('[name=parent_email]').fill('ada.parent@example.com');
+      await shot(page, 'r3-consent');
+      await c.locator('[data-next]').first().click();
+    }
+    await cur(page).locator('[data-compose]').waitFor();
+    const href = await cur(page).locator('[data-compose]').getAttribute('href');
+    const g = new URL(href);
+    assert.equal(g.origin + g.pathname, 'https://mail.google.com/mail/');
+    assert.equal(g.searchParams.get('view'), 'cm');
+    assert.match(g.searchParams.get('to') ?? '', /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+    assert.match(g.searchParams.get('cc') ?? '', /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+    assert.match(g.searchParams.get('su') ?? '', /Maya/);
+    const body = g.searchParams.get('body') ?? '';
+    for (const a of ANSWERS) assert.ok(body.includes(a), `body has "${a}"`);
+    await shot(page, 'r3-compose');
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     await ctx.close();
