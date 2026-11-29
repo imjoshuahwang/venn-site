@@ -60,7 +60,7 @@ export const TURNSTILE_LOCAL = {
 
 // Env for every e2e `astro dev`: the process env with the Supabase pair and Turnstile test keys forced on top, so real keys in the shell never stall login.
 export function localServerEnv(url, anonKey, extra = {}, base = process.env) {
-  return { ...base, PUBLIC_SUPABASE_URL: url, PUBLIC_SUPABASE_ANON_KEY: anonKey, ...TURNSTILE_LOCAL, ...extra };
+  return { ...base, PUBLIC_SUPABASE_URL: url, PUBLIC_SUPABASE_ANON_KEY: anonKey, PUBLIC_REVEAL_INTRO: 'fast', ...TURNSTILE_LOCAL, ...extra };
 }
 
 // Local DB only: drops the rate-limit counters so one flow's sign-ins never lock out the next.
