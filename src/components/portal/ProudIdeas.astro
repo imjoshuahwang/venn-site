@@ -1,0 +1,14 @@
+---
+import { ACCEPTANCE, proudIdeas } from '../../lib/portal/proud';
+const { stats = ACCEPTANCE } = Astro.props;
+---
+<div class="proud" data-proud>
+  <h2>Not sure what to write? Try one of these.</h2>
+  <ul>{proudIdeas(stats).map((t) => <li>{t}</li>)}</ul>
+</div>
+<style>
+  .proud { text-align: left; max-width: 28rem; }
+  .proud h2 { margin: 0 0 var(--sp-8); font-size: 0.9375rem; font-weight: 700; }
+  .proud ul { margin: 0; padding-left: 1.1rem; font-size: 0.875rem; line-height: 1.4; }
+  .proud li + li { margin-top: var(--sp-8); }
+</style>

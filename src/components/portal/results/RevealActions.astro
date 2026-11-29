@@ -1,4 +1,5 @@
 ---
+import ProudIdeas from '../ProudIdeas.astro';
 import { linkedinAllowed, fillOrg } from '../../../lib/portal/accept-card';
 import { gmailComposeUrl } from '../../../lib/portal/gmail';
 import { founderTo, founderCc } from '../../../lib/portal/founder-mail';
@@ -56,6 +57,7 @@ const next = `/portal/next-steps?partner=${partner.key}`;
     <section data-screen="post" hidden>
       <h3>{c.linkedin.postTitle}</h3>
       <ol class="steps">{c.linkedin.postSteps.map((t) => <li>{t}</li>)}</ol>
+      <ProudIdeas />
       <a class="pill" data-primary data-event="linkedin_opened" data-post-link href={`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(post)}`} target="_blank" rel="noopener noreferrer">{c.linkedin.postButton}</a>
       <button type="button" class="text" data-go>Next</button>
     </section>
