@@ -5,7 +5,7 @@
 create index if not exists applications_test_email on public.applications (lower(trim(email))) where is_test;
 
 -- Every owner check calls email_key(auth email), so the function itself answers "is this address a test row?".
-create or replace function public.email_key(e text) returns text language sql stable security definer set search_path = public as $$
+create or replace function public.email_key(e text) returns text language sql stable security definer set search_path = '' as $$
   with p as (select lower(trim(e)) as n, split_part(lower(trim(e)), '@', 1) as u, split_part(lower(trim(e)), '@', 2) as d)
   select case
     when n ~ '^contact\+portal-[a-z0-9-]+@joinvenn\.org$' then n
