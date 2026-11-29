@@ -97,7 +97,7 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
   [data-ceremony] [data-reveal] .body { align-items: center; }
   [data-ceremony] .reveal-logos { position: relative; flex-direction: column; flex-wrap: nowrap; gap: var(--sp-12); margin: 0 0 var(--sp-8); width: 100%; }
   [data-ceremony] .reveal-logos img { max-width: 70%; height: auto; object-fit: contain; }
-  [data-ceremony] .reveal-logos .lg-venn { max-height: 64px; margin: -10px 0; width: auto; mix-blend-mode: multiply; }
+  [data-ceremony] .reveal-logos .lg-venn { max-height: 64px; margin: calc(var(--sp-12) * -1) 0; width: auto; mix-blend-mode: multiply; }
   [data-ceremony] .reveal-logos .lg-partner { max-height: 44px; width: auto; }
   [data-ceremony] .reveal-x { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r-pill); background: var(--green); color: var(--ink); font-size: 1.5rem; font-weight: 600; line-height: 1; }
   [data-ceremony] .dual-logos { align-items: center; gap: var(--sp-4); width: 100%; }
@@ -123,12 +123,12 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
   @keyframes clip-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
   @keyframes logo-drop { 0% { opacity: 0; transform: translateY(-20px) scale(.9); } 100% { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: no-preference) {
-    [data-ceremony] [data-reveal][data-pos="current"] .sparks i { animation: spark-float 1.6s var(--ease-spring) both infinite alternate; }
-    [data-ceremony] [data-reveal][data-pos="current"] .sparks i:nth-child(2n) { animation-delay: .4s; } [data-ceremony] [data-reveal][data-pos="current"] .sparks i:nth-child(3n) { animation-delay: .9s; }
-    [data-ceremony] [data-reveal][data-pos="current"] .reveal-x { animation: plus-spin var(--dur-5) var(--ease-spring) .5s both; }
-    [data-ceremony] [data-reveal][data-pos="current"] .reveal-logos img { animation: logo-drop var(--dur-4) var(--ease-spring) .2s both; }
-    [data-ceremony] [data-reveal][data-pos="current"] .reveal-logos img:last-child { animation-delay: .8s; }
-    [data-ceremony] [data-letter][data-pos="current"] .clip { animation: clip-bob 3.4s ease-in-out infinite; }
+    [data-ceremony] [data-reveal][data-pos="current"] .sparks i { animation: spark-float calc(var(--dur-4) * 2) var(--ease-spring) both infinite alternate; }
+    [data-ceremony] [data-reveal][data-pos="current"] .sparks i:nth-child(2n) { animation-delay: var(--dur-3); } [data-ceremony] [data-reveal][data-pos="current"] .sparks i:nth-child(3n) { animation-delay: var(--dur-5); }
+    [data-ceremony] [data-reveal][data-pos="current"] .reveal-x { animation: plus-spin var(--dur-5) var(--ease-spring) var(--dur-3) both; }
+    [data-ceremony] [data-reveal][data-pos="current"] .reveal-logos img { animation: logo-drop var(--dur-4) var(--ease-spring) var(--dur-2) both; }
+    [data-ceremony] [data-reveal][data-pos="current"] .reveal-logos img:last-child { animation-delay: var(--dur-4); }
+    [data-ceremony] [data-letter][data-pos="current"] .clip { animation: clip-bob calc(var(--dur-5) * 4) ease-in-out infinite; }
   }
   @media (prefers-reduced-motion: reduce) { [data-ceremony] .sparks i { opacity: .8; } }
   [data-ceremony] .boom { margin: 0; font-size: var(--fs-17); font-weight: 600; }
