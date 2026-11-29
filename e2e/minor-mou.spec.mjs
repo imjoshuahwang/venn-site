@@ -95,7 +95,7 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
   const ctxOpts = () => { const { defaultBrowserType, ...d } = devices[preset]; return d; };
   const shot = (page, name) => page.screenshot({ path: `${SHOTS}${name}-${slug}.png`, fullPage: true, scale: 'css' });
 
-  test(`minor MOU is blocked without both signatures, then confirms (${slug})`, async () => {
+  test(`minor MOU is blocked without the parent link, then confirms (${slug})`, async () => {
     const u = await makeUser(`mou-${slug}`, 'high_school');
     const ctx = await browser.newContext(ctxOpts());
     const page = await ctx.newPage();
@@ -113,36 +113,32 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await shot(page, 'mou-minor-sig');
     await checkLayout(page, 'mou-minor-sig');
     await page.click('[data-save=minor]');
-    await page.locator('[data-step=parent]:visible').waitFor();
+    await page.locator('[name=parent_email]').waitFor({ state: 'visible' });
     // blocked: the server refuses to confirm with the parent missing
-    const blocked = await page.evaluate(() => fetch('/portal/mou/minor/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'confirm' }) }).then((r) => r.status));
-    assert.equal(blocked, 400);
+    const post = (body) => page.evaluate((b) => fetch('/portal/mou/minor/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then((r) => r.status), body);
+    assert.equal(await post({ action: 'confirm' }), 400);
     assert.equal((await rows(u.id)).confirmed_at, null);
+    // #387: the student cannot sign as the parent on this page
+    assert.equal(await post({ action: 'sign', role: 'parent', png: await page.evaluate(() => document.createElement('canvas').toDataURL('image/png').split(',')[1]), parentName: 'Pat Parent' }), 400);
+    assert.equal((await rows(u.id)).parent_sig, null);
     await shot(page, 'mou-parent-door');
     await checkLayout(page, 'mou-parent-door');
     // parent email may not be the student's own
-    await page.click('[data-go=parent-link]');
     await page.fill('[name=parent_email]', u.email.replace('@', '+mom@'));
-    await page.click('[data-send]');
-    await page.locator('[data-step=parent-link] .err').waitFor({ state: 'visible' });
-    await shot(page, 'mou-parent-link');
-    await checkLayout(page, 'mou-parent-link');
-    await page.click('[data-go=parent]');
-    await page.click('[data-go=parent-here]');
-    await page.click('[data-save=parent]');
-    await page.locator('[data-step=parent-here] .err').waitFor({ state: 'visible' });
-    await page.fill('[name=parent_name]', 'Pat Parent');
-    await draw(page, '[data-pad=parent]');
-    await shot(page, 'mou-parent-sig');
-    await checkLayout(page, 'mou-parent-sig');
-    await page.click('[data-save=parent]');
-    await page.locator('[data-step=confirm]:visible').waitFor();
-    await shot(page, 'mou-confirm');
-    await checkLayout(page, 'mou-confirm');
-    await page.click('[data-confirm]');
-    await page.waitForURL(`${BASE}/portal`);
+    await page.locator('[data-slide][data-pos="current"] [data-next]').click();
+    await page.locator('[data-slide][data-pos="current"] [data-err]:not(:empty)').waitFor();
+    // the parent signs through the emailed link (token minted with the local service key; nothing is sent)
+    const { data: token, error } = await admin.rpc('request_parent_consent', { p_user_id: u.id, p_parent_email: `contact+portal-e2e-${run}-p-${slug}@joinvenn.org` });
+    assert.ifError(error);
+    const parent = await browser.newContext(ctxOpts());
+    const pp = await parent.newPage();
+    await pp.goto(`${BASE}/portal/parent/${token}`);
+    await pp.getByRole('button', { name: 'I agree' }).click();
+    await pp.getByText('you are all set').waitFor();
+    await parent.close();
+    assert.equal(await post({ action: 'confirm' }), 200);
     const r = await rows(u.id);
-    assert.ok(r.minor_sig && r.parent_sig && r.confirmed_at);
+    assert.ok(r.minor_sig && r.confirmed_at && r.parent_sig === null);
     await ctx.close();
   });
 }
