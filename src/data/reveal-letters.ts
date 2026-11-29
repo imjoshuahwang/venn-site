@@ -46,7 +46,7 @@ const quadron = ({ seatCap, danEmail }: LetterCtx): LetterSlide[] => [
   ], cta: 'What does Dan want?' },
   { title: 'Dan Pratl wants to talk to you.', lead: 'He is the founder of Quadron and a great mentor.', paragraphs: [
     'Dan wants to see how Quadron can help you, so the first thing on offer here is a real conversation with him and not a form to fill out.',
-    'He would also love your help the rollout of Quadron, because it is brand new and the first people to use it shape what it becomes.',
+    'He would also love your help the rollout of Quadron, because Quadron is fresh out of development and the people who use it first shape what it becomes.',
   ], cta: 'Who is Dan?' },
   { title: 'Who is Dan?', lead: 'Dan Pratl, founder and CEO of Quadron.', images: [
     { src: '/quadron/dan-pratl.jpg', alt: 'Dan Pratl', width: 441, height: 640 },

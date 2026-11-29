@@ -101,5 +101,5 @@ test('Quadron says what Dan wants before who he is, and his bio is one line (#37
   assert.ok(titles.findIndex((t) => /wants to talk/.test(t)) < titles.findIndex((t) => /Who is Dan/.test(t)), titles.join('|'));
   const who = lettersFor('quadron', { seatCap: 20 })!.find((s) => /Who is Dan/.test(s.title))!;
   assert.equal(who.list, undefined);
-  assert.doesNotMatch(text('quadron', 20), /verification infrastructure|Red Hat|Ava Labs/);
+  assert.doesNotMatch(text('quadron', 20), /verification infrastructure|Ava Labs|Great Recession/);
 });
