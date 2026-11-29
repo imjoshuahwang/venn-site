@@ -114,3 +114,14 @@ test('peer copy: triad lede says two other builders', () => {
   assert.match(PEER_COPY.notInTwo, /two other builders/);
   assert.match(PEER_COPY.notIn, /one other builder/);
 });
+
+test('peer match copy (#360): exact lines, no club, no em dash', async () => {
+  const { PEER_MATCH } = await import('../../src/data/portal-peer.ts');
+  assert.equal(PEER_MATCH.ask, 'Would you be down to meet them?');
+  assert.equal(PEER_MATCH.done, "Sounds good. We've accepted your match. We'll see if they accept, and then we'll connect you.");
+  for (const v of [PEER_MATCH.ask, PEER_MATCH.done, PEER_MATCH.mine, PEER_MATCH.theirs, PEER_MATCH.fallback]) assert.doesNotMatch(v, /club|—/i);
+  const { revealLetter } = await import('../../src/data/reveal-letter.ts');
+  const l = revealLetter({ outcome: 'peer', firstName: 'Maya' });
+  assert.equal(l.headline, 'You have been matched with another peer.');
+  assert.doesNotMatch(JSON.stringify(l), /not building alone/);
+});

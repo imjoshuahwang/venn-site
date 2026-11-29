@@ -10,6 +10,15 @@ export const PEER_COPY = {
   relay: 'If you both want to meet, Venn makes the introduction for you. We never share anyone\'s contact details directly, so write to contact@joinvenn.org if you have a question.',
 } as const;
 
+export const PEER_MATCH = {
+  mine: 'What you are building',
+  theirs: 'What they are building',
+  fallback: 'Their Thing',
+  ask: 'Would you be down to meet them?',
+  done: "Sounds good. We've accepted your match. We'll see if they accept, and then we'll connect you.",
+  tiles: ['Debate, Kenya', 'Film, Texas', 'Robotics, Ohio', 'Music, India', 'Biology, Brazil', 'Writing, Germany', 'Law, Nigeria', 'Chess, Poland', 'Design, Japan', 'Climate, Chile', 'Coding, Texas'],
+} as const;
+
 export type PeerRow = {
   match_id: number;
   first_name?: string;
