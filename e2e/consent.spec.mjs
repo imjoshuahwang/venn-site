@@ -128,7 +128,7 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await page.click('a[href="/portal/consent"]');
     await page.waitForURL(`${BASE}/portal/consent`);
     await page.waitForSelector('[data-deck]');
-    for (let i = 0; i < 3; i++) await page.click('[data-next]');
+    for (let i = 0; i < 2; i++) await page.click('[data-next]');
     // The three required clauses are answered by the final Yes and have no box; only the two optional choices show saved state.
     for (const [n, on] of Object.entries({ highlights: false, full_name_photo: false })) {
       assert.equal(await page.locator(`input[name=${n}]`).isChecked(), on, n);

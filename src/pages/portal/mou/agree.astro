@@ -26,7 +26,7 @@ if (Astro.request.method === 'POST') {
   <SlideDeck action={Astro.url.pathname} label="Your agreement" start={error ? 1 : 0}>
     <Slide title="Here is what you are agreeing to." lead="Read it through, and ask us anything that is unclear." cta="Continue">
       {goal && <p class="goal"><strong>Your cohort goal</strong>{goal}</p>}
-      <div class="terms-wrap"><div class="terms" tabindex="0" role="region" aria-label="Terms">{MOU_TEXT.map((p) => <p>{p}</p>)}</div></div>
+      <div class="terms-wrap"><div class="terms" tabindex="0" role="region" aria-label="Terms">{MOU_TEXT.map((p) => <p>{goal ? p : p.replace(' (it is shown above the agreement)', '')}</p>)}</div></div>
       <p class="scroll-cue">Scroll to read it all</p>
     </Slide>
     <Slide title="Ready to agree?" lead="By tapping agree you accept the agreement you just read." cta="I agree" error={error} />
