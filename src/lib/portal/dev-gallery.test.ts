@@ -7,11 +7,11 @@ import { GALLERY, EMAILS } from './dev-fixtures.ts';
 import { isPublicPortalPath } from './host.ts';
 
 const pages = new URL('../../pages/', import.meta.url).pathname;
-const devDir = join(pages, 'portal/dev');
+const devDir = new URL('../../dev/portal/', import.meta.url).pathname;
 const GUARD = 'if (!import.meta.env.DEV) return new Response(null, { status: 404 });';
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 
-test('every file under /portal/dev 404s outside DEV before rendering', () => {
+test('every file under src/dev/portal 404s outside DEV before rendering', () => {
   for (const f of walk(devDir)) {
     const src = readFileSync(f, 'utf8');
     const at = src.indexOf(GUARD);
@@ -29,7 +29,7 @@ test('/portal/dev and below need no session', () => {
 
 // A static route file, or a dynamic [param] sibling, must exist for each path.
 function routeExists(path: string): boolean {
-  const parts = path.replace(/^\//, '').split('/').filter(Boolean);
+  const parts = path.replace(/^\/(portal\/dev\/?)?/, '').split('/').filter(Boolean);
   const go = (dir: string, i: number): boolean => {
     if (i === parts.length) return ['index.astro', 'index.ts'].some((f) => existsSync(join(dir, f)));
     const last = i === parts.length - 1;
@@ -37,6 +37,7 @@ function routeExists(path: string): boolean {
     if (existsSync(join(dir, parts[i])) && statSync(join(dir, parts[i])).isDirectory() && go(join(dir, parts[i]), i + 1)) return true;
     return readdirSync(dir).some((f) => /^\[\w+\]/.test(f) && (last ? /\.(astro|ts)$/.test(f) : statSync(join(dir, f)).isDirectory() && go(join(dir, f), i + 1)));
   };
+  if (path === '/portal/dev' || path.startsWith('/portal/dev/')) return go(devDir, 0);
   return go(pages, 0);
 }
 
@@ -48,4 +49,10 @@ test('every gallery href points to a route that exists', () => {
 test('every email in the gallery has a renderer', () => {
   const src = readFileSync(join(devDir, 'email/[name].ts'), 'utf8');
   for (const e of EMAILS) assert.ok(e.startsWith('match-') || src.includes(`'${e}'`) || src.includes(` ${e}:`), e);
+});
+
+test('astro.config injects every dev file as a route', async () => {
+  const { DEV_ROUTES } = await import('../../../astro.config.mjs');
+  const files = walk(devDir).map((f) => './src/dev/portal/' + f.slice(devDir.length));
+  assert.deepEqual(DEV_ROUTES.map((r: string[]) => r[1]).filter((e: string) => e.includes('/portal/')).sort(), files.sort());
 });

@@ -195,7 +195,7 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
   import { introPlan, introSpeed } from '../../lib/portal/stood-out.mjs';
 
   const root = document.querySelector<HTMLElement>('[data-ceremony]')!;
-  const cfg = JSON.parse(root.dataset.config!) as { introEnv: string | null; id: number; outcome: string; viewedAt: string | null; doneAt: string | null; replay: boolean; accents: string[]; shareNames: string[]; celebrateAt: number[] };
+  const cfg = JSON.parse(root.dataset.config!) as { introEnv: string | null; id: number; outcome: string; viewedAt: string | null; doneAt: string | null; replay: boolean; after?: string; accents: string[]; shareNames: string[]; celebrateAt: number[] };
   const deck = root.querySelector<HTMLElement>('[data-deck]')!;
   const canvas = root.querySelector<HTMLCanvasElement>('[data-celebrate]')!;
   const reduced = reducedMotion();

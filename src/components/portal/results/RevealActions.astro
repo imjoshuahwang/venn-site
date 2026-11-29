@@ -6,7 +6,7 @@ import { founderTo, founderCc } from '../../../lib/portal/founder-mail';
 import type { RevealPartner } from '../../../data/reveal-partners';
 // #227: the checklist after the reveal popup. One primary action per screen. Everything said comes from partner.copy.
 // The share card is rendered as soon as the popup shows, so the Share tap hands navigator.share a finished File.
-const { cfg: partner, org = '', birthday = null } = Astro.props as { partner: RevealPartner; org?: string; birthday?: string | null };
+const { cfg: partner, org = '', birthday = null } = Astro.props as { cfg: RevealPartner; org?: string; birthday?: string | null };
 const c = partner.copy!;
 const li = linkedinAllowed(birthday);
 const items = [c.items.share, ...(li ? [c.items.experience] : []), c.items.phone, c.items.mou, c.items.email];

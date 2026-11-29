@@ -14,7 +14,7 @@ if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   const r = validateProfile(Object.fromEntries(f));
   v = { name: String(f.get('name') ?? ''), location: String(f.get('location') ?? '') };
-  if (!r.ok) error = r.error;
+  if (r.ok === false) error = r.error;
   else {
     const { error: e } = await sb.rpc('save_onboarding_profile', { p_name: r.name, p_location: r.location, p_birthday: r.birthday });
     if (!e) return Astro.redirect(nextOnboardingPath(await getOnboarding(sb)) ?? '/portal', 303);

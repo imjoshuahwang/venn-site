@@ -2,13 +2,14 @@
 import { createClient } from '@supabase/supabase-js';
 import Portal from '../../layouts/Portal.astro';
 import { loadNext, submitNext, fixtureClient, COPY, type Page } from '../../lib/portal/next-cohort.ts';
+import { serviceKey } from '../../lib/portal/supabase.ts';
 import { memoryStore, rpcStore, clientIp } from '../../lib/portal/ratelimit.ts';
 import { TURNSTILE_TEST } from '../../lib/portal/turnstile-test-keys.ts';
 
 export const prerender = false;
 const token = Astro.params.token ?? '';
 const fixture = import.meta.env.DEV ? fixtureClient(token) : null;
-const sb = fixture ?? createClient(import.meta.env.PUBLIC_SUPABASE_URL, import.meta.env.SUPABASE_SERVICE_ROLE_KEY ?? 'x', { auth: { persistSession: false } });
+const sb = fixture ?? createClient(import.meta.env.PUBLIC_SUPABASE_URL, serviceKey(import.meta.env), { auth: { persistSession: false } });
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? TURNSTILE_TEST.siteKey : '');
 const secret = process.env.TURNSTILE_SECRET_KEY ?? '';
 Astro.response.headers.set('Cache-Control', 'private, no-store');

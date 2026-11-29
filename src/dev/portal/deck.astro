@@ -1,8 +1,8 @@
 ---
 export const prerender = false;
-import Portal from '../../../layouts/Portal.astro';
-import SlideDeck from '../../../components/portal/slides/SlideDeck.astro';
-import Slide from '../../../components/portal/slides/Slide.astro';
+import Portal from '../../layouts/Portal.astro';
+import SlideDeck from '../../components/portal/slides/SlideDeck.astro';
+import Slide from '../../components/portal/slides/Slide.astro';
 if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 ---
 <Portal title="Sample deck" dataLine={false}>

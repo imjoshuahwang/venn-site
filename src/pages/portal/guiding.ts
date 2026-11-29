@@ -15,7 +15,8 @@ export const POST: APIRoute = async ({ locals, request }) => {
   const body = await request.json().catch(() => ({}));
   const id = Number(body?.resultId);
   const v = validateGuiding(body?.answers);
-  if (!Number.isInteger(id) || !v.ok) return err(400, v.ok ? 'invalid' : v.code);
+  if (!Number.isInteger(id)) return err(400, 'invalid');
+  if (v.ok === false) return err(400, v.code);
   try {
     return Response.json({ answers: await saveGuidingAnswers(locals.supabase, id, v.answers) });
   } catch (e) {

@@ -1,16 +1,16 @@
 import type { APIRoute } from 'astro';
-import { render as renderResults, renderNts, linkFor, nextLink } from '../../../../../scripts/portal/send-results.mjs';
-import { render as renderStatus } from '../../../../../scripts/portal/status-update.mjs';
-import { render as renderMatch } from '../../../../../scripts/match/templates.mjs';
-import { sendParentLink } from '../../../../lib/portal/mail';
-import confirmation from '../../../../../supabase/functions/send-confirmation/template.json';
-import resultsReady from '../../../../../supabase/templates/results-ready.html?raw';
-import resultsNts from '../../../../../supabase/templates/results-not-this-season.html?raw';
-import statusUpdate from '../../../../../supabase/templates/status-update.html?raw';
-import invite from '../../../../../supabase/templates/invite.html?raw';
-import magicLink from '../../../../../supabase/templates/magic-link.html?raw';
-import recovery from '../../../../../supabase/templates/recovery.html?raw';
-import templates from '../../../../../supabase/functions/match-sweep/templates.json';
+import { render as renderResults, renderNts, linkFor, nextLink } from '../../../../scripts/portal/send-results.mjs';
+import { render as renderStatus } from '../../../../scripts/portal/status-update.mjs';
+import { render as renderMatch } from '../../../../scripts/match/templates.mjs';
+import { sendParentLink } from '../../../lib/portal/mail';
+import confirmation from '../../../../supabase/functions/send-confirmation/template.json';
+import resultsReady from '../../../../supabase/templates/results-ready.html?raw';
+import resultsNts from '../../../../supabase/templates/results-not-this-season.html?raw';
+import statusUpdate from '../../../../supabase/templates/status-update.html?raw';
+import invite from '../../../../supabase/templates/invite.html?raw';
+import magicLink from '../../../../supabase/templates/magic-link.html?raw';
+import recovery from '../../../../supabase/templates/recovery.html?raw';
+import templates from '../../../../supabase/functions/match-sweep/templates.json';
 
 export const prerender = false;
 const auth = (tpl: string) => tpl.replaceAll('{{ .TokenHash }}', 'fixturetoken1234');
