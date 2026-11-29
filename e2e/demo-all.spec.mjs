@@ -174,7 +174,7 @@ async function finish(outcome, page, shot) {
   // A reveal ends on the home or straight on the results page, depending on the outcome.
   if (!/\/portal\/result/.test(page.url())) {
     await shot(page, 'home');
-    await page.getByRole('link', { name: 'View your results' }).click();
+    await page.getByRole('link', { name: /View your results|See your results again/ }).click();
   }
   await page.waitForURL(/\/portal\/result/);
   if (cohort) {
@@ -218,7 +218,7 @@ async function finish(outcome, page, shot) {
   }
   await page.getByRole('link', { name: 'Back to your home' }).first().click();
   await page.waitForURL(/\/portal(\?.*)?$/);
-  await page.getByRole('link', { name: 'Back to the demo' }).click();
+  await page.getByRole('link', { name: 'Back to demo' }).click();
   await page.waitForURL(/\/demo$/);
   await page.locator(`button[value="${outcome}"]`).waitFor();
 }
