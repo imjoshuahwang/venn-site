@@ -13,7 +13,7 @@ export function ccFromEnv(env: string | undefined = BUILD_CC): string {
 export type QA = { q: string; a: string };
 
 export function composeSubject(name: string): string {
-  return `Venn Fall 2026 logistics from ${name.trim() || 'a new student'}`;
+  return `Venn Fall 2026 acceptance from ${name.trim() || 'a new student'}`;
 }
 
 export function composeBody(name: string, answers: QA[]): string {

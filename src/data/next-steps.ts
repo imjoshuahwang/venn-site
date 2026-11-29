@@ -26,7 +26,7 @@ const DONE: NextStepsConfig['done'] = {
 export const NEXT_STEPS: Record<string, NextStepsConfig> = {
   aws: {
     partner: 'aws',
-    steps: ['Logistics and legal', 'Email your mentor'],
+    steps: ['Before you start', 'Email your mentor'],
     legal: [
       "You can't use the AWS logo in your own slides or local promotions.",
       'AWS staff worked with Venn to build the curriculum. Venn runs the program and coaches you itself, and using AWS tools is up to you. This is an informal association, not an official deal with AWS.',
@@ -47,7 +47,7 @@ export const NEXT_STEPS: Record<string, NextStepsConfig> = {
   },
   quadron: {
     partner: 'quadron',
-    steps: ['Logistics and legal', 'Email your mentor'],
+    steps: ['Before you start', 'Email your mentor'],
     logo: '/logos/quadron.svg',
     legal: [
       "You can't use the Quadron logo in your own slides or local promotions.",
@@ -59,7 +59,7 @@ export const NEXT_STEPS: Record<string, NextStepsConfig> = {
   },
   venn: {
     partner: 'venn',
-    steps: ['Logistics and legal', 'Email your mentor'],
+    steps: ['Before you start', 'Email your mentor'],
     legal: ['Your Venn mentor will walk you through the details.'],
     prompts: AWS_PROMPTS,
     subject: 'Venn Fall Cohort 2026: hello from my organization',
@@ -71,8 +71,8 @@ export function nextStepsFor(partner: string | null | undefined): NextStepsConfi
   return partner != null && Object.hasOwn(NEXT_STEPS, partner) ? NEXT_STEPS[partner] : NEXT_STEPS.venn;
 }
 
-// Logistics and legal (#345): five guiding questions, one per slide, each a textarea.
-export const LOGISTICS_QUESTIONS: { id: string; q: string; hint: string }[] = [
+// Acceptance email (#355): five guiding questions, one per slide, each a textarea.
+export const EMAIL_QUESTIONS: { id: string; q: string; hint: string }[] = [
   { id: 'want', q: 'What do you want to do?', hint: 'The thing you hope to build or run this fall, in your own words.' },
   { id: 'about', q: 'Tell me more about what you do.', hint: 'Your organization or project: who is in it, what you make, what you are proudest of so far.' },
   { id: 'why', q: 'Why does this matter to you?', hint: 'What made you start, and what would it mean to you if this worked?' },

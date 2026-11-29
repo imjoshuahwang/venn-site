@@ -18,8 +18,8 @@ export async function loadHome({ ceremony, consent }: Deps) {
   return { ceremony: c, consentFailed, redirectToConsent };
 }
 
-/** Link for the green result card on the home page: replays the slideshow, then accepted students go on to Logistics and legal (#345). */
+/** Link for the green result card on the home page: replays the slideshow, then accepted students go on to the acceptance email (#355). */
 export function resultCardHref(result: { outcome?: string } | null | undefined): string | null {
   if (!result) return null;
-  return result.outcome === 'cohort' ? '/portal?replay=1&next=logistics' : '/portal?replay=1';
+  return result.outcome === 'cohort' ? '/portal?replay=1&next=email' : '/portal?replay=1';
 }

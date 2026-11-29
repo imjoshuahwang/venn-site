@@ -82,15 +82,8 @@ test('minor path: MOU, parent co-sign, consent, then the reveal entry', async ()
   await sign(page);
   await page.keyboard.press('Enter');
   await title(page).filter({ hasText: 'parent or guardian' }).waitFor();
-  await page.getByRole('button', { name: 'They are here with me' }).click();
-  await fill(page, 'parent_name', 'Ada Okafor');
-  await title(page).filter({ hasText: 'please sign' }).waitFor();
-  await page.locator('[data-back]').click();
-  await title(page).filter({ hasText: 'full name' }).waitFor();
-  await page.keyboard.press('Enter');
+  await cur(page).locator('[name=parent_name]').fill('Ada Okafor');
   await sign(page);
-  await page.keyboard.press('Enter');
-  await title(page).filter({ hasText: 'everything' }).waitFor();
   await page.locator(`${CUR} [data-next]`).click();
   await page.waitForURL((u) => !/\/mou\/minor/.test(u.pathname));
   if (/\/portal\/ceremony/.test(page.url())) await consent(page);

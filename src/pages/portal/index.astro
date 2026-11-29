@@ -10,7 +10,6 @@ import { initialScreen } from '../../lib/portal/ceremony.mjs';
 import { getConsentState } from '../../lib/portal/api';
 import { loadHome, resultCardHref } from '../../lib/portal/home';
 import { CONSENT_VERSION } from '../../data/consent';
-import { nextStepsFor } from '../../data/next-steps';
 import { getMyMatch } from '../../lib/portal/match-rpc';
 
 import { showDemoChrome, resultsCta } from '../../lib/portal/account';
@@ -41,7 +40,7 @@ const failed = ceremony.status === 'error' || consentFailed;
 const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatch(Astro.locals.supabase).then((m) => !!m?.status && ['approved', 'revealed', 'requested', 'accepted'].includes(m.status), () => false);
 ---
 <Portal title="Your Venn home">
-  {inCeremony ? <Ceremony after={Astro.url.searchParams.get('next') === 'logistics' && ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? '/portal/logistics' : undefined} result={replay ? { ...ceremony.result, viewedAt: ceremony.result.viewedAt ?? ceremony.result.doneAt } : ceremony.result} setup={setup} replay={replay} /> : failed ? (
+  {inCeremony ? <Ceremony after={Astro.url.searchParams.get('next') === 'email' && ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? '/portal/email' : undefined} result={replay ? { ...ceremony.result, viewedAt: ceremony.result.viewedAt ?? ceremony.result.doneAt } : ceremony.result} setup={setup} replay={replay} /> : failed ? (
     <SlideDeck label="Home"><Slide title="We could not load this page." lead="That one is on us. Give it another go in a moment." cta=""><form method="get" action="/portal"><button class="btn" type="submit" data-retry>Try again</button></form></Slide></SlideDeck>
   ) : none ? (
     <SlideDeck label="Home"><Slide title="We could not find a result for you." lead={`Nothing turned up for ${email}. If you applied with another address, sign in with that one.`} cta="">
@@ -54,7 +53,7 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
         <div class="actions" data-home>
           <a class="btn" href="/portal/result">{resultsCta(ceremony.status === 'ok' && !!ceremony.result.viewedAt)}</a>
           {hasMatchLink && <a class="btn btn-ghost" href="/portal/match" data-match-link>Your match</a>}
-          <a class="btn btn-ghost" href="/portal/next-steps" data-next-step>Next: {ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? nextStepsFor(null).steps[0] : 'what to do from here'}</a>
+          <a class="btn btn-ghost" href={ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? '/portal/email' : '/portal/next-steps'} data-next-step>{ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? 'Next: email Venn' : 'Next: what to do from here'}</a>
           {inDemo && <a class="btn btn-ghost" href="/demo" data-demo-back>Back to demo</a>}
         </div>
         <p class="hub-note" data-hub-note>This is your portal, and you can always come back to it at joinvenn.org/portal for your results, your next steps and anything new from Venn.</p>

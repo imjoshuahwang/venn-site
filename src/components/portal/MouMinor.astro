@@ -7,10 +7,11 @@ import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
 interface Props { state: { minor_signed: boolean; parent_signed: boolean; parent_link_signed: boolean; parent_name: string | null }; email: string }
 const { state } = Astro.props;
-const start = !state.minor_signed ? 0 : (state.parent_signed || state.parent_link_signed) ? 6 : 2;
+const done = state.parent_signed || state.parent_link_signed;
+const start = !state.minor_signed ? 0 : 2;
 ---
 <SlideDeck label="Your MOU" start={start}>
-  <Slide title="Here is what you are agreeing to." lead="Because you are under 18, a parent or guardian signs next to you. Read it through first, and ask us anything that is unclear." cta="I've read it">
+  <Slide title="Here is what you are agreeing to." lead="Because you are under 18, a parent or guardian signs too. Read it first, and ask us anything that is unclear." cta="I've read it">
     <div class="terms" tabindex="0" role="region" aria-label="Terms">
       {CONSENT_PAGES.map((p) => (<><h2>{p.title}</h2>{p.body.map((t) => <p>{t}</p>)}</>))}
     </div>
@@ -19,23 +20,17 @@ const start = !state.minor_signed ? 0 : (state.parent_signed || state.parent_lin
     <div class="pad"><canvas data-pad="minor" aria-label="Your signature"></canvas></div>
     <button slot="more" type="button" class="link" data-clear>Start over</button>
   </Slide>
-  <Slide title="Now a parent or guardian." lead="Is one of them with you right now? If so, pass them the screen. If not, we will email them a link they can sign from their own phone." cta="">
-    <button type="button" class="btn" data-jump="3">They are here with me</button>
-    <button type="button" class="btn btn-ghost" data-jump="5">Email them a link</button>
-  </Slide>
-  <Slide title="What is their full name?" lead="Exactly as they would sign it.">
-    <input name="parent_name" autocomplete="off" maxlength="120" value={state.parent_name ?? ''} aria-label="parent or guardian full name" placeholder="Full name" />
-  </Slide>
-  <Slide title="Parent or guardian, please sign." lead="By signing, you confirm you are this student's parent or legal guardian and you agree to the terms they just read." cta="Save signature">
-    <div class="pad"><canvas data-pad="parent" aria-label="Parent or guardian signature"></canvas></div>
+  <Slide title="Now a parent or guardian." lead="Pass them the screen to sign here, or we can email them a link to sign on their own phone." cta={done ? 'Confirm my MOU' : 'Sign and finish'} data-parent data-mode={done ? 'ready' : 'here'}>
+    <div data-mode-here>
+      <input name="parent_name" autocomplete="off" maxlength="120" value={state.parent_name ?? ''} aria-label="parent or guardian full name" placeholder="Their full name" />
+      <div class="pad"><canvas data-pad="parent" aria-label="Parent or guardian signature"></canvas></div>
+    </div>
+    <div data-mode-link hidden>
+      <input name="parent_email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" enterkeyhint="go" aria-label="parent or guardian email" placeholder="Their email, not yours" />
+    </div>
+    <p class="lead via" data-mode-ready hidden>Both signatures are saved, or the link is on its way. Once they have signed, confirm and you are in.</p>
     <button slot="more" type="button" class="link" data-clear>Start over</button>
-  </Slide>
-  <Slide title="Where should we send it?" lead="Their email, not yours. The link works on any phone and takes about a minute." cta="Send the link">
-    <input name="parent_email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" enterkeyhint="go" aria-label="parent or guardian email" placeholder="parent@email.com" />
-  </Slide>
-  <Slide title="That is everything." cta="Confirm my MOU">
-    <p class="lead via" data-via="here">Your signature and your parent or guardian's are saved. Confirm and you are in.</p>
-    <p class="lead via" data-via="link" hidden>The link is on its way. When they have signed it, come back here and confirm.</p>
+    <button slot="more" type="button" class="link" data-toggle>Email them a link instead</button>
   </Slide>
 </SlideDeck>
 <script>
@@ -78,42 +73,58 @@ const start = !state.minor_signed ? 0 : (state.parent_signed || state.parent_lin
     const c = b.closest('[data-slide]')!.querySelector('canvas')!;
     c.getContext('2d')!.clearRect(0, 0, c.width, c.height); pads.get(c)!.drawn = 0;
   }));
-  deck.querySelectorAll<HTMLElement>('[data-jump]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.jump))));
-
-  const sign = async (i: number, role: 'minor' | 'parent', name?: string) => {
-    const c = slides[i].querySelector('canvas')!;
-    if (pads.get(c)!.drawn < 40) return fail(i, 'Please sign in the box.');
-    busy(i, true);
-    const r = await post({ action: 'sign', role, png: c.toDataURL('image/png').split(',')[1], parentName: name });
-    busy(i, false);
-    if (!r.ok) return fail(i, r.error);
-    errOf(i).textContent = '';
-    go(role === 'minor' ? 2 : 6);
+  const pslide = slides[2];
+  const here = pslide.querySelector<HTMLElement>('[data-mode-here]')!, link = pslide.querySelector<HTMLElement>('[data-mode-link]')!, ready = pslide.querySelector<HTMLElement>('[data-mode-ready]')!;
+  const toggle = pslide.querySelector<HTMLButtonElement>('[data-toggle]')!, clear = pslide.querySelector<HTMLElement>('[data-clear]')!;
+  const cta = pslide.querySelector<HTMLButtonElement>('[data-next]')!;
+  const setMode = (m: 'here' | 'link' | 'ready') => {
+    pslide.dataset.mode = m;
+    here.hidden = m !== 'here'; link.hidden = m !== 'link'; ready.hidden = m !== 'ready';
+    toggle.hidden = m === 'ready'; clear.hidden = m !== 'here';
+    toggle.textContent = m === 'link' ? 'Sign here instead' : 'Email them a link instead';
+    cta.textContent = m === 'link' ? 'Send the link' : m === 'ready' ? 'Confirm my MOU' : 'Sign and finish';
+    errOf(2).textContent = ''; size();
   };
-  // Slides that save something take over the advance; everything else moves on by itself.
+  setMode(pslide.dataset.mode as 'here' | 'link' | 'ready');
+  toggle.addEventListener('click', () => setMode(pslide.dataset.mode === 'link' ? 'here' : 'link'));
+  const confirm = async () => {
+    busy(2, true);
+    const r = await post({ action: 'confirm' });
+    if (r.ok) { location.assign('/portal'); return; }
+    busy(2, false); fail(2, r.error);
+  };
   deck.addEventListener('deck:before', async (e) => {
     const i = (e as CustomEvent<{ index: number }>).detail.index;
-    if (i < 1 || i === 3) {
-      if (i === 3 && deck.querySelector<HTMLInputElement>('[name=parent_name]')!.value.trim().length < 2) { e.preventDefault(); fail(3, 'Type the parent or guardian\'s full name.'); }
+    if (i < 1) return;
+    e.preventDefault();
+    if (i === 1) {
+      const c = slides[1].querySelector('canvas')!;
+      if (pads.get(c)!.drawn < 40) return fail(1, 'Please sign in the box.');
+      busy(1, true);
+      const r = await post({ action: 'sign', role: 'minor', png: c.toDataURL('image/png').split(',')[1] });
+      busy(1, false);
+      if (!r.ok) return fail(1, r.error);
+      errOf(1).textContent = ''; go(2);
       return;
     }
-    e.preventDefault();
-    if (i === 1) await sign(1, 'minor');
-    else if (i === 4) await sign(4, 'parent', deck.querySelector<HTMLInputElement>('[name=parent_name]')!.value.trim());
-    else if (i === 5) {
-      busy(5, true);
+    const m = pslide.dataset.mode;
+    if (m === 'ready') return confirm();
+    if (m === 'link') {
+      busy(2, true);
       const r = await post({ action: 'send', parentEmail: deck.querySelector<HTMLInputElement>('[name=parent_email]')!.value });
-      busy(5, false);
-      if (!r.ok) return fail(5, r.error);
-      deck.querySelector<HTMLElement>('[data-via=here]')!.hidden = true;
-      deck.querySelector<HTMLElement>('[data-via=link]')!.hidden = false;
-      go(6);
-    } else if (i === 6) {
-      busy(6, true);
-      const r = await post({ action: 'confirm' });
-      if (r.ok) { location.assign('/portal'); return; }
-      busy(6, false); fail(6, r.error);
+      busy(2, false);
+      if (!r.ok) return fail(2, r.error);
+      return setMode('ready');
     }
+    const name = deck.querySelector<HTMLInputElement>('[name=parent_name]')!.value.trim();
+    if (name.length < 2) return fail(2, "Type the parent or guardian's full name.");
+    const c = pslide.querySelector('canvas')!;
+    if (pads.get(c)!.drawn < 40) return fail(2, 'Please sign in the box.');
+    busy(2, true);
+    const r = await post({ action: 'sign', role: 'parent', png: c.toDataURL('image/png').split(',')[1], parentName: name });
+    busy(2, false);
+    if (!r.ok) return fail(2, r.error);
+    await confirm();
   });
 </script>
 <style is:global>
@@ -123,6 +134,7 @@ const start = !state.minor_signed ? 0 : (state.parent_signed || state.parent_lin
   .deck .terms p { margin: 0 0 var(--sp-8); }
   .deck .pad { width: 100%; border-radius: var(--r-20); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
   .deck canvas { display: block; width: 100%; height: 200px; touch-action: none; }
-  .deck .via[hidden] { display: none; }
+  .deck .via[hidden], .deck [data-mode-here][hidden], .deck [data-mode-link][hidden] { display: none; }
+  .deck [data-mode-here], .deck [data-mode-link] { display: flex; flex-direction: column; gap: var(--sp-16); }
   .deck .body > .btn { width: 100%; }
 </style>

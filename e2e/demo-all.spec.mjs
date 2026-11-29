@@ -101,14 +101,9 @@ async function journey(outcome, minor) {
     await page.keyboard.press('Enter');
     await title(page).filter({ hasText: 'parent or guardian' }).waitFor();
     await shot(page, 'mou-parent');
-    await page.getByRole('button', { name: 'They are here with me' }).click();
-    await fill(page, 'parent_name', 'Ada Okafor');
-    await title(page).filter({ hasText: 'please sign' }).waitFor();
+    await cur(page).locator('[name=parent_name]').fill('Ada Okafor');
     await sign(page);
     await shot(page, 'mou-cosigned');
-    await page.keyboard.press('Enter');
-    await title(page).filter({ hasText: 'everything' }).waitFor();
-    await shot(page, 'mou-done');
     await cur(page).locator('[data-next]').click();
     await page.waitForURL((u) => !/\/mou\/minor/.test(u.pathname));
   } else {
@@ -236,10 +231,10 @@ for (const [outcome, minor] of [
   });
 }
 
-// Round 3 (#351): cohort reveal (AWS goals, Dan email), green result card replay, Logistics and legal (5 slides, under-18 consent, Gmail compose).
+// Round 3 (#351): cohort reveal (AWS goals, Dan email), green result card replay, acceptance email (5 questions, Gmail compose).
 const ANSWERS = ['Run a robotics workshop', 'We are six students', 'It got me into building', 'Finding a room', 'An intro to a mentor'];
 for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true], ['cohort-both', false]]) {
-  test(`${outcome}${minor ? ' (minor)' : ''}: round 3 reveal, result card, logistics, Gmail compose`, { timeout: 150000 }, async () => {
+  test(`${outcome}${minor ? ' (minor)' : ''}: round 3 reveal, result card, email, Gmail compose`, { timeout: 150000 }, async () => {
     const { ctx, page, errors, external, shot } = await journey(outcome, minor);
     const seen = [];
     let dan = null;
@@ -267,34 +262,25 @@ for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true],
     await page.waitForURL(/\/portal(\/result)?(\?.*)?$/);
     await cur(page).waitFor();
     if (/\/portal\/result/.test(page.url())) { await page.getByRole('link', { name: 'Back to your home' }).first().click(); await page.waitForURL(/\/portal(\?.*)?$/); }
-    // The green result card replays the slideshow, which ends on Logistics and legal.
+    // The green result card replays the slideshow, which ends on the email step.
     const card = page.locator('[data-result-card]');
     await card.waitFor();
     assert.match(await card.innerText(), /Your Venn Fall 2026 result is out/);
-    assert.match(await card.getAttribute('href'), /replay=1&next=logistics/);
+    assert.match(await card.getAttribute('href'), /replay=1&next=email/);
     await shot(page, 'r3-home-card');
     await card.click();
-    for (let i = 0; i < 60 && !/\/portal\/logistics/.test(page.url()); i++) {
+    for (let i = 0; i < 60 && !/\/portal\/email/.test(page.url()); i++) {
       await page.waitForTimeout(300);
       const open = cur(page).getByRole('button', { name: 'Open' });
       if (await open.count()) await open.click();
       else await cur(page).locator('[data-next]').first().click().catch(() => {});
     }
-    await page.waitForURL(/\/portal\/logistics/);
-    const qs = await page.locator('[data-logistics] textarea').count();
-    assert.equal(qs, 5, 'five logistics questions');
+    await page.waitForURL(/\/portal\/email/);
+    assert.equal(await page.locator('[data-accept-email] textarea').count(), 5, 'five guiding questions');
     for (let i = 0; i < 5; i++) {
       await cur(page).locator('textarea').fill(ANSWERS[i]);
-      await shot(page, `r3-logistics-${i + 1}`);
+      await shot(page, `r3-email-${i + 1}`);
       await cur(page).locator('[data-next]').first().click();
-    }
-    if (minor) {
-      const c = cur(page);
-      await c.locator('[data-consent], [name=consent_yes]').first().waitFor();
-      await c.locator('[name=consent_yes]').check();
-      await c.locator('[name=parent_email]').fill('ada.parent@example.com');
-      await shot(page, 'r3-consent');
-      await c.locator('[data-next]').first().click();
     }
     await cur(page).locator('[data-compose]').waitFor();
     const href = await cur(page).locator('[data-compose]').getAttribute('href');
