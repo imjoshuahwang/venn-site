@@ -10,7 +10,7 @@ import { Waitlist, NotThisSeason, ResultState, Peer, Cohort } from '../../compon
 import { pageFor } from '../../data/portal-copy';
 import { peerView, stateOf } from '../../data/portal-peer';
 import { getMyResult, getMyPeers, getCohortView, stubResult, stubCohort } from '../../lib/portal/rpc-adapter';
-import { getMyResult as getFullResult } from '../../lib/portal/api';
+import { getMyResult as getFullResult, getMinorMouState, mouClosed } from '../../lib/portal/api';
 
 let result = null;
 let peer: ReturnType<typeof peerView>[] = [];
@@ -18,6 +18,7 @@ let cohort = null;
 let cohortView = null;
 let guiding = {};
 let failed = false;
+let minor = false;
 let firstName = '';
 let mine = '';
 // Main has no org name or birthday yet (#223 adds them). Dev stubs pass ?org= and ?birthday= so every branch can be tested.
@@ -34,6 +35,8 @@ try {
     cohort = full.data;
     guiding = cohort ? await getMyGuidingAnswers(Astro.locals.supabase, cohort.id) : {};
     cohortView = cohort ? await getCohortView(Astro.locals.supabase, cohort.id) : null;
+    const ms = await getMinorMouState(Astro.locals.supabase);
+    minor = ms.error || !ms.data ? true : mouClosed(ms.data);
   }
   if (result?.outcome === 'peer') {
     const rows = await getMyPeers(Astro.locals.supabase);
@@ -53,7 +56,7 @@ const page = result ? pageFor(result.outcome) : null;
   {failed ? <ResultState state="error" />
     : result?.outcome === 'cohort' ? <>
       {partner && cohort && <CohortReveal partner={partner} resultId={cohort.id} done={!!cohort.ceremony_done_at} stub={!!stub} org={stubOrg} birthday={stubBirthday} />}
-      <Cohort result={cohort} view={cohortView} replay={!!partner} accepted={partner ? popupTitle(partner) : null}>
+      <Cohort result={cohort} view={cohortView} minor={minor} replay={!!partner} accepted={partner ? popupTitle(partner) : null}>
       {cohort && <GuidingQuestions slot="guidingQuestions" resultId={cohort.id} answers={guiding} closed={access === 'closed'} readonly={access === 'readonly'} />}
     </Cohort></>
     : result?.outcome === 'peer' ? <Peer view={peer} mine={mine} />

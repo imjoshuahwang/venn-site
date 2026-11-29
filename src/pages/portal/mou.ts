@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { signMou, portalEvent } from '../../lib/portal/api.ts';
+import { signMou, portalEvent, getMinorMouState, mouClosed } from '../../lib/portal/api.ts';
 import { mapMouError, validateMou, type MouErrorKind } from '../../data/mou.ts';
 
 export const prerender = false;
@@ -16,6 +16,9 @@ export const POST: APIRoute = async ({ locals, request }) => {
   const id = Number(body?.resultId);
   const v = validateMou(body?.name, body?.agreed);
   if (!Number.isInteger(id) || !v.ok) return Response.json({ error: 'invalid' satisfies MouErrorKind }, { status: 400 });
+  // A minor signs the typed-name form only after the parent-confirmed MOU (/portal/mou/minor); fail closed on a lookup error.
+  const state = await getMinorMouState(locals.supabase);
+  if (state.error || !state.data || mouClosed(state.data)) return Response.json({ error: 'not_owner' satisfies MouErrorKind }, { status: 403 });
   const { data, error } = await signMou(locals.supabase, id, v.name, true);
   if (error || !data) {
     const kind = mapMouError(error?.code);

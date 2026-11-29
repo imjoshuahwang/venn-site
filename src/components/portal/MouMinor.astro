@@ -5,9 +5,9 @@
 import { CONSENT_SECTIONS, MINOR_TERMS_BULLETS, PARENT_SEES } from '../../data/consent';
 import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
-interface Props { state: { minor_signed: boolean; parent_signed: boolean; parent_link_signed: boolean; parent_name: string | null }; email: string }
+interface Props { state: { minor_signed: boolean; parent_link_signed: boolean; parent_name: string | null }; email: string }
 const { state } = Astro.props;
-const done = state.parent_signed || state.parent_link_signed;
+const done = state.parent_link_signed;
 const start = !state.minor_signed ? 0 : 2;
 ---
 <SlideDeck label="Your agreement" start={start}>
@@ -24,18 +24,12 @@ const start = !state.minor_signed ? 0 : 2;
     <div class="pad"><canvas data-pad="minor" aria-label="Your signature"></canvas></div>
     <button slot="more" type="button" class="link" data-clear>Start over</button>
   </Slide>
-  <Slide title="Now a parent or guardian." lead="Pass them the screen to sign here, or we can email them a link to sign on their own phone." cta={done ? 'Confirm my agreement' : 'Sign and finish'} data-parent data-mode={done ? 'ready' : 'here'}>
-    <div data-mode-here>
-      <input name="parent_name" autocomplete="off" maxlength="120" value={state.parent_name ?? ''} aria-label="parent or guardian full name" placeholder="Their full name" />
-      <div class="pad"><canvas data-pad="parent" aria-label="Parent or guardian signature"></canvas></div>
-    </div>
-    <div data-mode-link hidden>
+  <Slide title="Now a parent or guardian." lead="We email them a link to sign on their own phone." cta={done ? 'Confirm my agreement' : 'Send the link'} data-parent data-mode={done ? 'ready' : 'link'}>
+    <div data-mode-link>
       <input name="parent_email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" enterkeyhint="go" aria-label="parent or guardian email" placeholder="Their email, not yours" />
       <p class="lead">{PARENT_SEES}</p>
     </div>
-    <p class="lead via" data-mode-ready hidden>Both signatures are saved, or the link is on its way. Once they have signed, confirm and you are in.</p>
-    <button slot="more" type="button" class="link" data-clear>Start over</button>
-    <button slot="more" type="button" class="link" data-toggle>Email them a link instead</button>
+    <p class="lead via" data-mode-ready hidden>Your signature is saved and the link is on its way. Once they have signed, confirm and you are in.</p>
   </Slide>
 </SlideDeck>
 <script>
@@ -79,19 +73,15 @@ const start = !state.minor_signed ? 0 : 2;
     c.getContext('2d')!.clearRect(0, 0, c.width, c.height); pads.get(c)!.drawn = 0;
   }));
   const pslide = slides[2];
-  const here = pslide.querySelector<HTMLElement>('[data-mode-here]')!, link = pslide.querySelector<HTMLElement>('[data-mode-link]')!, ready = pslide.querySelector<HTMLElement>('[data-mode-ready]')!;
-  const toggle = pslide.querySelector<HTMLButtonElement>('[data-toggle]')!, clear = pslide.querySelector<HTMLElement>('[data-clear]')!;
+  const link = pslide.querySelector<HTMLElement>('[data-mode-link]')!, ready = pslide.querySelector<HTMLElement>('[data-mode-ready]')!;
   const cta = pslide.querySelector<HTMLButtonElement>('[data-next]')!;
-  const setMode = (m: 'here' | 'link' | 'ready') => {
+  const setMode = (m: 'link' | 'ready') => {
     pslide.dataset.mode = m;
-    here.hidden = m !== 'here'; link.hidden = m !== 'link'; ready.hidden = m !== 'ready';
-    toggle.hidden = m === 'ready'; clear.hidden = m !== 'here';
-    toggle.textContent = m === 'link' ? 'Sign here instead' : 'Email them a link instead';
-    cta.textContent = m === 'link' ? 'Send the link' : m === 'ready' ? 'Confirm my agreement' : 'Sign and finish';
+    link.hidden = m !== 'link'; ready.hidden = m !== 'ready';
+    cta.textContent = m === 'link' ? 'Send the link' : 'Confirm my agreement';
     errOf(2).textContent = ''; size();
   };
-  setMode(pslide.dataset.mode as 'here' | 'link' | 'ready');
-  toggle.addEventListener('click', () => setMode(pslide.dataset.mode === 'link' ? 'here' : 'link'));
+  setMode(pslide.dataset.mode as 'link' | 'ready');
   const confirm = async () => {
     busy(2, true);
     const r = await post({ action: 'confirm' });
@@ -114,22 +104,11 @@ const start = !state.minor_signed ? 0 : 2;
     }
     const m = pslide.dataset.mode;
     if (m === 'ready') return confirm();
-    if (m === 'link') {
-      busy(2, true);
-      const r = await post({ action: 'send', parentEmail: deck.querySelector<HTMLInputElement>('[name=parent_email]')!.value });
-      busy(2, false);
-      if (!r.ok) return fail(2, r.error);
-      return setMode('ready');
-    }
-    const name = deck.querySelector<HTMLInputElement>('[name=parent_name]')!.value.trim();
-    if (name.length < 2) return fail(2, "Type the parent or guardian's full name.");
-    const c = pslide.querySelector('canvas')!;
-    if (pads.get(c)!.drawn < 40) return fail(2, 'Please sign in the box.');
     busy(2, true);
-    const r = await post({ action: 'sign', role: 'parent', png: c.toDataURL('image/png').split(',')[1], parentName: name });
+    const r = await post({ action: 'send', parentEmail: deck.querySelector<HTMLInputElement>('[name=parent_email]')!.value });
     busy(2, false);
     if (!r.ok) return fail(2, r.error);
-    await confirm();
+    setMode('ready');
   });
 </script>
 <style is:global>

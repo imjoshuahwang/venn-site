@@ -1,11 +1,12 @@
 ---
 import { COHORT_COPY, MOU_COPY, safeHttps, logoUrl, mouMode } from '../../../data/mou';
 import MouForm from '../MouForm.astro';
+import { mouPathFor } from '../../../lib/portal/journey';
 import ResultState from './ResultState.astro';
-const { result, view, full = false, endpoint = '/portal/mou', replay = false, accepted = null } = Astro.props as {
+const { result, view, full = false, endpoint = '/portal/mou', replay = false, accepted = null, minor = false } = Astro.props as {
   result: { id: number; letter: string | null; cohort: any } | null;
   view: { signature: { typed_name: string; signed_at: string } | null; isLead: boolean; orgCount: number | null } | null;
-  full?: boolean; endpoint?: string; replay?: boolean; accepted?: string | null;
+  full?: boolean; endpoint?: string; replay?: boolean; accepted?: string | null; minor?: boolean;
 };
 const letter = typeof result?.letter === 'string' && result.letter.trim() ? result.letter.trim() : null;
 const c = result?.cohort ?? null;
@@ -31,7 +32,8 @@ const facts = [[COHORT_COPY.goal, c?.goal], [COHORT_COPY.criteria, c?.criteria],
       )}
     </section>
     <div class="slot" data-slot="guidingQuestions"><slot name="guidingQuestions" /></div>
-    <MouForm resultId={result.id} mode={mouMode(view, full)} signature={view.signature} endpoint={endpoint} />
+    <MouForm resultId={result.id} mode={mouMode(view, full, minor)} signature={view.signature} endpoint={endpoint} />
+    {mouMode(view, full, minor) === 'minor' && <p><a class="btn" href={mouPathFor(true)}>Continue</a></p>}
     <p class="back"><a class="btn btn-ghost" href="/portal">Back to your home</a></p>
   </article>
 )}
