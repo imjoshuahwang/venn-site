@@ -18,7 +18,7 @@ const config = nextStepsFor(Astro.url.searchParams.get('partner'));
   {other ? (
     <SlideDeck label="Next steps">
       {other.slides.map((s) => <Slide title={s.title} lead={s.lead} cta="Continue"><ul class="list">{s.points.map((p) => <li>{p}</li>)}</ul></Slide>)}
-      <Slide title={other.last.title} lead={other.last.lead} cta=""><div class="actions" data-steps-done><a class="btn" href="/portal">Back to your home</a><a class="btn btn-ghost" href="mailto:contact@joinvenn.org">Write to us</a></div></Slide>
+      <Slide title={other.last.title} lead={other.last.lead} cta=""><div class="actions" data-steps-done><a class="btn" href="/portal">Back to your home</a><a class="btn btn-ghost" href="mailto:contact@joinvenn.org">Write to us</a></div><p class="hub-note" data-hub-note>Your portal at joinvenn.org/portal is where all of this lives, so you can come back to it any time.</p></Slide>
     </SlideDeck>
   ) : <NextSteps config={config} />}
 </Portal>

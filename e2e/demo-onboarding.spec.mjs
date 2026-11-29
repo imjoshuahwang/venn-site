@@ -46,6 +46,9 @@ async function start(age) {
   await page.keyboard.press('Enter');
   await page.locator(`${CUR} input[type="password"]`).fill('demo-pass-123');
   await page.keyboard.press('Enter');
+  await page.waitForURL(/\/portal\/account-created/);
+  await page.locator('[data-account-created] a[href="https://joinvenn.org/portal"]').waitFor();
+  await page.locator('[data-account-created] .btn', { hasText: 'Continue' }).click();
   await page.waitForURL(/\/portal\/onboarding\/profile/);
   await fill(page, 'name', 'Maya Okafor');
   // Back retraces one slide, and Enter walks forward again.

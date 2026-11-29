@@ -1,0 +1,19 @@
+---
+// Self-contained notice step: shows the account-created message with one button to `next`. Drop it after the password step.
+import SlideDeck from './slides/SlideDeck.astro';
+import Slide from './slides/Slide.astro';
+import { NOTICE_TITLE, NOTICE_LEAD, PORTAL_URL } from '../../lib/portal/account-notice';
+interface Props { next: string }
+const { next } = Astro.props;
+---
+<SlideDeck label="Account created">
+  <Slide title={NOTICE_TITLE} lead={NOTICE_LEAD} cta="">
+    <div class="actions" data-account-created>
+      <a class="btn" href={next}>Continue</a>
+      <a class="ac-link" href={PORTAL_URL}>joinvenn.org/portal</a>
+    </div>
+  </Slide>
+</SlideDeck>
+<style>
+  .ac-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-17); font-weight: 600; color: var(--muted); text-underline-offset: 3px; }
+</style>
