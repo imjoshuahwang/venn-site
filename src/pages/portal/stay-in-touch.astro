@@ -1,6 +1,7 @@
 ---
 import Portal from '../../layouts/Portal.astro';
 import '../../components/portal/results/outcome.css';
+import { PILLARS } from '../../data/program-guide.ts';
 import { mailtoFor, refFor, safePath } from '../../lib/portal/stay-in-touch.ts';
 
 export const prerender = false;
@@ -18,8 +19,11 @@ const next = safe(Astro.url.searchParams.get('next'), '/portal');
       <img src="/Venn_Horizontal_Logo_Light.png" alt="Venn" class="sit-venn" />
     </div>
     <h1>Stay in touch with us.</h1>
-    <p>We could not offer you a place this season. The next step is to email the Venn team. Your answers to five questions become the email, and they tell us about your organization and what you are building.</p>
-    <p>Tap the button to open the email in your mail app. Answer all five questions in your own words, then send it. Your reference is {refFor(id)}, and it is already in the subject line.</p>
+    <p>We could not offer you a place this season. The next step is to email the Venn team. Your answers to five questions become the email. They tell us about your Thing, what you have done and what you could do next.</p>
+    <p>Tap the button to open the email in your mail app. Each question has an example. Replace it with your own answer, then send it. Your reference is {refFor(id)}, and it is already in the subject line.</p>
+    <ul class="sit-pillars" aria-label="AWS pillars">
+      {PILLARS.map((p) => <li><b>{p.label}</b> {p.line}</li>)}
+    </ul>
     <div class="sit-actions">
       <a class="btn" href={mailtoFor(id)} data-open-mail>Open the email</a>
       <a class="btn btn-ghost" href={next} data-sit-exit>I am done</a>
@@ -34,6 +38,9 @@ const next = safe(Astro.url.searchParams.get('next'), '/portal');
   .sit-venn { height: 26px; width: auto; }
   .sit h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
   .sit p { margin: 0; font-size: 17px; line-height: 1.55; color: #374151; }
+  .sit-pillars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .sit-pillars li { padding: 10px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px #e5e7eb; font-size: 14px; line-height: 1.4; color: #374151; }
+  .sit-pillars b { display: block; color: #18181a; font-size: 16px; }
   .sit-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 8px; }
   .sit-actions .btn { text-decoration: none; }
 </style>

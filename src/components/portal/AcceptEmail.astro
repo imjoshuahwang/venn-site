@@ -3,6 +3,7 @@
 import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
 import { EMAIL_QUESTIONS } from '../../data/next-steps';
+import { PILLARS } from '../../data/program-guide';
 const { name = '' } = Astro.props as { name?: string };
 const cfg = JSON.stringify({ name, questions: EMAIL_QUESTIONS.map((x) => x.q) });
 ---
@@ -10,7 +11,18 @@ const cfg = JSON.stringify({ name, questions: EMAIL_QUESTIONS.map((x) => x.q) })
   <SlideDeck label="Your email to Venn">
     {EMAIL_QUESTIONS.map((x) => (
       <Slide title={x.q} lead={x.hint} cta="Next" data-q={x.id}>
-        <textarea name={x.id} rows="6" maxlength="1500" aria-label={x.q}></textarea>
+        {x.pillar ? (
+          <div class="pillars" role="radiogroup" aria-label={x.q}>
+            {PILLARS.map((p) => (
+              <label class="pillar">
+                <input type="radio" name={x.id} value={p.label} />
+                <span><b>{p.label}</b>{p.line}</span>
+              </label>
+            ))}
+          </div>
+        ) : (
+          <textarea name={x.id} rows="6" maxlength="1500" aria-label={x.q} placeholder={x.example}></textarea>
+        )}
       </Slide>
     ))}
     <Slide title="Send your email." lead="Gmail opens with your answers already written. Read it over, then press send." cta="" data-final>
@@ -27,12 +39,19 @@ const cfg = JSON.stringify({ name, questions: EMAIL_QUESTIONS.map((x) => x.q) })
   const cfg = JSON.parse(root.dataset.config!) as { name: string; questions: string[] };
   const deck = root.querySelector<HTMLElement>('[data-deck]')!;
   const link = root.querySelector<HTMLAnchorElement>('[data-compose]')!;
-  const areas = [...root.querySelectorAll<HTMLTextAreaElement>('textarea')];
-  const refresh = () => { link.href = composeUrl({ name: cfg.name, cc: ccFromEnv(), answers: areas.map((t, i) => ({ q: cfg.questions[i], a: t.value })) }); };
+  const slides = [...root.querySelectorAll<HTMLElement>('[data-q]')];
+  const answerOf = (s: HTMLElement) => s.querySelector<HTMLTextAreaElement>('textarea')?.value ?? s.querySelector<HTMLInputElement>('input:checked')?.value ?? '';
+  const refresh = () => { link.href = composeUrl({ name: cfg.name, cc: ccFromEnv(), answers: slides.map((s, i) => ({ q: cfg.questions[i], a: answerOf(s) })) }); };
   deck.addEventListener('input', refresh);
   refresh();
 </script>
 <style is:global>
+  [data-accept-email] .deck .pillars { display: grid; gap: var(--sp-8); }
+  [data-accept-email] .deck .pillar { position: relative; display: block; padding: var(--sp-12) var(--sp-16); border-radius: var(--r-12); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; font-size: var(--fs-15); line-height: 1.4; color: var(--muted); }
+  [data-accept-email] .deck .pillar b { display: block; color: var(--ink); font-size: var(--fs-17); }
+  [data-accept-email] .deck .pillar input { position: absolute; opacity: 0; pointer-events: none; }
+  [data-accept-email] .deck .pillar:has(input:checked) { box-shadow: inset 0 0 0 2px var(--ink); background: var(--panel); }
+  [data-accept-email] .deck .pillar:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
   [data-accept-email] .deck textarea { border: 1px solid var(--line); border-radius: var(--r-12); padding: var(--sp-12); }
   [data-accept-email] .deck .choice.tick { gap: var(--sp-12); min-height: 56px; padding: 0 var(--sp-16); border-radius: var(--r-20); }
   [data-accept-email] .deck .choice.tick input { position: static; opacity: 1; pointer-events: auto; flex: none; appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin: 0; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--ink); background: var(--white) center / 18px no-repeat; cursor: pointer; }

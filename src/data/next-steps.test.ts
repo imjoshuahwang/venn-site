@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NEXT_STEPS, nextStepsFor, TRADEMARK_NOTICE } from './next-steps.ts';
+import { NEXT_STEPS, nextStepsFor, TRADEMARK_NOTICE, EMAIL_QUESTIONS } from './next-steps.ts';
 
 test('aws config: two steps, legal copy, no logo, 3-4 prompts', () => {
   const c = nextStepsFor('aws');
@@ -55,4 +55,14 @@ test('aws config never mentions Quadron', () => {
   const c = NEXT_STEPS.aws;
   const strings = [...c.steps, ...c.legal, ...c.prompts, c.subject, c.done.title, c.done.lead, ...c.done.next];
   for (const s of strings) assert.doesNotMatch(s, /quadron/i, s);
+});
+
+test('acceptance questions are concrete: Thing, past numbers, events, one pillar pick, one project idea, each with an example', () => {
+  assert.deepEqual(EMAIL_QUESTIONS.map((x) => x.id), ['thing', 'past', 'events', 'pillar', 'idea']);
+  assert.equal(EMAIL_QUESTIONS.filter((x) => x.pillar).length, 1);
+  for (const x of EMAIL_QUESTIONS) {
+    assert.ok(!/\u2014/.test(x.q + x.hint + x.example), `no em dash in ${x.id}`);
+    assert.ok(x.pillar || /^Example: /.test(x.example), `${x.id} has an example placeholder`);
+  }
+  assert.ok(!EMAIL_QUESTIONS.some((x) => /what do you want to do/i.test(x.q)));
 });

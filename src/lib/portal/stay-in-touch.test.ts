@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { PILLARS } from '../../data/program-guide.ts';
 import { refFor, subjectFor, bodyFor, mailtoFor, safePath, QUESTIONS } from './stay-in-touch.ts';
 
 test('ref is stable and exactly 4 digits', () => {
@@ -18,6 +19,14 @@ test('body has exactly 5 numbered questions with blank space after each', () => 
   assert.equal((b.match(/\?$/gm) ?? []).length, 5);
   assert.equal((b.match(/^\d\. /gm) ?? []).length, 5);
   assert.match(b, /^Hi Venn team,/);
+});
+
+test('every question has an example answer, plain words, no em dashes, and the pillar question lists the pillars', () => {
+  const b = bodyFor();
+  assert.equal((b.match(/^Example: /gm) ?? []).length, 5);
+  assert.ok(!/\u2014/.test(b));
+  assert.ok(QUESTIONS.some((x) => /AWS pillar/.test(x.q) && PILLARS.every((p) => x.example.includes(p.label))));
+  assert.ok(QUESTIONS.every((x) => !/club/i.test(x.q)), 'the word is Thing');
 });
 
 test('mailto carries encoded subject and body to the Venn team', () => {
