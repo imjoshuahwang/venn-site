@@ -51,7 +51,7 @@ function recorder(outcome) {
 
 // The student's front door: the acceptance email in /demo, its button, then create-account with the email preloaded and only a password to type.
 async function createAccount(page, outcome, shot) {
-  await page.locator('iframe[title="Email"]').waitFor();
+  await page.locator('iframe[title="Email"]').waitFor({ timeout: 8000 }).catch(async () => { throw new Error(page.url() + ' ' + (await page.locator('body').innerText()).slice(0, 300)); });
   await shot(page, 'email');
   await page.frameLocator('iframe[title="Email"]').locator('a[href*="/portal/set-password?token="]').first().click();
   await page.waitForURL(/\/portal\/set-password\?token=/);
