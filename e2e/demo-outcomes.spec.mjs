@@ -5,14 +5,15 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import * as pw from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
-import { stopServer } from '../scripts/qa/dev-server.mjs';
+import { freePort, stopServer } from '../scripts/qa/dev-server.mjs';
 
-const BASE = 'http://127.0.0.1:8035';
+const PORT = await freePort();
+const BASE = `http://127.0.0.1:${PORT}`;
 let server, browser;
 
 before(async () => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/SUPABASE|TURNSTILE|RESEND/.test(k)));
-  server = spawn('npx', ['astro', 'dev', '--host', '127.0.0.1', '--port', '8035'], { env: localServerEnv('http://127.0.0.1:1', 'x', {}, env), stdio: 'ignore', detached: true });
+  server = spawn('npx', ['astro', 'dev', '--host', '127.0.0.1', '--port', String(PORT)], { env: localServerEnv('http://127.0.0.1:1', 'x', {}, env), stdio: 'ignore', detached: true });
   for (let i = 0; i < 120; i++) {
     if (await fetch(`${BASE}/demo`).then((r) => r.ok, () => false)) break;
     await new Promise((r) => setTimeout(r, 500));
@@ -28,7 +29,9 @@ async function start(outcome) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('request', (r) => /supabase\.co/.test(r.url()) && external.push(r.url()));
   await page.goto(`${BASE}/demo`);
+  await page.getByLabel('Already onboarded').check();
   await page.locator(`button[value="${outcome}"]`).click();
+  await page.frameLocator('iframe[title="Email"]').locator('a[href*="/portal/set-password?token="]').first().click();
   await page.waitForURL(/\/portal\/set-password/);
   return { page, errors, external };
 }
@@ -54,7 +57,8 @@ for (const outcome of ['network_waitlist', 'track_waitlist', 'not_this_season', 
       }
     }
     await page.goto(`${BASE}/portal`);
-    if (new URL(page.url()).pathname === '/portal') await cur(page).getByRole('heading', { name: /Your results are here/ }).waitFor();
+    // A result nobody has opened from home yet is still sealed (the reveal); once opened, home shows the results card.
+    if (new URL(page.url()).pathname === '/portal') await cur(page).getByRole('button', { name: 'Open' }).or(cur(page).getByRole('heading', { name: /Your results are here/ })).first().waitFor();
     await page.goto(`${BASE}/portal/next-steps`);
     await cur(page).waitFor();
     await advance(page);

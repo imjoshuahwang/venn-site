@@ -94,8 +94,8 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await shot('team-empty');
     await checkLayout(page, 'empty');
     for (const n of [1, 2, 3]) {
-      await page.fill('input[name=email]', `contact+portal-e2e-team-${run}-${slug}-m${n}@joinvenn.org`);
-      await page.click('button.pill');
+      await page.fill('form.add input[name=email]', `contact+portal-e2e-team-${run}-${slug}-m${n}@joinvenn.org`);
+      await page.click('form.add button[type=submit]');
       await page.waitForURL(/added=1/);
       assert.equal(await page.locator('.list li').count(), n);
     }
@@ -109,9 +109,9 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await shot('team-removed');
     await checkLayout(page, 'removed');
     // Error state: duplicate live member is refused and nothing is written.
-    await page.fill('input[name=email]', `contact+portal-e2e-team-${run}-${slug}-m2@joinvenn.org`);
-    await page.click('button.pill');
-    await page.locator('[role=alert]').waitFor();
+    await page.fill('form.add input[name=email]', `contact+portal-e2e-team-${run}-${slug}-m2@joinvenn.org`);
+    await page.click('form.add button[type=submit]');
+    await page.locator('.team [role=alert]').waitFor();
     assert.equal(await page.locator('.list li').count(), 2);
     await shot('team-error');
     await checkLayout(page, 'error');

@@ -14,7 +14,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
   if (!email) return err('Enter an email address.');
   try {
     const r = await addTeamMember(locals.supabase, email);
-    return r.error ? err(r.error.message) : back('added=1');
+    return r.error ? err(/duplicate key|unique/i.test(r.error.message) ? 'That co-founder is already on your team.' : r.error.message) : back('added=1');
   } catch {
     return err('Something went wrong. Try again.');
   }
