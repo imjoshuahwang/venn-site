@@ -1,12 +1,12 @@
 ---
 export const prerender = false;
-import Portal from '../../../layouts/Portal.astro';
-import SharePill from '../../../components/portal/SharePill.astro';
-import GuidingQuestions from '../../../components/portal/GuidingQuestions.astro';
-import { STUB_GUIDING } from '../../../lib/portal/guiding';
-import { Waitlist, NotThisSeason, ResultState, Peer, Cohort } from '../../../components/portal/results';
-import { peerView } from '../../../data/portal-peer';
-import { stubPeer, STUB_CONTACT } from '../../../lib/portal/rpc-adapter';
+import Portal from '../../layouts/Portal.astro';
+import SharePill from '../../components/portal/SharePill.astro';
+import GuidingQuestions from '../../components/portal/GuidingQuestions.astro';
+import { STUB_GUIDING } from '../../lib/portal/guiding';
+import { Waitlist, NotThisSeason, ResultState, Peer, Cohort } from '../../components/portal/results';
+import { peerView } from '../../data/portal-peer';
+import { stubPeer, STUB_CONTACT } from '../../lib/portal/rpc-adapter';
 if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 const q = Astro.url.searchParams;
 const outcome = q.get('outcome') ?? 'network_waitlist';

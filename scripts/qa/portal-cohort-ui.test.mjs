@@ -39,7 +39,7 @@ test('copy is present and the MOU draft is short plain paragraphs', () => {
 });
 
 test('fixture route covers every cohort state and the real page wires cohort', () => {
-  const f = read('src/pages/portal/dev/result.astro');
+  const f = read('src/dev/portal/result.astro');
   assert.match(f, /outcome === 'cohort'/);
   for (const st of ['signed', 'full', 'null', 'member']) assert.match(f, new RegExp(`'${st}'`));
   const i = read('src/pages/portal/result.astro');

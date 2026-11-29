@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { STUB_CONTACT } from '../../../lib/portal/rpc-adapter';
+import { STUB_CONTACT } from '../../lib/portal/rpc-adapter';
 
 export const prerender = false;
 

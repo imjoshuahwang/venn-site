@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
-import Portal from '../../../layouts/Portal.astro';
-import { GALLERY } from '../../../lib/portal/dev-fixtures';
+import Portal from '../../layouts/Portal.astro';
+import { GALLERY } from '../../lib/portal/dev-fixtures';
 if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 ---
 <Portal title="Dev gallery">

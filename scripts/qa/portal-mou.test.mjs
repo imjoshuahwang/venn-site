@@ -74,7 +74,7 @@ test('mou endpoint happy path trims the name and returns the signature', async (
 });
 
 test('dev mou stub is DEV-gated and offers every error kind', () => {
-  const src = fs.readFileSync('src/pages/portal/dev/mou.ts', 'utf8');
+  const src = fs.readFileSync('src/dev/portal/mou.ts', 'utf8');
   assert.match(src, /import\.meta\.env\.DEV/);
   for (const k of ['full', 'signed', 'not_owner', 'invalid', 'retry']) assert.ok(src.includes(k));
 });

@@ -33,7 +33,7 @@ const setup = { consent: !showSlots, parent: !showSlots, phone: !showSlots };
 if (home.redirectToConsent) return Astro.redirect('/portal/ceremony', 303);
 const email = stub ? STUB_EMAIL : Astro.locals.user?.email ?? '';
 // Demo (dev only, #336): the last screen of the journey offers the way back to /demo. Compiled out of builds.
-const inDemo = showDemoChrome({ dev: import.meta.env.DEV, demoSession: Astro.cookies.has('venn_demo') });
+const inDemo = showDemoChrome({ dev: import.meta.env.DEV, demoSession: import.meta.env.DEV && Astro.cookies.has('venn_demo') });
 const none = ceremony.status === 'none' && !consentFailed;
 const failed = ceremony.status === 'error' || consentFailed;
 // The match page is offered once a match is approved or past it; a failing lookup just hides the link.

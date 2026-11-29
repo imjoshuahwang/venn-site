@@ -13,7 +13,7 @@ const s = await getOnboarding(sb);
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   const r = validateContact(Object.fromEntries(f));
-  if (!r.ok) error = r.error;
+  if (r.ok === false) error = r.error;
   else {
     const { error: e } = await sb.rpc('save_onboarding_contact', { p_org_ok: r.orgOk, p_org_correction: r.orgCorrection, p_phone: r.phone, p_whatsapp: r.whatsapp, p_consent: true });
     if (e) error = 'We could not save that. Please try again.';

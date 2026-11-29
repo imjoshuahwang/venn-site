@@ -86,9 +86,9 @@ test('peer page renders applicant text as text and keeps tokens', () => {
 
 test('peer wiring: real /portal uses adapter, fixture route DEV-guarded, endpoint calls adapter', () => {
   assert.match(read('src/pages/portal/result.astro'), /getMyPeers/);
-  assert.match(read('src/pages/portal/dev/result.astro'), /import\.meta\.env\.DEV/);
+  assert.match(read('src/dev/portal/result.astro'), /import\.meta\.env\.DEV/);
   assert.match(read('src/pages/portal/peer-down.ts'), /peerDown/);
-  assert.match(read('src/pages/portal/dev/peer-down.ts'), /import\.meta\.env\.DEV/);
+  assert.match(read('src/dev/portal/peer-down.ts'), /import\.meta\.env\.DEV/);
 });
 
 test('pre-mutual HTML carries no JSON props or inline data blobs', () => {

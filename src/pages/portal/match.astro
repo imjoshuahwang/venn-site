@@ -156,7 +156,7 @@ const config = JSON.stringify({ status: m?.status ?? null, viewed: !!m?.viewed_a
       if (b.spin) {
         const a = strip.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${end - 10}px)`, offset: 0.93 }, { transform: `translateY(${end}px)` }], { duration: b.spin, easing: 'cubic-bezier(0.15, 0.7, 0.2, 1)', fill: 'forwards' });
         await a.finished.catch(() => {}); if (id !== run) return;
-        try { a.commit(); } catch { /* older engines */ } a.cancel();
+        try { (a as Animation & { commit?: () => void }).commit?.(); } catch { /* older engines */ } a.cancel();
       }
       strip.style.transform = `translateY(${end}px)`;
       step('wheel_done');

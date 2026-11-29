@@ -23,7 +23,7 @@ test('account button is a padded pill in the layout with the email and sign out'
 
 test('the slideshow is deleted', () => {
   for (const f of ['src/scripts/portal/slides.ts', 'src/components/portal/results/CohortSlides.astro', 'src/data/cohort-decks.ts']) assert.equal(fs.existsSync(f), false, f);
-  for (const f of ['src/pages/portal/result.astro', 'src/pages/portal/dev/result.astro', 'src/components/portal/results/Cohort.astro']) assert.doesNotMatch(read(f), /CohortSlides|data-slot="slides"|slot="slides"/, f);
+  for (const f of ['src/pages/portal/result.astro', 'src/dev/portal/result.astro', 'src/components/portal/results/Cohort.astro']) assert.doesNotMatch(read(f), /CohortSlides|data-slot="slides"|slot="slides"/, f);
 });
 
 test('home reads go through loadHome (parallel) and vercel runs in sfo1', () => {
