@@ -1,6 +1,6 @@
 // The one adapter between the ceremony and Supabase. RPCs from #116 are called by name; PORTAL_STUB swaps in fixtures.
 export type Outcome = 'cohort' | 'peer' | 'network_waitlist' | 'track_waitlist' | 'not_this_season';
-export type CeremonyResult = { id: number; outcome: Outcome; letter: string; viewedAt: string | null; doneAt: string | null; cohortName?: string | null; firstName?: string | null; goals?: unknown; cohorts?: { slug: string; name: string; seatCap?: number | null }[] };
+export type CeremonyResult = { id: number; outcome: Outcome; letter: string; viewedAt: string | null; doneAt: string | null; cohortName?: string | null; firstName?: string | null; goals?: unknown; submitted?: string | null; orgName?: string | null; cohorts?: { slug: string; name: string; seatCap?: number | null }[] };
 export type CeremonyData = { status: 'ok'; result: CeremonyResult } | { status: 'none' } | { status: 'error' };
 
 import { getMyResult, markViewed, finishCeremony } from './api.ts';
@@ -26,7 +26,7 @@ export function fixture(kind: string, done: boolean): CeremonyData {
   if (kind === 'none') return { status: 'none' };
   if (kind === 'error') return { status: 'error' };
   const outcome = kind as Outcome;
-  return { status: 'ok', result: { id: 1, outcome, letter: LETTERS[outcome], viewedAt: null, doneAt: done ? new Date().toISOString() : null, firstName: 'Maya', cohortName: outcome === 'cohort' ? 'AWS Fall Cohort 2026' : null, ...(outcome === 'cohort' ? { cohorts: [{ slug: 'aws', name: 'AWS Fall Cohort 2026', seatCap: 10 }] } : {}) } };
+  return { status: 'ok', result: { id: 1, outcome, letter: LETTERS[outcome], viewedAt: null, doneAt: done ? new Date().toISOString() : null, firstName: 'Maya', submitted: 'A tutoring app that pairs refugee teens with local mentors', orgName: 'Lincoln High Robotics', cohortName: outcome === 'cohort' ? 'AWS Fall Cohort 2026' : null, ...(outcome === 'cohort' ? { cohorts: [{ slug: 'aws', name: 'AWS Fall Cohort 2026', seatCap: 10 }] } : {}) } };
 }
 
 type Ctx = { locals: App.Locals; cookies: import('astro').AstroCookies };
@@ -38,7 +38,7 @@ export async function getCeremonyData(Astro: Ctx): Promise<CeremonyData> {
     const { data: r, error } = await getMyResult(Astro.locals.supabase);
     if (error) return { status: 'error' };
     if (!r) return { status: 'none' };
-    return { status: 'ok', result: { id: r.id, outcome: r.outcome, letter: r.letter || LETTERS[r.outcome], viewedAt: r.viewed_at, doneAt: r.ceremony_done_at, cohortName: r.cohort?.name ?? null, firstName: (r as { first_name?: string | null }).first_name ?? null, goals: (r as { goals?: unknown }).goals, cohorts: ((r as { cohorts?: { slug: string; name: string; seatCap?: number | null }[] }).cohorts ?? (r.cohort ? [r.cohort] : [])).map((x) => ({ slug: x.slug, name: x.name, seatCap: (x as { seat_cap?: number | null }).seat_cap ?? null })) } };
+    return { status: 'ok', result: { id: r.id, outcome: r.outcome, letter: r.letter || LETTERS[r.outcome], viewedAt: r.viewed_at, doneAt: r.ceremony_done_at, cohortName: r.cohort?.name ?? null, firstName: (r as { first_name?: string | null }).first_name ?? null, goals: (r as { goals?: unknown }).goals, submitted: (r as { submitted?: string | null }).submitted ?? null, orgName: (r as { org_name?: string | null }).org_name ?? null, cohorts: ((r as { cohorts?: { slug: string; name: string; seatCap?: number | null }[] }).cohorts ?? (r.cohort ? [r.cohort] : [])).map((x) => ({ slug: x.slug, name: x.name, seatCap: (x as { seat_cap?: number | null }).seat_cap ?? null })) } };
   } catch {
     return { status: 'error' };
   }

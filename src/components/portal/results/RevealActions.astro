@@ -10,7 +10,7 @@ const c = partner.copy!;
 const li = linkedinAllowed(birthday);
 const items = [c.items.share, ...(li ? [c.items.experience] : []), c.items.phone, c.items.mou, c.items.email];
 const post = fillOrg(c.linkedin.post, org);
-const cardSpec = JSON.stringify({ headline: c.card.headline, title: c.card.sub(partner.cohortTitle), org, partnerName: partner.name, partnerLogo: partner.logo, vennLogo: '/Venn_Horizontal_Logo_Light.png' });
+const cardSpec = JSON.stringify({ headline: c.card.headline, title: c.card.sub(partner.cohortTitle), org, partnerName: partner.name, partnerLogo: partner.logo, vennLogo: '/venn-logo.png' });
 const dan = c.letter.dan;
 const danUrl = dan ? gmailComposeUrl({ subject: dan.subject, body: '', to: founderTo(), cc: founderCc() }) : '';
 const next = `/portal/next-steps?partner=${partner.key}`;
@@ -161,6 +161,7 @@ const next = `/portal/next-steps?partner=${partner.key}`;
   .pill:disabled { opacity: 0.5; cursor: default; }
   .text { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 var(--sp-16); border: 0; background: none; font: inherit; font-size: var(--fs-15); color: var(--ink); text-decoration: underline; cursor: pointer; }
   .copy { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--sp-12); align-items: center; width: 100%; min-height: 56px; padding: var(--sp-8) var(--sp-16); border: 1px solid var(--line); border-radius: var(--r-12); background: var(--panel); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }
+  .pill:focus-visible, .text:focus-visible, .copy:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .copy .k { grid-row: 1; font-size: var(--fs-13); color: var(--muted); }
   .copy .v { grid-column: 1 / -1; font-size: var(--fs-15); font-weight: var(--fw-600); overflow-wrap: anywhere; }
   .copy .s { grid-row: 1; grid-column: 2; justify-self: end; font-size: var(--fs-13); color: var(--muted); }

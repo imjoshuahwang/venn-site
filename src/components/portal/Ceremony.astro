@@ -26,10 +26,17 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
     <Slide title="Your Fall '26 Result" cta="Open" />
     {steps.map((reveal, n) => (
       <Slide title={reveal.headline} lead={reveal.greeting} cta={n === steps.length - 1 && !dual ? answerCta : 'Continue'} data-reveal={reveal.tone} data-step={n}>
-        <div class="reveal-logos" data-reveal-logos>
-          {reveal.logos.map((l, i) => <>{i > 0 && <span class="reveal-x" aria-hidden="true">+</span>}<img src={l.src} alt={l.alt} height="32" /></>)}
+        <div slot="top" class="reveal-logos" data-reveal-logos>
+          {reveal.logos.map((l, i) => <>{i > 0 && <span class="reveal-x" aria-hidden="true">+</span>}<img src={l.src} alt={l.alt} class={i === 0 ? 'lg-venn' : 'lg-partner'} height="56" /></>)}
         </div>
+        <span slot="top" class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         {reveal.paragraphs.map((p) => <p>{p}</p>)}
+        {n === 0 && (result.orgName || result.submitted) && (
+          <div class="submitted" data-submitted>
+            {result.orgName && <p class="sub-org"><span>Your organization</span>{result.orgName}</p>}
+            {result.submitted && <p class="sub-idea"><span>What you submitted</span>{result.submitted}</p>}
+          </div>
+        )}
       </Slide>
     ))}
     {dual && (
@@ -37,7 +44,7 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
         <div class="dual" data-dual-letters>
           {dual.cards.map((c) => (
             <article class="dual-card" data-dual-card data-cohort={c.slug}>
-              <div class="dual-logos"><img src="/Venn_Horizontal_Logo_Light.png" alt="Venn" height="18" /><img src={`/logos/${c.slug}.svg`} alt={c.name} height="22" /></div>
+              <div class="dual-logos"><img src="/venn-logo.png" alt="Venn" height="18" /><span class="reveal-x" aria-hidden="true">+</span><img src={`/logos/${c.slug}.svg`} alt={c.name} height="22" /></div>
               <h2>{c.name}</h2>
               <p>{c.summary}</p>
             </article>
@@ -45,8 +52,9 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
         </div>
       </Slide>
     )}
-    {letters.map(({ c, slides }) => slides ? slides.map((l) => (
+    {letters.map(({ c, slides }) => slides ? slides.map((l, li) => (
       <Slide title={l.title} lead={l.lead} cta={l.cta} ghost={Boolean(l.action)} data-letter>
+        <img slot="top" class="clip" src={`/illustrations/${(c.slug === 'quadron' ? ['spark', 'chat', 'flag', 'envelope'] : ['spark', 'sprout', 'flag', 'envelope'])[li] ?? 'spark'}.svg`} alt="" width="84" height="84" aria-hidden="true" />
         <div data-letter-slot data-cohort={c.slug}>
           {l.images && <div class="letter-images">{l.images.map((i) => <img src={i.src} alt={i.alt} width={i.width} height={i.height} loading="lazy" />)}</div>}
           {l.paragraphs.map((p) => <p>{p}</p>)}
@@ -83,14 +91,52 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
   [data-ceremony] .reveal-logos img { height: 32px; width: auto; max-width: 40vw; object-fit: contain; }
   [data-ceremony] .reveal-x { font-size: var(--fs-17); color: var(--muted); }
   [data-ceremony] [data-reveal] { background: radial-gradient(70% 45% at 15% 8%, rgba(31,169,113,.35), transparent 70%), radial-gradient(70% 45% at 90% 95%, rgba(47,107,255,.3), transparent 70%), #eef5f0; }
-  [data-ceremony] [data-reveal] .inner { background: #fff; border-radius: var(--r-24); padding: var(--sp-24); box-shadow: 0 30px 80px rgba(24,24,26,.18); }
+  [data-ceremony] [data-reveal] .inner { position: relative; align-items: center; text-align: center; gap: var(--sp-12); background: var(--white); border-radius: var(--r-24); padding: var(--sp-16) var(--sp-16) var(--sp-24); box-shadow: 0 30px 80px rgba(24,24,26,.18); }
   [data-ceremony] [data-reveal] h1 { font-size: clamp(1.75rem, 8vw, 2.75rem); }
   [data-ceremony] .dual { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-8); width: 100%; }
-  [data-ceremony] .dual-card { min-width: 0; padding: var(--sp-12); border-radius: var(--r-20); background: #fff; box-shadow: 0 12px 40px rgba(24,24,26,.12), inset 0 0 0 1px var(--line); }
+  [data-ceremony] .dual-card { min-width: 0; padding: var(--sp-12); border-radius: var(--r-20); background: var(--white); box-shadow: 0 12px 40px rgba(24,24,26,.12), inset 0 0 0 1px var(--line); }
   [data-ceremony] .dual-card h2 { margin: var(--sp-8) 0 var(--sp-4); font-size: var(--fs-17); font-weight: 800; }
   [data-ceremony] .dual-card p { margin: 0; font-size: 0.8125rem; line-height: 1.45; }
   [data-ceremony] .dual-logos { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-8); }
   [data-ceremony] .dual-logos img { height: 20px; width: auto; max-width: 100%; }
+  [data-ceremony] [data-reveal] .body { align-items: center; }
+  [data-ceremony] .reveal-logos { position: relative; flex-direction: column; flex-wrap: nowrap; gap: var(--sp-12); margin: 0 0 var(--sp-8); width: 100%; }
+  [data-ceremony] .reveal-logos img { max-width: 70%; height: auto; object-fit: contain; }
+  [data-ceremony] .reveal-logos .lg-venn { max-height: 40px; width: auto; }
+  [data-ceremony] .reveal-logos .lg-partner { max-height: 44px; width: auto; }
+  [data-ceremony] .reveal-x { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r-pill); background: var(--green); color: var(--ink); font-size: 1.5rem; font-weight: 600; line-height: 1; }
+  [data-ceremony] .dual-logos { align-items: center; gap: var(--sp-4); width: 100%; }
+  [data-ceremony] .dual-logos .reveal-x { width: 20px; height: 20px; font-size: 1rem; }
+  [data-ceremony] .dual-card { text-align: center; }
+  [data-ceremony] .lead { font-size: clamp(1.5rem, 7vw, 2rem); font-weight: 800; letter-spacing: -0.03em; color: var(--ink); line-height: 1.1; }
+  [data-ceremony] [data-reveal] h1 { font-size: clamp(1.5rem, 7vw, 2.1rem); }
+  [data-ceremony] [data-letter] .lead { font-size: var(--fs-17); font-weight: 400; letter-spacing: 0; color: var(--muted); line-height: 1.4; }
+  [data-ceremony] [data-reveal] .inner p.lead { order: -1; margin: 0; font-size: clamp(2rem, 10vw, 2.75rem); font-weight: 800; letter-spacing: -0.04em; color: var(--ink); line-height: 1; }
+  [data-ceremony] [data-reveal] .body p { font-size: 0.875rem; line-height: 1.45; margin-bottom: var(--sp-4); }
+  [data-ceremony] [data-reveal] .reveal-logos, [data-ceremony] [data-reveal] .sparks { order: -2; }
+  [data-ceremony] .clip { width: 84px; height: 84px; align-self: center; margin-bottom: var(--sp-4); }
+  [data-ceremony] .submitted { width: 100%; display: grid; gap: var(--sp-12); padding: var(--sp-16); border-radius: var(--r-20); background: var(--panel); text-align: left; }
+  [data-ceremony] [data-reveal] .submitted p { margin: 0; font-size: var(--fs-22); font-weight: var(--fw-800); line-height: 1.15; letter-spacing: var(--track-tight); color: var(--ink); }
+  [data-ceremony] .submitted span { display: block; margin-bottom: var(--sp-4); font-size: var(--fs-13); font-weight: var(--fw-600); letter-spacing: 0; color: var(--muted); }
+  [data-ceremony] [data-letter] .inner { text-align: left; }
+  [data-ceremony] .sparks { position: absolute; top: 0; left: 0; width: 100%; height: 0; pointer-events: none; }
+  [data-ceremony] .sparks i { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--green); opacity: 0; }
+  [data-ceremony] .sparks i:nth-child(1) { left: 8%; top: 20px; } [data-ceremony] .sparks i:nth-child(2) { left: 88%; top: 40px; background: var(--blue); width: 10px; height: 10px; }
+  [data-ceremony] .sparks i:nth-child(3) { left: 20%; top: 100px; background: var(--yellow); } [data-ceremony] .sparks i:nth-child(4) { left: 78%; top: 120px; }
+  [data-ceremony] .sparks i:nth-child(5) { left: 4%; top: 150px; background: var(--blue); } [data-ceremony] .sparks i:nth-child(6) { left: 94%; top: 170px; background: var(--yellow); }
+  @keyframes spark-float { 0% { opacity: 0; transform: translateY(12px) scale(.4); } 30% { opacity: 1; } 100% { opacity: .9; transform: translateY(-10px) scale(1); } }
+  @keyframes plus-spin { 0% { transform: scale(0) rotate(-180deg); } 70% { transform: scale(1.2) rotate(10deg); } 100% { transform: none; } }
+  @keyframes clip-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+  @keyframes logo-drop { 0% { opacity: 0; transform: translateY(-20px) scale(.9); } 100% { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ceremony] [data-reveal][data-pos="current"] .sparks i { animation: spark-float calc(var(--dur-4) * 2) var(--ease-spring) both infinite alternate; }
+    [data-ceremony] [data-reveal][data-pos="current"] .sparks i:nth-child(2n) { animation-delay: var(--dur-3); } [data-ceremony] [data-reveal][data-pos="current"] .sparks i:nth-child(3n) { animation-delay: var(--dur-5); }
+    [data-ceremony] [data-reveal][data-pos="current"] .reveal-x { animation: plus-spin var(--dur-5) var(--ease-spring) var(--dur-3) both; }
+    [data-ceremony] [data-reveal][data-pos="current"] .reveal-logos img { animation: logo-drop var(--dur-4) var(--ease-spring) var(--dur-2) both; }
+    [data-ceremony] [data-reveal][data-pos="current"] .reveal-logos img:last-child { animation-delay: var(--dur-4); }
+    [data-ceremony] [data-letter][data-pos="current"] .clip { animation: clip-bob calc(var(--dur-5) * 4) ease-in-out infinite; }
+  }
+  @media (prefers-reduced-motion: reduce) { [data-ceremony] .sparks i { opacity: .8; } }
   [data-ceremony] .boom { margin: 0; font-size: var(--fs-17); font-weight: 600; }
   [data-ceremony] .boom[hidden] { display: none; }
   @keyframes letter-open { 0% { opacity: 0; transform: perspective(900px) rotateX(-22deg) scale(.86); filter: blur(14px); } 100% { opacity: 1; transform: none; filter: blur(0); } }

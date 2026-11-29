@@ -1,10 +1,12 @@
 ---
 // Props: title, lead, cta (empty hides the button), ghost, error (server message shown on arrival). Slot `more` = links under the button.
+// Slot `top` = a lockup or illustration above the title.
 // One full-bleed screen of a SlideDeck. Children (inputs, copy) go in the default slot; the Continue button is added here.
 const { title, lead = '', cta = 'Continue', ghost = false, error = '', ...rest } = Astro.props;
 ---
 <section class="slide" data-slide aria-label={title} {...rest}>
   <div class="inner">
+    <slot name="top" />
     <h1 style="--i:0">{title}</h1>
     {lead && <p class="lead" style="--i:1">{lead}</p>}
     <div class="body" style="--i:2"><slot /></div>
@@ -53,6 +55,8 @@ const { title, lead = '', cta = 'Continue', ghost = false, error = '', ...rest }
   }
   .deck .body input:focus, .deck .body textarea:focus { border-bottom-color: var(--ink); }
   .deck .body input::placeholder { color: var(--faint); }
+  .deck .inner > [data-next] { align-self: center; width: min(100%, 340px); min-height: 56px; font-size: var(--fs-17); }
+  .deck .inner > .more { align-self: center; }
   .deck .err { margin: 0; min-height: 1.5em; font-size: var(--fs-15); color: var(--err); }
   @media (prefers-reduced-motion: reduce) {
     .deck .slide, .deck .inner > * { transition: opacity 1ms linear; transform: none !important; transition-delay: 0s !important; }
