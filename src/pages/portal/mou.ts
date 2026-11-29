@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { signMou, portalEvent } from '../../lib/portal/api.ts';
+import { signMou, portalEvent, getConsentState } from '../../lib/portal/api.ts';
+import { CONSENT_VERSION } from '../../data/consent.ts';
 import { mapMouError, validateMou, type MouErrorKind } from '../../data/mou.ts';
 
 export const prerender = false;
@@ -16,6 +17,9 @@ export const POST: APIRoute = async ({ locals, request }) => {
   const id = Number(body?.resultId);
   const v = validateMou(body?.name, body?.agreed);
   if (!Number.isInteger(id) || !v.ok) return Response.json({ error: 'invalid' satisfies MouErrorKind }, { status: 400 });
+  // A minor never signs the typed-name form; the parent link path (/portal/mou/minor) is the only way.
+  const state = await getConsentState(locals.supabase, CONSENT_VERSION);
+  if (state.error || !state.data || state.data.minor) return Response.json({ error: 'not_owner' satisfies MouErrorKind }, { status: 403 });
   const { data, error } = await signMou(locals.supabase, id, v.name, true);
   if (error || !data) {
     const kind = mapMouError(error?.code);

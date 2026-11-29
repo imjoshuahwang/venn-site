@@ -188,3 +188,39 @@ language sql stable security definer set search_path = public, pg_temp as $$
     'answers', coalesce((select jsonb_object_agg(clause, accepted) from public.consents where user_id = auth.uid() and version = p_version), '{}'::jsonb)
   )
 $$;
+
+-- sign_mou (typed name, no parent) is closed to minors until their minor_mou is confirmed (both signatures). Body is otherwise unchanged;
+-- create or replace keeps the existing grants (authenticated only) and search_path.
+create or replace function public.sign_mou(p_result_id bigint, p_typed_name text, p_agreed boolean)
+returns public.mou_signatures
+language plpgsql security definer set search_path = '' as $$
+declare r public.results%rowtype; c public.cohorts%rowtype; v_name text := btrim(coalesce(p_typed_name, ''));
+        need int; used int; sig public.mou_signatures;
+begin
+  if not public.portal_is_lead(p_result_id) then
+    raise exception 'result not found' using errcode = '42501';
+  end if;
+  if public.is_minor(auth.uid())
+     and not exists (select 1 from public.minor_mou m where m.user_id = auth.uid() and m.confirmed_at is not null) then
+    raise exception 'a minor needs the parent-confirmed MOU' using errcode = '42501';
+  end if;
+  select * into r from public.results where id = p_result_id;
+  if r.outcome <> 'cohort' or r.cohort_id is null then
+    raise exception 'only a cohort result can sign the MOU' using errcode = '22023';
+  end if;
+  if v_name = '' then raise exception 'typed name is required' using errcode = '22023'; end if;
+  if p_agreed is distinct from true then raise exception 'you must agree to sign' using errcode = '22023'; end if;
+  select * into c from public.cohorts where id = r.cohort_id for update;
+  if exists (select 1 from public.mou_signatures where result_id = r.id) then
+    raise exception 'already signed' using errcode = '23505';
+  end if;
+  select 1 + count(*) into need from public.team_members t where t.lead_result_id = r.id and t.removed_at is null;
+  select coalesce(sum(1 + (select count(*) from public.team_members t where t.lead_result_id = s.result_id and t.removed_at is null)), 0)
+    into used from public.mou_signatures s where s.cohort_id = c.id;
+  if used + need > c.seat_cap then
+    raise exception 'cohort is full' using errcode = '53400';
+  end if;
+  insert into public.mou_signatures (result_id, cohort_id, typed_name, agreed, user_id)
+    values (r.id, c.id, v_name, true, auth.uid()) returning * into sig;
+  return sig;
+end $$;

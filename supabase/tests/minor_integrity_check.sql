@@ -3,7 +3,7 @@ begin;
 do $$
 declare
   hs uuid := gen_random_uuid(); kid uuid := gen_random_uuid(); ad uuid := gen_random_uuid(); un uuid := gen_random_uuid();
-  ok boolean; b date; today date := public.onboarding_today();
+  coh bigint; rid bigint; ok boolean; b date; today date := public.onboarding_today();
   png text := encode('\x89504e470d0a1a0a'::bytea || decode(repeat('00', 200), 'hex'), 'base64');
 begin
   insert into auth.users (id, email, email_confirmed_at) values (hs, 'hs@example.com', now()), (kid, 'kid@example.com', now()),
@@ -78,12 +78,25 @@ begin
     values (hs, 'mom@example.com', 'h', now() + interval '1 day', now());
   if not public.birthday_locked(hs) then raise exception 'parent_consents does not lock'; end if;
   delete from public.parent_consents where user_id = hs;
+  -- sign_mou: an unconfirmed minor cannot sign the typed-name MOU, even as lead of an approved cohort result
+  insert into public.cohorts (slug, name, seat_cap) values ('mi-c', 'MI', 10) returning id into coh;
+  insert into public.results (application_id, outcome, cohort_id, status)
+    values ((select id from public.applications where email = 'hs@example.com'), 'cohort', coh, 'approved') returning id into rid;
+  perform set_config('request.jwt.claims', json_build_object('sub', hs, 'email', 'hs@example.com')::text, true);
+  set local role authenticated;
+  begin perform public.sign_mou(rid, 'Hal Student', true); ok := false; exception when insufficient_privilege then ok := true; end;
+  reset role;
+  if not ok then raise exception 'unconfirmed minor signed the typed-name MOU'; end if;
+  if exists (select 1 from public.mou_signatures where result_id = rid) then raise exception 'signature stored for a minor'; end if;
+
   -- parent signed through the emailed link: confirm works
   insert into public.parent_consents (user_id, parent_email, token_hash, expires_at, signed_at)
     values (hs, 'mom@example.com', 'h2', now() + interval '1 day', now());
   perform set_config('request.jwt.claims', json_build_object('sub', hs, 'email', 'hs@example.com')::text, true);
   set local role authenticated;
   perform public.minor_mou_confirm();
+  perform public.sign_mou(rid, 'Hal Student', true);
   reset role;
+  if not exists (select 1 from public.mou_signatures where result_id = rid and user_id = hs) then raise exception 'confirmed minor could not sign'; end if;
 end $$;
 rollback;

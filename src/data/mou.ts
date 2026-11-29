@@ -41,12 +41,13 @@ export function safeHttps(u: unknown): string | null {
 }
 
 
-export type CohortMode = 'sign' | 'signed' | 'member' | 'full';
+export type CohortMode = 'sign' | 'signed' | 'member' | 'full' | 'minor';
 
 /** One mode per viewer: a signature wins, then non-leads wait for their lead, then a full cohort, else the form. */
-export function mouMode(view: { signature: unknown; isLead: boolean } | null | undefined, full = false): CohortMode {
+export function mouMode(view: { signature: unknown; isLead: boolean } | null | undefined, full = false, minor = false): CohortMode {
   if (view?.signature) return 'signed';
   if (view && !view.isLead) return 'member';
+  if (minor) return 'minor';
   return full ? 'full' : 'sign';
 }
 
