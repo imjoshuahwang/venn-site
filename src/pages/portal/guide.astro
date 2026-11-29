@@ -1,0 +1,6 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import ProgramGuide from '../../components/portal/ProgramGuide.astro';
+export const prerender = false;
+---
+<Portal title="Your project guide"><ProgramGuide phone={import.meta.env.PUBLIC_JOSH_PHONE} /></Portal>
