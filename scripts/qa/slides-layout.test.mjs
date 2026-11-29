@@ -18,6 +18,10 @@ test('Continue sticks to the bottom of the slide above the safe area', () => {
   assert.match(src, /\[data-next\][^}]*bottom: max\(var\(--sp-16\), env\(safe-area-inset-bottom\)\)/);
 });
 
+test('sticky ghost Continue is opaque so scrolled content never shows through', () => {
+  assert.match(read('src/components/portal/slides/Slide.astro'), /\[data-next\]\.btn-ghost[^}]*background: var\(--white\)/);
+});
+
 test('ideas slide no longer asks to pick unselectable cards', () => {
   assert.ok(!/Pick the ones/.test(read('src/components/portal/GoalsSlide.astro')));
 });
