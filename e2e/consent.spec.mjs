@@ -3,6 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
+import { signIn } from './login.mjs';
 import { chromium, devices } from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
 import { freePort, stopServer, supabaseStatus } from '../scripts/qa/dev-server.mjs';
@@ -68,11 +69,7 @@ after(async () => {
 
 async function login(page, email) {
   await admin.from('portal_rate_hits').delete().gte('id', 0);
-  await page.goto(`${BASE}/portal/login`);
-  await page.fill('input[name=email]', email);
-  await page.fill('input[name=password]', PASSWORD);
-  await page.waitForFunction(() => document.querySelector('input[name="cf-turnstile-response"]')?.value);
-  await page.click('button[type=submit]');
+  await signIn(page, BASE, email, PASSWORD);
   await page.waitForURL('**/portal/ceremony');
 }
 const readAll = async (page) => { while (await page.locator('[data-slide][data-pos="current"] [data-next]:not(:text("Yes, I understand"))').count()) await page.click('[data-next]'); };

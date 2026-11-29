@@ -2,6 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { signIn } from './login.mjs';
 import { chromium, devices } from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
 import { freePort, stopServer, supabaseStatus } from '../scripts/qa/dev-server.mjs';
@@ -51,11 +52,7 @@ async function openPage(ctxOpts, partner = 'aws') {
   await ctx.addInitScript(() => { window.__opened = []; window.open = (...a) => { window.__opened.push(a); return null; }; });
   const page = await ctx.newPage();
   await admin.from('portal_rate_hits').delete().gte('id', 0);
-  await page.goto(`${BASE}/portal/login`);
-  await page.fill('input[name=email]', user.email);
-  await page.fill('input[name=password]', PASSWORD);
-  await page.waitForFunction(() => document.querySelector('input[name="cf-turnstile-response"]')?.value);
-  await page.click('button[type=submit]');
+  await signIn(page, BASE, user.email, PASSWORD);
   await page.waitForURL('**/portal/ceremony');
   await page.goto(`${BASE}/portal/next-steps?partner=${partner}`);
   await page.waitForSelector('[data-step="1"]:not([hidden])');
