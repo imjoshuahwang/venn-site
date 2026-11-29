@@ -71,11 +71,12 @@ export function nextStepsFor(partner: string | null | undefined): NextStepsConfi
   return partner != null && Object.hasOwn(NEXT_STEPS, partner) ? NEXT_STEPS[partner] : NEXT_STEPS.venn;
 }
 
-// Acceptance email (#355): five guiding questions, one per slide, each a textarea.
-export const EMAIL_QUESTIONS: { id: string; q: string; hint: string }[] = [
-  { id: 'want', q: 'What do you want to do?', hint: 'The thing you hope to build or run this fall, in your own words.' },
-  { id: 'about', q: 'Tell me more about what you do.', hint: 'Your organization or project: who is in it, what you make, what you are proudest of so far.' },
-  { id: 'why', q: 'Why does this matter to you?', hint: 'What made you start, and what would it mean to you if this worked?' },
-  { id: 'stuck', q: 'What is the hardest part right now?', hint: 'Where you are stuck, or what keeps you up at night about it.' },
-  { id: 'help', q: 'What would great help from Venn look like?', hint: 'Picture the end of the fall. What did we do that made the difference?' },
+// Acceptance email (#355, #371): five concrete questions, one per slide. Each has an example answer shown as the placeholder.
+// The pillar question has no textarea: the student taps one of the PILLARS cards (src/data/program-guide.ts).
+export const EMAIL_QUESTIONS: { id: string; q: string; hint: string; example: string; pillar?: true }[] = [
+  { id: 'thing', q: 'What is your Thing, and how big is it?', hint: 'Say what it is, how many people are in it, and how long it has run.', example: 'Example: A coding club at Lincoln High. 12 members, running for 2 years.' },
+  { id: 'past', q: 'What have you done so far?', hint: 'Use numbers. How many events, people or hours?', example: 'Example: We taught 40 kids to code at the library over 6 workshops.' },
+  { id: 'events', q: 'Have you run or planned any in-person events?', hint: 'Say what, where and when. It is fine if the answer is not yet.', example: 'Example: We ran a hack night for 30 people in March and plan a demo day in December.' },
+  { id: 'pillar', q: 'Which AWS pillar fits your next project best?', hint: 'Tap one. You can change it later.', example: '', pillar: true },
+  { id: 'idea', q: 'What is one project you could do next?', hint: 'One idea, who it helps, and one number you want to hit.', example: 'Example: A weekend coding class for 20 middle schoolers at our library, finished by December.' },
 ];

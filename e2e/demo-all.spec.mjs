@@ -230,7 +230,7 @@ for (const [outcome, minor] of [
 }
 
 // Round 3 (#351): cohort reveal (AWS goals, Dan email), green result card replay, acceptance email (5 questions, Gmail compose).
-const ANSWERS = ['Run a robotics workshop', 'We are six students', 'It got me into building', 'Finding a room', 'An intro to a mentor'];
+const ANSWERS = ['A robotics club, 6 students, 2 years', 'We ran 4 workshops for 50 kids', 'A fair in May for 80 people', 'STEM education', 'A weekend robotics class for 20 kids'];
 for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true], ['cohort-both', false]]) {
   test(`${outcome}${minor ? ' (minor)' : ''}: round 3 reveal, result card, email, Gmail compose`, { timeout: 150000 }, async () => {
     const { ctx, page, errors, external, shot } = await journey(outcome, minor);
@@ -277,9 +277,11 @@ for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true],
       else await cur(page).locator('[data-next]').first().click().catch(() => {});
     }
     await page.waitForURL(/\/portal\/email/);
-    assert.equal(await page.locator('[data-accept-email] textarea').count(), 5, 'five guiding questions');
+    assert.equal(await page.locator('[data-accept-email] [data-q]').count(), 5, 'five guiding questions');
+    assert.equal(await page.locator('[data-accept-email] textarea').count(), 4, 'four written answers and one pillar pick');
     for (let i = 0; i < 5; i++) {
-      await cur(page).locator('textarea').fill(ANSWERS[i]);
+      if (i === 3) await cur(page).locator('.pillar', { hasText: ANSWERS[i] }).click();
+      else await cur(page).locator('textarea').fill(ANSWERS[i]);
       await shot(page, `r3-email-${i + 1}`);
       await cur(page).locator('[data-next]').first().click();
     }
