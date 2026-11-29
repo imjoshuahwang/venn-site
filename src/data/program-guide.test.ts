@@ -10,7 +10,7 @@ test('six pillars, each one plain line with an https source on aws.amazon.com', 
   }
 });
 
-test('guide covers ideate steps, materials, ideas, past examples, question, build to submit, perks', () => {
+test('guide covers ideate steps, materials, ideas, more ideas, question, build to submit, perks', () => {
   assert.ok(GUIDE.ideate.length >= 4);
   assert.ok(GUIDE.materials.length >= 3);
   assert.ok(GUIDE.ideas.length >= 3);
@@ -32,10 +32,13 @@ test('framing: curriculum with AWS staff, Venn facilitates, no mentoring, tools 
   assert.match(t, /research grants/i);
 });
 
-test('copy rules: no em dash, no email address, no phone number', () => {
+test('copy rules: no em dash, only the public contact address, no phone number', () => {
   const t = guideText();
   assert.doesNotMatch(t, /—|–/);
-  assert.doesNotMatch(t, /[\w.+-]+@[\w-]+\.\w+/);
+  assert.deepEqual(t.match(/[\w.+-]+@[\w-]+\.\w+/g) ?? [], ['contact@joinvenn.org']);
+  assert.doesNotMatch(GUIDE.build.join(' '), /mentor/i);
+  assert.equal(GUIDE.pastTitle, 'More ideas');
+  assert.ok(GUIDE.past.every((l) => /^You could /.test(l)));
   assert.doesNotMatch(t, /\+?\d[\d\s().-]{8,}\d/);
 });
 
