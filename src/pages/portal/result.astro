@@ -10,8 +10,7 @@ import { Waitlist, NotThisSeason, ResultState, Peer, Cohort } from '../../compon
 import { pageFor } from '../../data/portal-copy';
 import { peerView, stateOf } from '../../data/portal-peer';
 import { getMyResult, getMyPeers, getCohortView, stubResult, stubCohort } from '../../lib/portal/rpc-adapter';
-import { getMyResult as getFullResult, getConsentState } from '../../lib/portal/api';
-import { CONSENT_VERSION } from '../../data/consent';
+import { getMyResult as getFullResult, getMinorMouState, mouClosed } from '../../lib/portal/api';
 
 let result = null;
 let peer: ReturnType<typeof peerView>[] = [];
@@ -36,7 +35,8 @@ try {
     cohort = full.data;
     guiding = cohort ? await getMyGuidingAnswers(Astro.locals.supabase, cohort.id) : {};
     cohortView = cohort ? await getCohortView(Astro.locals.supabase, cohort.id) : null;
-    minor = !!(await getConsentState(Astro.locals.supabase, CONSENT_VERSION)).data?.minor;
+    const ms = await getMinorMouState(Astro.locals.supabase);
+    minor = ms.error || !ms.data ? true : mouClosed(ms.data);
   }
   if (result?.outcome === 'peer') {
     const rows = await getMyPeers(Astro.locals.supabase);

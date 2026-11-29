@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { POST } from '../../pages/portal/mou.ts';
 import { mouMode } from '../../data/mou.ts';
 
-function call(minor: boolean) {
+function call(minor: boolean, confirmed = false) {
   const rpcs: string[] = [];
   const sb: any = { rpc: async (fn: string) => {
     rpcs.push(fn);
-    if (fn === 'consent_state') return { data: { done: true, application: true, minor, answers: {} }, error: null };
+    if (fn === 'minor_mou_state') return { data: { minor, confirmed }, error: null };
     if (fn === 'sign_mou') return { data: { typed_name: 'Ann', signed_at: '2026-11-28T00:00:00Z' }, error: null };
     return { data: null, error: null };
   } };
@@ -19,6 +19,12 @@ test('minor gets 403 and sign_mou is never called', async () => {
   const { res, rpcs } = await call(true);
   assert.equal(res.status, 403);
   assert.ok(!rpcs.includes('sign_mou'));
+});
+
+test('confirmed minor gets through to sign_mou', async () => {
+  const { res, rpcs } = await call(true, true);
+  assert.equal(res.status, 200);
+  assert.ok(rpcs.includes('sign_mou'));
 });
 
 test('adult still signs', async () => {
