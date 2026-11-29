@@ -72,7 +72,7 @@ async function login(page, email) {
   await signIn(page, BASE, email, PASSWORD);
   await page.waitForURL('**/portal/ceremony');
 }
-const readAll = async (page) => { while (await page.locator('[data-slide][data-pos="current"] [data-next]:not(:text("Yes, I understand"))').count()) await page.click('[data-next]'); };
+const readAll = async (page) => { while (await page.locator('[data-slide][data-pos="current"] [data-next]:not(:text("Yes, I understand"))').count()) await page.locator('[data-slide][data-pos="current"] [data-next]').click(); };
 const tick = (page, name) => page.locator(`label.choice:has(input[name=${name}])`).click();
 const consentRows = async (id) => Object.fromEntries((await admin.from('consents').select('clause,accepted').eq('user_id', id)).data.map((r) => [r.clause, r.accepted]));
 
@@ -108,7 +108,7 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await page.waitForSelector('[data-deck]');
     await shot(page, 'consent-empty');
     await checkLayout(page, 'consent-empty');
-    for (let i = 0; i < 2; i++) await page.click('[data-next]');
+    for (let i = 0; i < 2; i++) await page.locator('[data-slide][data-pos="current"] [data-next]').click();
     await tick(page, 'highlights');
     await readAll(page);
     assert.equal(await page.locator('[data-slide][data-pos="current"] [data-next]').isVisible(), true);
@@ -121,11 +121,10 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     // Later visits land on home, not ceremony.
     await page.goto(`${BASE}/portal`);
     assert.equal(new URL(page.url()).pathname, '/portal');
-    // Entry point 2: home links to /portal/consent, which shows the saved state.
-    await page.click('a[href="/portal/consent"]');
-    await page.waitForURL(`${BASE}/portal/consent`);
+    // Entry point 2: /portal/consent (home no longer links to it since #355) shows the saved state.
+    await page.goto(`${BASE}/portal/consent`);
     await page.waitForSelector('[data-deck]');
-    for (let i = 0; i < 2; i++) await page.click('[data-next]');
+    for (let i = 0; i < 2; i++) await page.locator('[data-slide][data-pos="current"] [data-next]').click();
     // The three required clauses are answered by the final Yes and have no box; only the two optional choices show saved state.
     for (const [n, on] of Object.entries({ highlights: false, full_name_photo: false })) {
       assert.equal(await page.locator(`input[name=${n}]`).isChecked(), on, n);
@@ -156,13 +155,16 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     const page = await ctx.newPage();
     await login(page, u.email);
     const names = ['full_name_photo'];
-    await page.goto(`${BASE}/portal/consent#page-3`);
+    await page.goto(`${BASE}/portal/consent`);
+    await page.waitForSelector('[data-deck]');
+    for (let i = 0; i < 2; i++) await page.locator('[data-slide][data-pos="current"] [data-next]').click();
     for (const n of names) await tick(page, n);
     await readAll(page);
     await page.route('**/portal/consent', (r) => (r.request().method() === 'POST' ? r.abort() : r.continue()));
     await page.click('[data-slide][data-pos="current"] [data-next]');
-    await page.locator('.err').waitFor({ state: 'visible' });
-    assert.match(await page.locator('.err').innerText(), /did not save/);
+    const err = page.locator('[data-slide][data-pos="current"] [data-err]');
+    await err.filter({ hasText: 'did not save' }).waitFor();
+    assert.match(await err.innerText(), /did not save/);
     for (const n of names) assert.equal(await page.locator(`input[name=${n}]`).isChecked(), true);
     assert.equal(await page.locator('[data-slide][data-pos="current"] [data-next]').isDisabled(), false);
     await shot(page, 'consent-error');
@@ -179,9 +181,9 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     psql('revoke execute on function public.consent_state(text) from authenticated');
     try {
       await page.goto(`${BASE}/portal`);
-      await page.locator('[role=alert]').waitFor({ state: 'visible' });
+      const failed = page.getByRole('heading', { name: /We could not load this page/ });
+      await failed.waitFor({ state: 'visible' });
       assert.equal(new URL(page.url()).pathname, '/portal');
-      assert.match(await page.locator('[role=alert]').innerText(), /We could not load this page/);
       assert.equal(await page.locator('a[href="/portal/consent"]').count(), 0);
       await shot(page, 'home-consent-load-error');
       await checkLayout(page, 'home-consent-load-error');
@@ -192,7 +194,7 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     // Retry after the function is back: the error clears and the signed-in user lands on the ceremony (consent not yet given).
     await page.click('[data-retry]');
     await page.waitForURL('**/portal/ceremony');
-    assert.equal(await page.locator("[role=alert]:visible").count(), 0);
+    assert.equal(await page.getByRole('heading', { name: /We could not load this page/ }).count(), 0);
     await ctx.close();
   });
   test(`parent co-sign clears the home wait, a reused link is calm, an adult never sees it (${slug})`, async () => {

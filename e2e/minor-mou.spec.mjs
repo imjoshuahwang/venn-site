@@ -6,13 +6,14 @@ import { execFileSync, spawn } from 'node:child_process';
 import { signIn } from './login.mjs';
 import { chromium, devices } from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
+import { freePort } from '../scripts/qa/dev-server.mjs';
 import { createClient } from '@supabase/supabase-js';
 
 const st = JSON.parse(execFileSync('supabase', ['status', '-o', 'json'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().replace(/^[^{]*/, ''));
 const API = st.API_URL;
 assert.match(API, /127\.0\.0\.1|localhost/, 'refusing to run against a non-local stack');
 const admin = createClient(API, st.SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-const PORT = 8224;
+const PORT = await freePort();
 const BASE = `http://127.0.0.1:${PORT}`;
 const PASSWORD = 'e2e-Mou-pass-1';
 const SHOTS = new URL('../qa/portal-shots/224/', import.meta.url).pathname;
@@ -98,18 +99,19 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     const page = await ctx.newPage();
     await login(page, u.email);
     await page.goto(`${BASE}/portal/mou/minor`);
-    await page.locator('[data-step=terms]:visible').waitFor();
+    await page.locator('[data-slide][data-pos="current"] .bullets').waitFor({ state: 'visible' });
     await shot(page, 'mou-terms');
     await checkLayout(page, 'mou-terms');
-    await page.click('[data-go=minor]');
+    await page.locator('[data-slide][data-pos="current"] [data-next]').click();
+    await page.locator('[data-pad=minor]').waitFor({ state: 'visible' });
     // an empty pad is refused
-    await page.click('[data-save=minor]');
-    await page.locator('[data-step=minor] .err').waitFor({ state: 'visible' });
+    await page.locator('[data-slide][data-pos="current"] [data-next]').click();
+    await page.locator('[data-slide][data-pos="current"] [data-err]:not(:empty)').waitFor();
     assert.equal(await rows(u.id), undefined);
     await draw(page, '[data-pad=minor]');
     await shot(page, 'mou-minor-sig');
     await checkLayout(page, 'mou-minor-sig');
-    await page.click('[data-save=minor]');
+    await page.locator('[data-slide][data-pos="current"] [data-next]').click();
     await page.locator('[name=parent_email]').waitFor({ state: 'visible' });
     // blocked: the server refuses to confirm with the parent missing
     const post = (body) => page.evaluate((b) => fetch('/portal/mou/minor/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then((r) => r.status), body);
