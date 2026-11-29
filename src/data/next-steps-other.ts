@@ -6,7 +6,7 @@ export const OTHER_STEPS: Record<string, { slides: Step[]; last: { title: string
     last: { title: 'That is all you need.', lead: 'Come back whenever you like, your match will be here.' },
   },
   network_waitlist: {
-    slides: [{ title: 'Keep building.', lead: 'Waitlisted Applicants hear about new Programs first, so keep your work moving in the meantime.', points: ['Ship one small thing and keep the link handy.', 'Tell a club or friend who should apply too.', 'Watch your inbox, we write when a Program opens.'] }],
+    slides: [{ title: 'Keep building.', lead: 'Waitlisted Applicants hear about new Programs first, so keep your work moving in the meantime.', points: ['Ship one small thing and keep the link handy.', 'Tell a friend who should apply too.', 'Watch your inbox, we write when a Program opens.'] }],
     last: { title: 'We will be in touch.', lead: 'Nothing else is needed from you right now.' },
   },
   track_waitlist: {

@@ -17,7 +17,7 @@ export type PartnerCopy = {
     title: string;
     expTitle: string; expSteps: string[]; expButton: string;
     postTitle: string; postSteps: string[]; postButton: string;
-    /** `{org}` becomes the club name when we know it. */
+    /** `{org}` becomes the Thing name when we know it. */
     post: string;
   };
 };
@@ -31,7 +31,7 @@ const AWS_COPY: PartnerCopy = {
   letter: {
     title: 'What happens next',
     paragraphs: [
-      'Your club will create an event, a competition or a community benefit. You pick it, and you run it through the organization that best matches what AWS cares about.',
+      'Your Thing will create an event, a competition or a community benefit. You pick it, and you run it through the organization that best matches what AWS cares about.',
       'We match you with a Venn mentor at contact@joinvenn.org. Venn gives you the courses, the curriculum and the materials.',
     ],
     mentor: 'AWS staff worked with Venn to build the curriculum. Venn runs the program and coaches you itself, and using AWS tools is up to you. It is an informal link, not an official, paid or corporate deal.',
@@ -40,7 +40,7 @@ const AWS_COPY: PartnerCopy = {
   linkedin: {
     title: 'Venn x AWS Fellow Fall 2026',
     expTitle: 'Add it to Experience',
-    expSteps: ['Tap Open LinkedIn. Then tap Add position.', 'Paste the title below into Title.', 'Paste your club name into Company. Save.'],
+    expSteps: ['Tap Open LinkedIn. Then tap Add position.', 'Paste the title below into Title.', 'Paste your Thing name into Company. Save.'],
     expButton: 'Open LinkedIn',
     postTitle: 'Post about it',
     postSteps: ['Tap Post on LinkedIn. Your text is already filled in.', 'Add your share card as the picture.', 'Tap Post.'],
@@ -57,7 +57,7 @@ const QUADRON_COPY: PartnerCopy = {
   letter: {
     title: 'What happens next',
     paragraphs: [
-      'Your club will create an event, a competition or a community benefit. You pick it, and you run it through your organization.',
+      'Your Thing will create an event, a competition or a community benefit. You pick it, and you run it through your organization.',
       'We match you with a Venn mentor at contact@joinvenn.org. Venn gives you the courses, the curriculum and the materials.',
     ],
     mentor: QUADRON_ASSOC,

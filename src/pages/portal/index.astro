@@ -49,7 +49,7 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
   ) : (
     <SlideDeck label="Home" data-home>
       <Slide title="Your results are here." lead={ceremony.status === 'ok' && ceremony.result.cohortName ? ceremony.result.cohortName : 'Read your letter, then see what comes next.'} cta="">
-        {ceremony.status === 'ok' && <a class="result-card" href={resultCardHref(ceremony.result)} data-result-card><strong>Your Venn Fall 2026 result is out</strong></a>}
+        {ceremony.status === 'ok' && <a class="result-card" href={resultCardHref(ceremony.result)} data-result-card><strong>Your Fall 2026 result</strong><span class="result-open">Open</span></a>}
         <div class="actions" data-home>
           <a class="btn" href="/portal/result">{resultsCta(ceremony.status === 'ok' && !!ceremony.result.viewedAt)}</a>
           {hasMatchLink && <a class="btn btn-ghost" href="/portal/match" data-match-link>Your match</a>}
@@ -62,8 +62,9 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
   )}
 </Portal>
 <style is:global>
-  .result-card { display: flex; flex-direction: column; gap: var(--sp-4); width: 100%; padding: var(--sp-24); border-radius: var(--r-20); background: var(--green); color: var(--ink); text-decoration: none; }
-  .result-card strong { font-size: var(--fs-22); line-height: 1.15; }
+  .result-card { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--sp-16); width: 100%; padding: var(--sp-24); border-radius: var(--r-20); background: var(--green); color: var(--ink); text-decoration: none; }
+  .result-card strong { min-width: 0; font-size: var(--fs-22); line-height: 1.15; overflow-wrap: anywhere; }
+  .result-open { flex: none; padding: var(--sp-8) var(--sp-16); border-radius: var(--r-pill); background: var(--ink); color: var(--white); font-size: var(--fs-15); font-weight: var(--fw-600); }
   /* Home as a campus dashboard card (#343): one soft panel, a status pill above a heavy title, rows with hairlines. CSS only. */
   .deck .slide:has(.actions[data-home]) { padding-top: var(--sp-32); }
   .deck .slide:has(.actions[data-home]) .inner { max-width: 480px; margin: 0 auto; padding: var(--sp-24) var(--sp-24) var(--sp-16); gap: var(--sp-16); border-radius: var(--r-12); background: linear-gradient(180deg, color-mix(in srgb, var(--green) 38%, var(--white)) 0%, var(--panel) 62%); }
