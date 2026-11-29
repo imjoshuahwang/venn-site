@@ -10,6 +10,7 @@ import { getOnboarding, nextOnboardingPath } from '../../../lib/portal/onboardin
 export const prerender = false;
 const sb = Astro.locals.supabase;
 const s = await getOnboarding(sb);
+if (!s?.adultMou) return Astro.redirect(nextOnboardingPath(s) ?? '/portal', 303);
 if (s?.minor) return Astro.redirect('/portal/mou/minor', 303);
 if (s?.mouDone) return Astro.redirect(nextOnboardingPath(s) ?? '/portal', 303);
 let error = '';

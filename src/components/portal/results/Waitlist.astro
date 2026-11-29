@@ -15,6 +15,7 @@ const v = viewFor(outcome, letter);
       <ul class="list">{v.perks.map((p) => <li>{p}</li>)}</ul>
       <div class="actions">
         <a class="btn" href="/portal/next-steps">See what to do next</a>
+        <a class="btn btn-ghost" href="/portal/stay-in-touch?next=%2Fportal&back=%2Fportal%2Fresult" data-stay-link>Stay in touch</a>
         <a class="btn btn-ghost" href="/portal">Back to your home</a>
         <a class="btn btn-ghost" href={`mailto:${CONTACT}`}>Write to us</a>
       </div>

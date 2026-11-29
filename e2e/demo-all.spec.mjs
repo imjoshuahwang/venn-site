@@ -63,6 +63,11 @@ async function createAccount(page, outcome, shot) {
   await page.locator(`${CUR} input[type="password"]`).fill('demo-pass-123');
   await shot(page, 'password');
   await page.keyboard.press('Enter');
+  // The one-time account-created notice (#339), then on.
+  await page.waitForURL(/\/portal\/account-created/);
+  await page.locator('[data-account-created] a[href="https://joinvenn.org/portal"]').waitFor();
+  await shot(page, 'account-created');
+  await page.locator('[data-account-created] .btn', { hasText: 'Continue' }).click();
 }
 
 async function journey(outcome, minor) {
@@ -152,7 +157,12 @@ async function finish(outcome, page, shot) {
   const end = await walk(page, shot, 'reveal', cohort ? '[data-card-dl]' : 'button:has-text("Go to my portal"), button:has-text("See my match")');
   if (cohort) {
     assert.match(await cur(page).innerText(), /Your card names/);
-    await cur(page).locator('[data-linkedin]').waitFor();
+    await page.evaluate(() => document.querySelector('[data-linkedin]').addEventListener('click', (e) => e.preventDefault()));
+    await cur(page).locator('[data-linkedin]').click();
+    await page.waitForTimeout(4000); // away a few seconds, then back
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await cur(page).locator('[data-boom]').waitFor();
+    await shot(page, 'linkedin-boom');
     await cur(page).locator('[data-next]').first().click();
   } else {
     await end.click();
@@ -176,7 +186,15 @@ async function finish(outcome, page, shot) {
     await cur(page).getByText('Your intro is unlocked').waitFor();
     await shot(page, 'accepted');
   } else {
-    await walk(page, shot, 'result', outcome === 'not_this_season' ? '[data-optin]' : '.letter');
+    // Not accepted: the results end on Stay in touch (#338), which opens and comes back to the same slide.
+    const link = await walk(page, shot, 'result', '[data-stay-link]');
+    await link.click();
+    await page.waitForURL(/\/portal\/stay-in-touch/);
+    await page.locator('[data-stay-in-touch]').waitFor();
+    await shot(page, 'stay-in-touch');
+    await page.locator('[data-sit-back]').click();
+    await page.waitForURL(/\/portal\/result/);
+    await walk(page, shot, 'again', '[data-stay-link]'); // back on the results deck, which restarts
   }
   await page.getByRole('link', { name: 'Back to your home' }).first().click();
   await page.waitForURL(/\/portal(\?.*)?$/);
@@ -194,6 +212,7 @@ async function finish(outcome, page, shot) {
     await shot(page, 'steps-done');
   } else {
     await walk(page, shot, 'steps', '[data-steps-done]');
+    await cur(page).locator('[data-stay-link]').waitFor();
   }
   await page.getByRole('link', { name: 'Back to your home' }).first().click();
   await page.waitForURL(/\/portal(\?.*)?$/);
@@ -206,8 +225,9 @@ for (const [outcome, minor] of [
   ['cohort-aws', false], ['cohort-quadron', true], ['cohort-both', false],
   ['peer', false], ['network_waitlist', false], ['track_waitlist', true], ['not_this_season', false],
 ]) {
-  test(`${outcome}${minor ? ' (minor)' : ''}: email to sealed reveal`, { timeout: 60000 }, async () => {
+  test(`${outcome}${minor ? ' (minor)' : ''}: email to the way back to /demo`, { timeout: 60000 }, async () => {
     const { ctx, page, errors, external, shot } = await journey(outcome, minor);
+    await finish(outcome, page, shot);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     await ctx.close();

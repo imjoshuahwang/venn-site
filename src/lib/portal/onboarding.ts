@@ -36,7 +36,7 @@ export function ageRoute(birthday: string | null | undefined, today: Date = new 
   return age >= 18 ? 'adult' : 'minor';
 }
 
-export type OnboardingState = { required: boolean; started?: boolean; profileDone: boolean; contactDone: boolean; minor: boolean; mouDone: boolean };
+export type OnboardingState = { required: boolean; started?: boolean; profileDone: boolean; contactDone: boolean; minor: boolean; mouDone: boolean; adultMou?: boolean };
 export type StepId = 'profile' | 'contact' | 'mou';
 
 /** The step order lives here and nowhere else (#240): flip the array to move phone and WhatsApp before or after the MOU. */
@@ -46,7 +46,7 @@ export const STEP_PATH: Record<StepId, string> = { profile: '/portal/onboarding/
 const stepPath = (id: StepId, s: OnboardingState): string => (id === 'mou' ? mouPathFor(s.minor) : STEP_PATH[id]);
 
 const stepDone = (id: StepId, s: OnboardingState): boolean =>
-  id === 'profile' ? s.profileDone : id === 'contact' ? s.contactDone : s.mouDone;
+  id === 'profile' ? s.profileDone : id === 'contact' ? s.contactDone : s.mouDone || (!s.minor && !s.adultMou); // adults sign only where the backend asks for it (the demo): sign_mou takes cohort results only, so prod waitlist adults must not loop
 
 /** Where the student goes next, or null when onboarding is finished, not required, or unknown (never block on a failed read). */
 export function nextOnboardingPath(s: OnboardingState | null | undefined, order: readonly StepId[] = ONBOARDING_ORDER): string | null {
@@ -89,7 +89,7 @@ export async function getOnboarding(sb: Pick<SupabaseClient, 'rpc'>): Promise<On
     const { data, error } = await sb.rpc('get_onboarding');
     if (error || !data) return null;
     const d = data as Record<string, unknown>;
-    return { required: d.required === true, started: d.started === true, profileDone: d.profile_done === true, contactDone: d.contact_done === true, minor: d.minor === true, mouDone: d.mou_done === true, name: String(d.name ?? ''), org: String(d.org ?? '') };
+    return { required: d.required === true, started: d.started === true, profileDone: d.profile_done === true, contactDone: d.contact_done === true, minor: d.minor === true, mouDone: d.mou_done === true, adultMou: d.adult_mou === true, name: String(d.name ?? ''), org: String(d.org ?? '') };
   } catch { return null; }
 }
 
