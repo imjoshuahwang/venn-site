@@ -2,7 +2,7 @@
 // Under-18 MOU (#224) as slides: terms, student signature, parent here or by emailed link, confirm.
 // The terms text is the consent pages (DRAFT pending the lawyer, src/data/consent.ts). Slides are linear indexes; the
 // parent choice jumps over the branch it does not use with deck:goto, and Back retraces what the student actually saw.
-import { CONSENT_PAGES } from '../../data/consent';
+import { CONSENT_SECTIONS, MINOR_TERMS_BULLETS, PARENT_SEES } from '../../data/consent';
 import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
 interface Props { state: { minor_signed: boolean; parent_signed: boolean; parent_link_signed: boolean; parent_name: string | null }; email: string }
@@ -10,23 +10,28 @@ const { state } = Astro.props;
 const done = state.parent_signed || state.parent_link_signed;
 const start = !state.minor_signed ? 0 : 2;
 ---
-<SlideDeck label="Your MOU" start={start}>
+<SlideDeck label="Your agreement" start={start}>
   <Slide title="Here is what you are agreeing to." lead="Because you are under 18, a parent or guardian signs too. Read it first, and ask us anything that is unclear." cta="I've read it">
-    <div class="terms" tabindex="0" role="region" aria-label="Terms">
-      {CONSENT_PAGES.map((p) => (<><h2>{p.title}</h2>{p.body.map((t) => <p>{t}</p>)}</>))}
-    </div>
+    <ul class="bullets">{MINOR_TERMS_BULLETS.map((b) => <li>{b}</li>)}</ul>
+    <details class="full">
+      <summary>Read the full text</summary>
+      <div class="text" tabindex="0" role="region" aria-label="Terms">
+        {CONSENT_SECTIONS.map((p) => (<><h2>{p.title}</h2>{p.body.map((t) => <p>{t}</p>)}</>))}
+      </div>
+    </details>
   </Slide>
   <Slide title="Sign your name." lead="Use your finger or your mouse, the way you would on paper." cta="Save my signature">
     <div class="pad"><canvas data-pad="minor" aria-label="Your signature"></canvas></div>
     <button slot="more" type="button" class="link" data-clear>Start over</button>
   </Slide>
-  <Slide title="Now a parent or guardian." lead="Pass them the screen to sign here, or we can email them a link to sign on their own phone." cta={done ? 'Confirm my MOU' : 'Sign and finish'} data-parent data-mode={done ? 'ready' : 'here'}>
+  <Slide title="Now a parent or guardian." lead="Pass them the screen to sign here, or we can email them a link to sign on their own phone." cta={done ? 'Confirm my agreement' : 'Sign and finish'} data-parent data-mode={done ? 'ready' : 'here'}>
     <div data-mode-here>
       <input name="parent_name" autocomplete="off" maxlength="120" value={state.parent_name ?? ''} aria-label="parent or guardian full name" placeholder="Their full name" />
       <div class="pad"><canvas data-pad="parent" aria-label="Parent or guardian signature"></canvas></div>
     </div>
     <div data-mode-link hidden>
       <input name="parent_email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" enterkeyhint="go" aria-label="parent or guardian email" placeholder="Their email, not yours" />
+      <p class="lead">{PARENT_SEES}</p>
     </div>
     <p class="lead via" data-mode-ready hidden>Both signatures are saved, or the link is on its way. Once they have signed, confirm and you are in.</p>
     <button slot="more" type="button" class="link" data-clear>Start over</button>
@@ -82,7 +87,7 @@ const start = !state.minor_signed ? 0 : 2;
     here.hidden = m !== 'here'; link.hidden = m !== 'link'; ready.hidden = m !== 'ready';
     toggle.hidden = m === 'ready'; clear.hidden = m !== 'here';
     toggle.textContent = m === 'link' ? 'Sign here instead' : 'Email them a link instead';
-    cta.textContent = m === 'link' ? 'Send the link' : m === 'ready' ? 'Confirm my MOU' : 'Sign and finish';
+    cta.textContent = m === 'link' ? 'Send the link' : m === 'ready' ? 'Confirm my agreement' : 'Sign and finish';
     errOf(2).textContent = ''; size();
   };
   setMode(pslide.dataset.mode as 'here' | 'link' | 'ready');
@@ -132,6 +137,7 @@ const start = !state.minor_signed ? 0 : 2;
   .deck h2:first-child { margin-top: 0; }
   .deck .terms { max-height: 42vh; overflow-y: auto; padding: var(--sp-16); border-radius: var(--r-20); background: var(--panel); font-size: var(--fs-15); line-height: 1.55; color: var(--body); overflow-wrap: anywhere; }
   .deck .terms p { margin: 0 0 var(--sp-8); }
+  .deck .bullets { margin: 0; padding-left: var(--sp-24); display: grid; gap: var(--sp-8); font-size: var(--fs-17); color: var(--body); }
   .deck .pad { width: 100%; border-radius: var(--r-20); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
   .deck canvas { display: block; width: 100%; height: 200px; touch-action: none; }
   .deck .via[hidden], .deck [data-mode-here][hidden], .deck [data-mode-link][hidden] { display: none; }

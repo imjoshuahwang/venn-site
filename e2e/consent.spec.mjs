@@ -111,7 +111,7 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await page.waitForSelector('[data-deck]');
     await shot(page, 'consent-empty');
     await checkLayout(page, 'consent-empty');
-    for (let i = 0; i < 3; i++) await page.click('[data-next]');
+    for (let i = 0; i < 2; i++) await page.click('[data-next]');
     await tick(page, 'highlights');
     await readAll(page);
     assert.equal(await page.locator('[data-slide][data-pos="current"] [data-next]').isVisible(), true);
@@ -128,7 +128,7 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await page.click('a[href="/portal/consent"]');
     await page.waitForURL(`${BASE}/portal/consent`);
     await page.waitForSelector('[data-deck]');
-    for (let i = 0; i < 3; i++) await page.click('[data-next]');
+    for (let i = 0; i < 2; i++) await page.click('[data-next]');
     // The three required clauses are answered by the final Yes and have no box; only the two optional choices show saved state.
     for (const [n, on] of Object.entries({ highlights: false, full_name_photo: false })) {
       assert.equal(await page.locator(`input[name=${n}]`).isChecked(), on, n);
@@ -159,7 +159,7 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     const page = await ctx.newPage();
     await login(page, u.email);
     const names = ['full_name_photo'];
-    await page.goto(`${BASE}/portal/consent#page-4`);
+    await page.goto(`${BASE}/portal/consent#page-3`);
     for (const n of names) await tick(page, n);
     await readAll(page);
     await page.route('**/portal/consent', (r) => (r.request().method() === 'POST' ? r.abort() : r.continue()));

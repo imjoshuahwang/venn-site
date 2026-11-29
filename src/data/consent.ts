@@ -18,14 +18,14 @@ export const CONSENT_CLAUSES: ConsentClause[] = [
   },
   {
     key: 'highlights',
-    label: 'Highlights',
+    label: 'Share my first name and school',
     text: 'Venn may show your first name, school and project results on the site and socials.',
     required: false,
     default: true,
   },
   {
     key: 'full_name_photo',
-    label: 'Full name and photo',
+    label: 'Share my full name and photo',
     text: 'Venn may show your full name or photo, only because you said yes here.',
     required: false,
     default: false,
@@ -55,7 +55,7 @@ export type ConsentPage = {
   choices?: string[];
 };
 
-export const CONSENT_PAGES: ConsentPage[] = [
+export const CONSENT_SECTIONS: ConsentPage[] = [
   {
     id: 'age',
     title: 'Your age and your parents',
@@ -70,7 +70,7 @@ export const CONSENT_PAGES: ConsentPage[] = [
   },
   {
     id: 'aligned',
-    title: 'Aligned, not sponsored',
+    title: 'Partners are not sponsors',
     summary: 'Venn and the companies we work with are aligned with your cohort. They are not sponsors, and you may not say they are.',
     body: [
       'Companies such as AWS and Quadron run programs through Venn. When your cohort is matched with one of them, we say the cohort is aligned with that company, which means the company\'s goals and your work point the same way.',
@@ -138,7 +138,7 @@ export const CONSENT_PAGES: ConsentPage[] = [
   },
   {
     id: 'liability',
-    title: 'Limits on Venn\'s responsibility',
+    title: 'What Venn is not responsible for',
     summary: 'Venn does its honest best, but it is a small team and is not responsible for everything that could go wrong.',
     body: [
       'Venn gives you the portal and the program as they are, and we work hard to keep them running and accurate. We cannot promise they will always work, always be available or be free of mistakes.',
@@ -149,7 +149,7 @@ export const CONSENT_PAGES: ConsentPage[] = [
   },
   {
     id: 'confirm',
-    title: 'Ready?',
+    title: 'Before you say yes',
     summary: 'Say yes only if you have read the pages and understood them. You can go back to any page first.',
     body: [
       'By tapping the button below you confirm that you read these pages, that you understood them, and that you agree to them. If you are under 18, you also confirm that you will ask a parent or guardian to agree as the next step.',
@@ -157,3 +157,31 @@ export const CONSENT_PAGES: ConsentPage[] = [
     ],
   },
 ];
+
+export type ConsentScreen = ConsentPage & { cta: string; sections: ConsentPage[] };
+
+const group = (id: string, title: string, summary: string, cta: string, ids: string[], choices?: string[]): ConsentScreen => {
+  const sections = ids.map((i) => CONSENT_SECTIONS.find((p) => p.id === i)!);
+  return { id, title, summary, cta, sections, body: sections.flatMap((p) => p.body), ...(choices ? { choices } : {}) };
+};
+
+// The screens a student taps through: the sections above folded into four, full text kept behind "Read the full text".
+// The confirm section is the fine print of the last screen (CONSENT_CONFIRM), so the yes button sits right under it.
+export const CONSENT_PAGES: ConsentScreen[] = [
+  group('age', 'Your age and your parents', 'If you are under 18, a parent or guardian has to say yes too, and Venn sends them a link to do it.', 'I understand', ['age']),
+  group('partners', 'Rules for partners and logos', 'Partner companies are not sponsors, you never use their logos, and all contact with them goes through Venn.', 'I will follow these rules', ['aligned', 'logos', 'conduct']),
+  group('data', 'Your data and your name', 'We keep what you tell us, only the people who need it see it, we never sell it, and you can ask us to delete it any time.', 'Continue', ['data'], ['highlights', 'full_name_photo']),
+  group('promises', 'What Venn does and does not promise', 'Venn refers the top 10% of a cohort to the partner, guarantees no funding, job or result, and is a small team that cannot cover every risk.', 'I understand', ['referral', 'guarantees', 'liability']),
+];
+
+export const CONSENT_CONFIRM: ConsentPage = CONSENT_SECTIONS.find((p) => p.id === 'confirm')!;
+
+/** Under-18 terms box: three short lines. The full text stays one tap away. */
+export const MINOR_TERMS_BULLETS = [
+  'A parent or guardian has to say yes too, and your next steps wait until they do.',
+  'Partner companies are not sponsors, and all contact with them goes through Venn.',
+  'We never sell your information, and you or a parent can ask us to delete it any time.',
+];
+
+/** What the parent gets when the student sends a link instead of passing the screen over. */
+export const PARENT_SEES = 'They get one email with a link to read these same terms and sign on their own phone. We use their email for nothing else.';

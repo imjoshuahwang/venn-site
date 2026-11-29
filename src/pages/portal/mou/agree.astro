@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import SlideDeck from '../../../components/portal/slides/SlideDeck.astro';
 import Slide from '../../../components/portal/slides/Slide.astro';
-import { MOU_TEXT } from '../../../data/mou';
+import { MOU_TEXT, goalLine } from '../../../data/mou';
 import { getMyResult, signMou } from '../../../lib/portal/api';
 import { getOnboarding, nextOnboardingPath } from '../../../lib/portal/onboarding';
 
@@ -14,6 +14,7 @@ if (!s?.adultMou) return Astro.redirect(nextOnboardingPath(s) ?? '/portal', 303)
 if (s?.minor) return Astro.redirect('/portal/mou/minor', 303);
 if (s?.mouDone) return Astro.redirect(nextOnboardingPath(s) ?? '/portal', 303);
 let error = '';
+const goal = goalLine((await getMyResult(sb)).data?.cohort?.goal);
 if (Astro.request.method === 'POST') {
   const { data: result } = await getMyResult(sb);
   const { error: e } = result ? await signMou(sb, result.id, s?.name || 'Agreed', true) : { error: { message: 'no result' } };
@@ -21,15 +22,22 @@ if (Astro.request.method === 'POST') {
   error = 'We could not save that. Please try again.';
 }
 ---
-<Base title="Your MOU | Venn" description="Read and agree to the Venn MOU." bare noindex>
-  <SlideDeck action={Astro.url.pathname} label="Your MOU" start={error ? 1 : 0}>
+<Base title="Your agreement | Venn" description="Read and agree to the Venn agreement." bare noindex>
+  <SlideDeck action={Astro.url.pathname} label="Your agreement" start={error ? 1 : 0}>
     <Slide title="Here is what you are agreeing to." lead="Read it through, and ask us anything that is unclear." cta="Continue">
-      <div class="terms" tabindex="0" role="region" aria-label="Terms">{MOU_TEXT.map((p) => <p>{p}</p>)}</div>
+      {goal && <p class="goal"><strong>Your cohort goal</strong>{goal}</p>}
+      <div class="terms-wrap"><div class="terms" tabindex="0" role="region" aria-label="Terms">{MOU_TEXT.map((p) => <p>{goal ? p : p.replace(' (it is shown above the agreement)', '')}</p>)}</div></div>
+      <p class="scroll-cue">Scroll to read it all</p>
     </Slide>
-    <Slide title="Ready to agree?" lead="By tapping agree you accept the MOU you just read." cta="I agree" error={error} />
+    <Slide title="Ready to agree?" lead="By tapping agree you accept the agreement you just read." cta="I agree" error={error} />
   </SlideDeck>
 </Base>
 <style is:global>
   .deck .terms { max-height: 40vh; overflow-y: auto; padding: var(--sp-16); border-radius: var(--r-20); background: var(--panel); font-size: var(--fs-15); line-height: 1.55; color: var(--body); }
   .deck .terms p { margin: 0 0 var(--sp-8); }
+  .deck .terms-wrap { position: relative; }
+  .deck .terms-wrap::after { content: ''; position: absolute; inset: auto 0 0; height: var(--sp-48); border-radius: 0 0 var(--r-20) var(--r-20); background: linear-gradient(transparent, var(--panel)); pointer-events: none; }
+  .deck .scroll-cue { margin: calc(var(--sp-8) * -1) 0 0; font-size: var(--fs-15); color: var(--muted); }
+  .deck .goal { margin: 0; padding: var(--sp-16); border-radius: var(--r-20); box-shadow: inset 0 0 0 1px var(--line); font-size: var(--fs-17); color: var(--ink); }
+  .deck .goal strong { display: block; font-size: var(--fs-15); color: var(--muted); }
 </style>
