@@ -18,5 +18,7 @@ export function takeAccountNotice(cookies: Jar): string | null {
   const c = cookies.get(NOTICE_COOKIE);
   if (!c) return null;
   cookies.delete(NOTICE_COOKIE, { path: '/' });
-  return noticeTarget(decodeURIComponent(c.value));
+  let v: string | null = null;
+  try { v = decodeURIComponent(c.value); } catch { /* malformed cookie falls back to the portal home */ }
+  return noticeTarget(v);
 }

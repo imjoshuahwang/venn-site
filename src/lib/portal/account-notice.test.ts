@@ -22,3 +22,9 @@ test('the copy names the portal link and the hub', () => {
   assert.match(NOTICE_LEAD, /main hub/);
   assert.equal(PORTAL_URL, 'https://joinvenn.org/portal');
 });
+test('a malformed cookie value does not throw and falls back to the portal home', () => {
+  assert.equal(takeAccountNotice(jar({ [NOTICE_COOKIE]: '%E0%A4%A' })), '/portal');
+});
+test('backslash and double-slash targets are unsafe', () => {
+  for (const v of ['/portal/\\evil', '/\\evil.example', '/portal//evil']) assert.equal(noticeTarget(v), '/portal');
+});
