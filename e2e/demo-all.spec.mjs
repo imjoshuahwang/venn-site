@@ -101,9 +101,16 @@ async function journey(outcome, minor) {
     await page.keyboard.press('Enter');
     await title(page).filter({ hasText: 'parent or guardian' }).waitFor();
     await shot(page, 'mou-parent');
-    await cur(page).locator('[name=parent_name]').fill('Ada Okafor');
-    await sign(page);
-    await shot(page, 'mou-cosigned');
+    // #387: the student cannot sign for the parent. They send the link, the parent signs on it, then the student confirms.
+    await cur(page).locator('[name=parent_email]').fill('ada.okafor@example.com');
+    await cur(page).locator('[data-next]').click();
+    await cur(page).locator('[data-mode-ready]').waitFor({ state: 'visible' });
+    await shot(page, 'mou-parent-sent');
+    const parent = await ctx.newPage();
+    await parent.goto(`${BASE}/portal/parent/demo-parent-1`);
+    await parent.getByRole('button', { name: 'I agree' }).click();
+    await parent.getByText('you are all set').waitFor();
+    await parent.close();
     await cur(page).locator('[data-next]').click();
     await page.waitForURL((u) => !/\/mou\/minor/.test(u.pathname));
   } else {

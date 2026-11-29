@@ -31,6 +31,7 @@ async function open(outcome, reducedMotion = 'no-preference') {
   await page.goto(`${BASE}/demo`);
   await page.getByLabel('Already onboarded').check();
   await page.locator(`button[value="${outcome}"]`).click();
+  await page.frameLocator('iframe[title="Email"]').locator('a[href*="/portal/set-password?token="]').first().click();
   await page.waitForURL(/\/portal\/set-password/);
   await page.goto(`${BASE}/portal`);
   await page.locator('[data-ceremony][data-ready]').waitFor({ state: 'attached' });
