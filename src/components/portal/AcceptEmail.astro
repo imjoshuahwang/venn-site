@@ -43,8 +43,7 @@ const cfg = JSON.stringify({ name, questions: EMAIL_QUESTIONS.map((x) => x.q) })
 <script>
   import { composeUrl, mailtoUrl, composeCopyText, ccFromEnv } from '../../lib/portal/compose';
   const root = document.querySelector<HTMLElement>('[data-accept-email]')!;
-  const total = EMAIL_QUESTIONS.length;
-const cfg = JSON.parse(root.dataset.config!) as { name: string; questions: string[] };
+  const cfg = JSON.parse(root.dataset.config!) as { name: string; questions: string[] };
   const deck = root.querySelector<HTMLElement>('[data-deck]')!;
   const link = root.querySelector<HTMLAnchorElement>('[data-compose]')!;
   const slides = [...root.querySelectorAll<HTMLElement>('[data-q]')];
