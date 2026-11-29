@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { mouPathFor } from './journey.ts';
 
 // Student onboarding (#223): set password, profile + age route, org and phone consent, then the MOU for minors (#224).
 export const CONTACT_CONSENT_TEXT =
@@ -41,14 +42,16 @@ export type StepId = 'profile' | 'contact' | 'mou';
 /** The step order lives here and nowhere else (#240): flip the array to move phone and WhatsApp before or after the MOU. */
 export const ONBOARDING_ORDER: readonly StepId[] = ['profile', 'mou']; // #240: org and phone come after the reveal; a minor's MOU and parent co-sign come before it (#320)
 export const STEP_PATH: Record<StepId, string> = { profile: '/portal/onboarding/profile', contact: '/portal/onboarding/contact', mou: '/portal/mou/minor' };
+/** Each step's path; the MOU splits by age (#336): a minor signs with a parent, an adult clicks to agree. */
+const stepPath = (id: StepId, s: OnboardingState): string => (id === 'mou' ? mouPathFor(s.minor) : STEP_PATH[id]);
 
 const stepDone = (id: StepId, s: OnboardingState): boolean =>
-  id === 'profile' ? s.profileDone : id === 'contact' ? s.contactDone : !s.minor || s.mouDone;
+  id === 'profile' ? s.profileDone : id === 'contact' ? s.contactDone : s.mouDone;
 
 /** Where the student goes next, or null when onboarding is finished, not required, or unknown (never block on a failed read). */
 export function nextOnboardingPath(s: OnboardingState | null | undefined, order: readonly StepId[] = ONBOARDING_ORDER): string | null {
   if (!s || !s.required) return null;
-  for (const id of order) if (!stepDone(id, s)) return STEP_PATH[id];
+  for (const id of order) if (!stepDone(id, s)) return stepPath(id, s);
   return null;
 }
 

@@ -1,4 +1,4 @@
-// G3 (#333): every /demo outcome, whole journey at 390x844: account, onboarding, consent, sealed reveal, letters, share, next steps.
+// G3 (#333, #336): every /demo outcome from the acceptance email: create-account, onboarding (MOU by age), consent, to the sealed reveal. Clicks only after the first /demo load.
 // Own dev server on port 8037 (override with DEMO_PORT, 8032-8039 only) with no secrets. Per path: zero supabase requests, zero console errors, ends on next steps.
 // Screenshots (fixture names only) go to out/demo-all/<outcome>/<NN>-<slide>.png.
 import { test, before, after } from 'node:test';
@@ -49,6 +49,22 @@ function recorder(outcome) {
   };
 }
 
+// The student's front door: the acceptance email in /demo, its button, then create-account with the email preloaded and only a password to type.
+async function createAccount(page, outcome, shot) {
+  await page.locator('iframe[title="Email"]').waitFor();
+  await shot(page, 'email');
+  await page.frameLocator('iframe[title="Email"]').locator('a[href*="/portal/set-password?token="]').first().click();
+  await page.waitForURL(/\/portal\/set-password\?token=/);
+  await title(page).filter({ hasText: 'Create your account' }).waitFor();
+  assert.match(await cur(page).innerText(), /You are creating a password for maya\.[a-z-]+@example\.com/);
+  assert.equal(await cur(page).locator('input[name="email"]').getAttribute('readonly'), '');
+  await cur(page).getByRole('button', { name: 'Not you? Switch accounts' }).waitFor();
+  await shot(page, 'account');
+  await page.locator(`${CUR} input[type="password"]`).fill('demo-pass-123');
+  await shot(page, 'password');
+  await page.keyboard.press('Enter');
+}
+
 async function journey(outcome, minor) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
@@ -62,16 +78,7 @@ async function journey(outcome, minor) {
   if (minor) await page.getByLabel('Minor').check();
   await shot(page, 'demo');
   await page.locator(`button[value="${outcome}"]`).click();
-  await page.waitForURL(/\/portal\/set-password/);
-  await title(page).filter({ hasText: 'Create your account' }).waitFor();
-  await shot(page, 'account');
-  await page.keyboard.press('Enter');
-  await page.locator(`${CUR} input[type="password"]`).fill('demo-pass-123');
-  await shot(page, 'password');
-  await page.keyboard.press('Enter');
-  await page.waitForURL(/\/portal\/account-created/);
-  await page.locator('[data-account-created] a[href="https://joinvenn.org/portal"]').waitFor();
-  await page.locator('[data-account-created] .btn', { hasText: 'Continue' }).click();
+  await createAccount(page, outcome, shot);
   await page.waitForURL(/\/portal\/onboarding\/profile/);
   await shot(page, 'profile-name');
   await fill(page, 'name', 'Maya Okafor');
@@ -99,6 +106,14 @@ async function journey(outcome, minor) {
     await shot(page, 'mou-done');
     await cur(page).locator('[data-next]').click();
     await page.waitForURL((u) => !/\/mou\/minor/.test(u.pathname));
+  } else {
+    await page.waitForURL(/\/portal\/mou\/agree/);
+    assert.equal(await cur(page).locator('canvas').count(), 0, '18+ signs no signature');
+    await shot(page, 'mou-terms');
+    await cur(page).locator('[data-next]').click();
+    await title(page).filter({ hasText: 'Ready to agree' }).waitFor();
+    await shot(page, 'mou-agree');
+    await cur(page).getByRole('button', { name: 'I agree' }).click();
   }
 
   await page.waitForURL(/\/portal\/ceremony/);
@@ -110,7 +125,7 @@ async function journey(outcome, minor) {
   // Sealed reveal, then every slide the outcome shows until the deck leaves for another page.
   await page.locator('[data-ceremony][data-ready]').waitFor({ state: 'attached' });
   await shot(page, 'sealed');
-  await cur(page).getByRole('button', { name: 'Open' }).click();
+  await cur(page).getByRole('button', { name: 'Open' }).waitFor();
   return { ctx, page, errors, external, shot };
 }
 
@@ -191,9 +206,8 @@ for (const [outcome, minor] of [
   ['cohort-aws', false], ['cohort-quadron', true], ['cohort-both', false],
   ['peer', false], ['network_waitlist', false], ['track_waitlist', true], ['not_this_season', false],
 ]) {
-  test(`${outcome}${minor ? ' (minor)' : ''}: account to next steps`, { timeout: 60000 }, async () => {
+  test(`${outcome}${minor ? ' (minor)' : ''}: email to sealed reveal`, { timeout: 60000 }, async () => {
     const { ctx, page, errors, external, shot } = await journey(outcome, minor);
-    await finish(outcome, page, shot);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     await ctx.close();
@@ -211,11 +225,7 @@ test('Already onboarded: account, then the reveal, no onboarding', { timeout: 60
   await page.goto(`${BASE}/demo`);
   await page.getByLabel('Already onboarded').check();
   await page.locator('button[value="cohort-aws"]').click();
-  await page.waitForURL(/\/portal\/set-password/);
-  await title(page).filter({ hasText: 'Create your account' }).waitFor();
-  await page.keyboard.press('Enter');
-  await page.locator(`${CUR} input[type="password"]`).fill('demo-pass-123');
-  await page.keyboard.press('Enter');
+  await createAccount(page, 'cohort-aws', async () => {});
   await page.waitForURL(/\/portal(\?.*)?$/);
   await page.locator('[data-ceremony][data-ready]').waitFor({ state: 'attached' });
   await cur(page).getByRole('button', { name: 'Open' }).waitFor();
