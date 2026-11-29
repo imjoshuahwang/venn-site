@@ -44,7 +44,7 @@ export function seedDemo(outcome: DemoOutcome, opts: { minor: boolean; onboarded
   // The results schema is unique (application_id, season) with one cohort_id, so a dual acceptance exists only in the demo: `cohorts` lists both (#318).
   const cohorts = outcome === 'cohort-both' ? [mk('aws'), mk('quadron')] : undefined;
   const o = isCohort ? 'cohort' : outcome;
-  const result = { id: 1, outcome: o, first_name: 'Maya', status: 'approved', approved_at: now(), cohort_id: cohort ? cohort.id : null, ...(cohorts ? { cohorts } : {}), why_matched: 'You build for teachers and ship.', ...(isCohort ? { goals: DEMO_GOALS } : {}), letter: isCohort ? 'Dear Maya,\n\nWe picked you for this cohort. The Venn team' : LETTER(o), season: 'fall-2026', viewed_at: null, ceremony_done_at: null };
+  const result = { id: 1, outcome: o, first_name: 'Maya', submitted: 'A tutoring app that pairs refugee teens with local mentors', org_name: 'Lincoln High Robotics', status: 'approved', approved_at: now(), cohort_id: cohort ? cohort.id : null, ...(cohorts ? { cohorts } : {}), why_matched: 'You build for teachers and ship.', ...(isCohort ? { goals: DEMO_GOALS } : {}), letter: isCohort ? 'Dear Maya,\n\nWe picked you for this cohort. The Venn team' : LETTER(o), season: 'fall-2026', viewed_at: null, ceremony_done_at: null };
   return {
     id, user: { id: `demo-user-${id}`, email: demoEmail(outcome) }, minor: opts.minor, season: 'fall-2026', result, cohort, mou: null, guiding: [],
     team: [], nextMember: 1, peer: { match_id: 1, i_am_down: false, they_are_down: false },

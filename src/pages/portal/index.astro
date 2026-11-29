@@ -66,7 +66,7 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
   .result-card strong { font-size: var(--fs-22); line-height: 1.15; }
   /* Home as a campus dashboard card (#343): one soft panel, a status pill above a heavy title, rows with hairlines. CSS only. */
   .deck .slide:has(.actions[data-home]) { padding-top: var(--sp-32); }
-  .deck .slide:has(.actions[data-home]) .inner { max-width: 480px; margin: 0 auto; padding: var(--sp-24) var(--sp-24) var(--sp-16); gap: var(--sp-16); border-radius: var(--r-12); background: linear-gradient(180deg, color-mix(in srgb, var(--green) 38%, #fff) 0%, var(--panel) 62%); }
+  .deck .slide:has(.actions[data-home]) .inner { max-width: 480px; margin: 0 auto; padding: var(--sp-24) var(--sp-24) var(--sp-16); gap: var(--sp-16); border-radius: var(--r-12); background: linear-gradient(180deg, color-mix(in srgb, var(--green) 38%, var(--white)) 0%, var(--panel) 62%); }
   .deck .slide:has(.actions[data-home]) .lead { order: -1; align-self: flex-start; width: fit-content; max-width: 100%; padding: var(--sp-8) var(--sp-16); border-radius: var(--r-pill); background: var(--white); color: var(--ink); font-size: var(--fs-15); font-weight: var(--fw-600); }
   .deck .slide:has(.actions[data-home]) h1 { margin-top: var(--sp-48); font-size: var(--fs-56); line-height: 1; font-weight: var(--fw-800); letter-spacing: -0.035em; }
   .deck .slide:has(.actions[data-home]) .body { gap: var(--sp-8); }
@@ -76,6 +76,7 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
   .deck .actions[data-home] .btn-ghost::after { content: "\2192"; color: var(--muted); transition: transform var(--dur-2) var(--ease); }
   .deck .actions[data-home] .btn-ghost:hover::after { transform: translateX(4px); }
   .deck .actions[data-home] .btn-ghost:hover { background: none; }
+  .deck .actions[data-home] .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .deck .slide:has(.actions[data-home]) .hub-note { margin: var(--sp-8) 0 0; font-size: var(--fs-13); }
   @media (prefers-reduced-motion: reduce) { .deck .actions[data-home] .btn-ghost::after { transition: none; } }
 </style>
