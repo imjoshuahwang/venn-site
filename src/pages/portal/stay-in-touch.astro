@@ -1,0 +1,39 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import '../../components/portal/results/outcome.css';
+import { mailtoFor, refFor } from '../../lib/portal/stay-in-touch.ts';
+
+export const prerender = false;
+// Self-contained: ?id= (fixtures) or the signed-in applicant; ?back= and ?next= let #336 chain it into /demo.
+const id = Astro.locals.user?.id ?? Astro.url.searchParams.get('id') ?? 'demo-applicant';
+const safe = (v: string | null, d: string) => (v && v.startsWith('/') && !v.startsWith('//') ? v : d);
+const back = safe(Astro.url.searchParams.get('back'), '/portal');
+const next = safe(Astro.url.searchParams.get('next'), '/portal');
+---
+<Portal title="Stay in touch">
+  <main class="sit" data-stay-in-touch data-ref={refFor(id)}>
+    <div class="sit-logos">
+      <img src="/logos/aws.svg" alt="AWS" class="sit-aws" />
+      <span aria-hidden="true">x</span>
+      <img src="/Venn_Horizontal_Logo_Light.png" alt="Venn" class="sit-venn" />
+    </div>
+    <h1>Stay in touch with us.</h1>
+    <p>We could not offer you a place this season, but we would still love to hear more about you, so we wrote you a short email to the Venn team with five questions that help us understand your organization and what you are building.</p>
+    <p>Open it in your mail app, fill in the blanks in your own words, and send it whenever you are ready. Your reference is {refFor(id)}, and it is already in the subject line.</p>
+    <div class="sit-actions">
+      <a class="btn" href={mailtoFor(id)} data-open-mail>Open the email</a>
+      <a class="btn btn-ghost" href={next} data-sit-exit>I am done</a>
+      <a class="btn btn-ghost" href={back} data-sit-back>Back</a>
+    </div>
+  </main>
+</Portal>
+<style>
+  .sit { max-width: 520px; margin: 0 auto; padding: 48px 16px; display: grid; gap: 18px; }
+  .sit-logos { display: flex; align-items: center; gap: 16px; }
+  .sit-aws { height: 28px; width: auto; }
+  .sit-venn { height: 26px; width: auto; }
+  .sit h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .sit p { margin: 0; font-size: 17px; line-height: 1.55; color: #374151; }
+  .sit-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 8px; }
+  .sit-actions .btn { text-decoration: none; }
+</style>
