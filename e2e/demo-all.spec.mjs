@@ -1,5 +1,5 @@
 // G3 (#333): every /demo outcome, whole journey at 390x844: account, onboarding, consent, sealed reveal, letters, share, next steps.
-// Own dev server on port 8037 with no secrets. Per path: zero supabase requests, zero console errors, ends on next steps.
+// Own dev server on port 8037 (override with DEMO_PORT, 8032-8039 only) with no secrets. Per path: zero supabase requests, zero console errors, ends on next steps.
 // Screenshots (fixture names only) go to out/demo-all/<outcome>/<NN>-<slide>.png.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,14 +9,15 @@ import * as pw from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
 import { stopServer } from '../scripts/qa/dev-server.mjs';
 
-const BASE = 'http://127.0.0.1:8037';
+const PORT = process.env.DEMO_PORT ?? '8037';
+const BASE = `http://127.0.0.1:${PORT}`;
 const OUT = new URL('../out/demo-all/', import.meta.url).pathname;
 const CUR = '[data-slide][data-pos="current"]';
 let server, browser;
 
 before(async () => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/SUPABASE|TURNSTILE|RESEND/.test(k)));
-  server = spawn('npx', ['astro', 'dev', '--host', '127.0.0.1', '--port', '8037'], { env: localServerEnv('http://127.0.0.1:1', 'x', {}, env), stdio: 'ignore', detached: true });
+  server = spawn('npx', ['astro', 'dev', '--host', '127.0.0.1', '--port', PORT], { env: localServerEnv('http://127.0.0.1:1', 'x', {}, env), stdio: 'ignore', detached: true });
   for (let i = 0; i < 120; i++) {
     if (await fetch(`${BASE}/demo`).then((r) => r.ok, () => false)) break;
     await new Promise((r) => setTimeout(r, 500));
@@ -130,9 +131,9 @@ async function walk(page, shot, label, last) {
   assert.fail(`${label}: no end slide`);
 }
 
+// After the reveal: results, then next steps, then back to /demo. Only clicks on the page's own buttons; no page.goto.
 async function finish(outcome, page, shot) {
   const cohort = outcome.startsWith('cohort');
-  // Reveal: answer, letters, share. The deck's last control leaves for the portal (or the match for a peer).
   const end = await walk(page, shot, 'reveal', cohort ? '[data-card-dl]' : 'button:has-text("Go to my portal"), button:has-text("See my match")');
   if (cohort) {
     assert.match(await cur(page).innerText(), /Your card names/);
@@ -142,26 +143,30 @@ async function finish(outcome, page, shot) {
     await end.click();
   }
   await page.waitForURL(/\/portal(\/result)?(\?.*)?$/);
-  await page.waitForTimeout(500);
-  if (!cohort) {
-    await page.goto(`${BASE}/portal/result`);
-    await cur(page).waitFor();
-    if (outcome === 'peer') {
-      await cur(page).locator('[data-next]').first().click();
-      await cur(page).getByRole('heading', { name: /You got matched with Maya/ }).waitFor();
-      await shot(page, 'match');
-      await cur(page).getByRole('button', { name: 'Accept' }).click();
-      await cur(page).getByText('Your intro is unlocked').waitFor();
-      await shot(page, 'accepted');
-    } else {
-      await walk(page, shot, 'result', outcome === 'not_this_season' ? '[data-optin]' : '.letter');
-    }
-  } else {
-    await page.goto(`${BASE}/portal`);
-    await cur(page).waitFor();
+  await cur(page).waitFor();
+  // A reveal ends on the home or straight on the results page, depending on the outcome.
+  if (!/\/portal\/result/.test(page.url())) {
     await shot(page, 'home');
+    await page.getByRole('link', { name: 'View your results' }).click();
   }
-  await page.goto(`${BASE}/portal/next-steps${cohort ? `?partner=${outcome === 'cohort-quadron' ? 'quadron' : 'aws'}` : ''}`);
+  await page.waitForURL(/\/portal\/result/);
+  if (cohort) {
+    await page.getByRole('link', { name: 'Back to your home' }).first().waitFor();
+    await shot(page, 'result');
+  } else if (outcome === 'peer') {
+    await cur(page).locator('[data-next]').first().click();
+    await cur(page).getByRole('heading', { name: /You got matched with Maya/ }).waitFor();
+    await shot(page, 'match');
+    await cur(page).getByRole('button', { name: 'Accept' }).click();
+    await cur(page).getByText('Your intro is unlocked').waitFor();
+    await shot(page, 'accepted');
+  } else {
+    await walk(page, shot, 'result', outcome === 'not_this_season' ? '[data-optin]' : '.letter');
+  }
+  await page.getByRole('link', { name: 'Back to your home' }).first().click();
+  await page.waitForURL(/\/portal(\?.*)?$/);
+  await page.getByRole('link', { name: /^Next:/ }).click();
+  await page.waitForURL(/\/portal\/next-steps/);
   await cur(page).waitFor();
   if (cohort) {
     await shot(page, 'steps-intro');
@@ -175,13 +180,18 @@ async function finish(outcome, page, shot) {
   } else {
     await walk(page, shot, 'steps', '[data-steps-done]');
   }
+  await page.getByRole('link', { name: 'Back to your home' }).first().click();
+  await page.waitForURL(/\/portal(\?.*)?$/);
+  await page.getByRole('link', { name: 'Back to the demo' }).click();
+  await page.waitForURL(/\/demo$/);
+  await page.locator(`button[value="${outcome}"]`).waitFor();
 }
 
 for (const [outcome, minor] of [
   ['cohort-aws', false], ['cohort-quadron', true], ['cohort-both', false],
   ['peer', false], ['network_waitlist', false], ['track_waitlist', true], ['not_this_season', false],
 ]) {
-  test(`${outcome}${minor ? ' (minor)' : ''}: account to next steps`, { timeout: 120000 }, async () => {
+  test(`${outcome}${minor ? ' (minor)' : ''}: account to next steps`, { timeout: 60000 }, async () => {
     const { ctx, page, errors, external, shot } = await journey(outcome, minor);
     await finish(outcome, page, shot);
     assert.deepEqual(errors, []);
@@ -189,3 +199,27 @@ for (const [outcome, minor] of [
     await ctx.close();
   });
 }
+
+// The 'Already onboarded' shortcut still skips profile, MOU and consent: set-password goes straight to the sealed reveal.
+test('Already onboarded: account, then the reveal, no onboarding', { timeout: 60000 }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const errors = [], external = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('request', (r) => /supabase/.test(new URL(r.url()).hostname) && external.push(r.url()));
+  await page.goto(`${BASE}/demo`);
+  await page.getByLabel('Already onboarded').check();
+  await page.locator('button[value="cohort-aws"]').click();
+  await page.waitForURL(/\/portal\/set-password/);
+  await title(page).filter({ hasText: 'Create your account' }).waitFor();
+  await page.keyboard.press('Enter');
+  await page.locator(`${CUR} input[type="password"]`).fill('demo-pass-123');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/\/portal(\?.*)?$/);
+  await page.locator('[data-ceremony][data-ready]').waitFor({ state: 'attached' });
+  await cur(page).getByRole('button', { name: 'Open' }).waitFor();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(external, []);
+  await ctx.close();
+});

@@ -6,6 +6,7 @@ import GuidingQuestions from '../../components/portal/GuidingQuestions.astro';
 import CohortReveal from '../../components/portal/results/CohortReveal.astro';
 import { partnerFor, popupTitle } from '../../data/reveal-partners';
 import { getMyGuidingAnswers, guidingAccess } from '../../lib/portal/guiding';
+import '../../components/portal/results/outcome.css';
 import { Waitlist, NotThisSeason, ResultState, Peer, Cohort } from '../../components/portal/results';
 import { pageFor } from '../../data/portal-copy';
 import { peerView, stateOf } from '../../data/portal-peer';
@@ -53,7 +54,8 @@ const page = result ? pageFor(result.outcome) : null;
       {partner && cohort && <CohortReveal partner={partner} resultId={cohort.id} done={!!cohort.ceremony_done_at} stub={!!stub} org={stubOrg} birthday={stubBirthday} />}
       <Cohort result={cohort} view={cohortView} replay={!!partner} accepted={partner ? popupTitle(partner) : null}>
       {cohort && <GuidingQuestions slot="guidingQuestions" resultId={cohort.id} answers={guiding} closed={access === 'closed'} readonly={access === 'readonly'} />}
-    </Cohort></>
+    </Cohort>
+    <p class="back"><a class="btn btn-ghost" href="/portal">Back to your home</a></p></>
     : result?.outcome === 'peer' ? <Peer view={peer} />
     : page === 'waitlist' ? <Waitlist outcome={result.outcome} letter={result.letter} />
     : page === 'not_this_season' ? <NotThisSeason letter={result.letter} />
