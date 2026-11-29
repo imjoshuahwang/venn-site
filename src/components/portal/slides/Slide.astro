@@ -41,7 +41,7 @@ const { title, lead = '', cta = 'Continue', ghost = false, error = '', ...rest }
   .deck .slide[data-pos="before"] { transform: translate3d(0, -28px, 0); }
   .deck .slide[data-pos="current"], .deck:not([data-ready]) .slide:first-of-type { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
   .deck .inner { margin: auto; width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-16); }
-  .deck .inner > * { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity var(--dur-slide) var(--ease), transform var(--dur-slide) var(--ease-spring); }
+  .deck .inner > * { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity var(--dur-slide) var(--ease), transform var(--dur-slide) var(--ease); }
   .deck .slide[data-pos="current"] .inner > *, .deck:not([data-ready]) .slide:first-of-type .inner > * {
     opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * var(--dur-stagger));
   }
@@ -56,7 +56,7 @@ const { title, lead = '', cta = 'Continue', ghost = false, error = '', ...rest }
   .deck .body input:focus, .deck .body textarea:focus { border-bottom-color: var(--ink); }
   .deck .body input::placeholder { color: var(--faint); }
   .deck .inner > [data-next] { align-self: center; width: min(100%, 340px); min-height: 56px; font-size: var(--fs-17); }
-  @media (min-width: 1024px) { .deck .inner { max-width: 640px; } .deck .inner > [data-next] { align-self: flex-start; } }
+  @media (min-width: 1024px) { .deck .inner { max-width: 640px; } }
   .deck .inner > .more { align-self: center; }
   .deck .err { margin: 0; min-height: 1.5em; font-size: var(--fs-15); color: var(--err); }
   @media (prefers-reduced-motion: reduce) {
