@@ -2,6 +2,8 @@
 // One question per screen. Submissions go through the Supabase function `submit_application` (see supabase/migrations),
 // which returns the applicant's private page token (not the public ref_code). `locked` = the focused /apply page: slim top progress bar, no wandering off.
 const { locked = false } = Astro.props;
+import { TURNSTILE_TEST } from '../lib/portal/turnstile-test-keys.ts';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? TURNSTILE_TEST.siteKey : '');
 const url = import.meta.env.PUBLIC_SUPABASE_URL ?? '';
 const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '';
 const building = ['Just me', 'A club', 'A nonprofit', 'A project', 'A startup', 'Research', 'Other'];
@@ -46,12 +48,14 @@ const building = ['Just me', 'A club', 'A nonprofit', 'A project', 'A startup', 
   </div>
   <input class="hp" name="hp_field" tabindex="-1" autocomplete="off" aria-hidden="true">
 
+  {siteKey && <div id="cf-widget" class="cf-turnstile" data-sitekey={siteKey} data-appearance="interaction-only"></div>}
   <p class="form-status" id="f-status" role="status"></p>
   <div class="q-nav">
     <button class="btn btn-ghost btn-sm q-back" type="button">Back</button>
     <button class="btn q-next" type="submit">Next</button>
   </div>
 </form>
+{siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 <div class="done" id="apply-done" hidden>
   <h3 id="apply-done-h">Got it. Thank you.</h3>
   <p class="muted" id="apply-done-p" style="margin-top:8px">Every application is read by a person. You'll hear from us at the email you gave.</p>
@@ -65,6 +69,7 @@ const building = ['Just me', 'A club', 'A nonprofit', 'A project', 'A startup', 
   import { getRef, clearRef } from '../scripts/ref';
   import { capMessage } from '../scripts/apply-errors';
   import { minWait } from '../scripts/wait';
+  import { turnstileToken, turnstileReset } from '../scripts/turnstile';
 
   const form = document.getElementById('apply-form') as HTMLFormElement;
   const status = document.getElementById('f-status')!;
@@ -317,8 +322,6 @@ const building = ['Just me', 'A club', 'A nonprofit', 'A project', 'A startup', 
     status.className = 'form-status working';
     status.textContent = 'Saving your application...';
     try {
-      const { url, key } = form.dataset;
-      if (!url || !key) throw new Error('Supabase env vars missing');
       const payload = { ...data, source: location.pathname + location.search, ...(ref && { referred_by: ref }), ...(sid && { session_id: sid }) };
       // A hung request on a flaky phone network would leave "Sending..." forever. Retrying is safe:
       // the same session_id returns the first row's code instead of inserting again.
@@ -326,11 +329,13 @@ const building = ['Just me', 'A club', 'A nonprofit', 'A project', 'A startup', 
       const timer = setTimeout(() => ctl.abort(), 20000);
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const code = await minWait((async () => {
-        const res = await fetch(`${url}/rest/v1/rpc/submit_application`, {
+        const widget = document.getElementById('cf-widget');
+        const token = await turnstileToken(widget);
+        const res = await fetch('/api/apply', {
           method: 'POST', signal: ctl.signal,
-          headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ payload }),
-        }).finally(() => clearTimeout(timer));
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payload, token }),
+        }).finally(() => { clearTimeout(timer); turnstileReset(widget); });
         if (!res.ok) throw Object.assign(new Error(await res.text()), { status: res.status });
         clearRef(); // submitted: the credit is in the row, drop the stored ref
         return res.json().catch(() => null); // the applicant's page token (32 hex), not the public ref_code

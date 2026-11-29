@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { VENN_LINKEDIN } from '../data/share-posts';
+import { TURNSTILE_TEST } from '../lib/portal/turnstile-test-keys.ts';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? TURNSTILE_TEST.siteKey : '');
 ---
 <Base title="Refer friends to Venn" description="Share your Venn application and bring a friend." noindex>
   <section class="refer">
@@ -118,6 +120,8 @@ import { VENN_LINKEDIN } from '../data/share-posts';
 
     </div>
   </section>
+  {siteKey && <div id="cf-widget" class="cf-turnstile" data-sitekey={siteKey} data-appearance="interaction-only"></div>}
+  {siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 </Base>
 
 <style>
@@ -223,6 +227,7 @@ import { VENN_LINKEDIN } from '../data/share-posts';
 <script>
   import { LINKEDIN_POSTS, OPENERS, FRIEND_EMAILS, variantIndex, openerIndex, composePost, nextVariant, fill, extractPostUrl, timeLeft, SMS_TEXTS, smsHref } from '../scripts/share-copy';
   import { minWait } from '../scripts/wait';
+  import { turnstileToken, turnstileReset } from '../scripts/turnstile';
   const SB_URL = import.meta.env.PUBLIC_SUPABASE_URL ?? '';
   const SB_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '';
 
@@ -238,14 +243,24 @@ import { VENN_LINKEDIN } from '../data/share-posts';
   }
   const rpc = async (fn: string, args: Record<string, unknown>) => {
     // kind 'server' = our side (missing config, bad key, 5xx); 'network' = the visitor's connection.
-    if (!SB_URL || !SB_KEY) throw new RpcError('server', 'missing config');
+    // submit_share goes through our own route (Turnstile checked there); the other RPCs stay public.
+    const gated = fn === 'submit_share';
+    if (!gated && (!SB_URL || !SB_KEY)) throw new RpcError('server', 'missing config');
     let r: Response;
     try {
-      r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
-        method: 'POST',
-        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(args),
-      });
+      if (gated) {
+        const widget = document.getElementById('cf-widget');
+        const token = await turnstileToken(widget);
+        try {
+          r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...args, token }) });
+        } finally { turnstileReset(widget); }
+      } else {
+        r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+          method: 'POST',
+          headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(args),
+        });
+      }
     } catch { throw new RpcError('network', 'offline'); }
     const j = await r.json().catch(() => null);
     if (!r.ok) throw new RpcError(r.status === 400 || r.status === 422 ? 'client' : 'server', String(j?.message ?? 'request failed'));

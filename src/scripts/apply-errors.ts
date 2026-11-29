@@ -14,6 +14,7 @@ export function capMessage(status: number | undefined, body: string): string {
       text = `${j.message ?? ''} ${j.details ?? ''}`;
     }
   } catch { /* not JSON: match on the raw text */ }
+  if (hint === 'turnstile') return "We couldn't confirm you're a person. Refresh the page and tap Send again.";
   if (hint === 'rate_email') return 'You already applied with this email today. Check your inbox (and spam) for the link from Venn.';
   if (hint === 'rate_ip') return "Lots of people on your network applied in the last hour. Try again in an hour, or from your phone's data.";
   if (hint === 'rate_global') return 'Venn is getting a lot of applications right now. Wait a few minutes and tap Send again. Your answers are still here.';

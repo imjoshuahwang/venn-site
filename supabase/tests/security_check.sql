@@ -109,11 +109,17 @@ begin
     end if;
   end loop;
   drop function public.zz_default_priv_probe();
-  foreach fn in array array['public.submit_application(jsonb)', 'public.referral_status(text)',
-      'public.referrer_name(text)', 'public.record_step(text,text,text)', 'public.submit_share(text,text)',
+  foreach fn in array array['public.referral_status(text)',
+      'public.referrer_name(text)', 'public.record_step(text,text,text)',
       'public.log_apply_event(uuid,text,text,text)']::regprocedure[] loop
     if not has_function_privilege('anon', fn, 'EXECUTE') then
       raise exception 'anon lost execute on %', fn;
+    end if;
+  end loop;
+  -- #395: apply and share go through the Turnstile-gated server routes only.
+  foreach fn in array array['public.submit_application(jsonb)', 'public.submit_share(text,text)']::regprocedure[] loop
+    if has_function_privilege('anon', fn, 'EXECUTE') or has_function_privilege('authenticated', fn, 'EXECUTE') or not has_function_privilege('service_role', fn, 'EXECUTE') then
+      raise exception 'grants wrong for %', fn;
     end if;
   end loop;
 end $$;
