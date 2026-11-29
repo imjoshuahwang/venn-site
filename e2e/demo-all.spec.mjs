@@ -164,6 +164,8 @@ async function finish(outcome, page, shot) {
   }
   // The peer reveal hands off to the results page; waiting for it stops the check below racing the navigation off /portal.
   if (outcome === 'peer') await page.waitForURL(/\/portal\/result/);
+  // Accepted students land on the email step (#355); home is one goto away.
+  if (cohort) { await page.waitForURL(/\/portal\/email/); await page.goto(`${BASE}/portal`); }
   await page.waitForURL(/\/portal(\/result)?(\?.*)?$/);
   await cur(page).waitFor();
   // A reveal ends on the home or straight on the results page, depending on the outcome.
@@ -195,23 +197,19 @@ async function finish(outcome, page, shot) {
   await page.getByRole('link', { name: 'Back to your home' }).first().click();
   await page.waitForURL(/\/portal(\?.*)?$/);
   await page.getByRole('link', { name: /^Next:/ }).click();
-  await page.waitForURL(/\/portal\/next-steps/);
-  await cur(page).waitFor();
   if (cohort) {
-    await shot(page, 'steps-intro');
-    await cur(page).locator('[data-next]').first().click();
-    await cur(page).locator('#ns-body').waitFor();
-    await shot(page, 'steps-email');
-    await page.evaluate(() => { window.open = () => null; });
-    await cur(page).locator('[data-send]').click();
-    await cur(page).locator('[data-tick]').first().waitFor();
-    await shot(page, 'steps-done');
+    await page.waitForURL(/\/portal\/email/);
+    await cur(page).waitFor();
+    await shot(page, 'email-step');
+    await page.goto(`${BASE}/portal`);
   } else {
+    await page.waitForURL(/\/portal\/next-steps/);
+    await cur(page).waitFor();
     await walk(page, shot, 'steps', '[data-steps-done]');
     // Stay in touch (#338) ends only the not-accepted outcomes; peer is an active intro and ends on Back to your home.
     if (outcome !== 'peer') await cur(page).locator('[data-stay-link]').waitFor();
+    await page.getByRole('link', { name: 'Back to your home' }).first().click();
   }
-  await page.getByRole('link', { name: 'Back to your home' }).first().click();
   await page.waitForURL(/\/portal(\?.*)?$/);
   await page.getByRole('link', { name: 'Back to demo' }).click();
   await page.waitForURL(/\/demo$/);
