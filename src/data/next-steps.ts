@@ -29,7 +29,7 @@ export const NEXT_STEPS: Record<string, NextStepsConfig> = {
     steps: ['Logistics and legal', 'Email your mentor'],
     legal: [
       "You can't use the AWS logo in your own slides or local promotions.",
-      'AWS staff worked directly with Venn to shape the courses so they line up with AWS. This is an informal association, not an official deal with AWS.',
+      'AWS staff worked with Venn to build the curriculum. Venn runs the program and coaches you itself, and using AWS tools is up to you. This is an informal association, not an official deal with AWS.',
       TRADEMARK_NOTICE,
     ],
     prompts: [

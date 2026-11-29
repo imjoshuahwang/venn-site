@@ -9,7 +9,7 @@ test('aws config: two steps, legal copy, no logo, 3-4 prompts', () => {
   assert.equal(TRADEMARK_NOTICE, 'Amazon Web Services, AWS and the AWS logo are trademarks of Amazon.com, Inc. or its affiliates.');
   assert.ok(c.legal.includes(TRADEMARK_NOTICE));
   assert.ok(c.legal.some((l) => /AWS logo/.test(l) && /slides/i.test(l) && /promotions/i.test(l)));
-  assert.ok(c.legal.some((l) => /AWS staff worked directly with Venn/i.test(l) && /informal association/i.test(l)));
+  assert.ok(c.legal.some((l) => /AWS staff worked with Venn to build the curriculum/i.test(l) && /informal association/i.test(l)));
   assert.ok(c.prompts.length >= 3 && c.prompts.length <= 4);
   assert.match(c.subject, /AWS/);
   assert.ok(!('logo' in c) || !c.logo);

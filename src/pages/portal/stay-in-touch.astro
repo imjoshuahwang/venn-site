@@ -18,8 +18,8 @@ const next = safe(Astro.url.searchParams.get('next'), '/portal');
       <img src="/Venn_Horizontal_Logo_Light.png" alt="Venn" class="sit-venn" />
     </div>
     <h1>Stay in touch with us.</h1>
-    <p>We could not offer you a place this season, but we would still love to hear more about you, so we wrote you a short email to the Venn team with five questions that help us understand your organization and what you are building.</p>
-    <p>Open it in your mail app, fill in the blanks in your own words, and send it whenever you are ready. Your reference is {refFor(id)}, and it is already in the subject line.</p>
+    <p>We could not offer you a place this season. The next step is to email the Venn team. Your answers to five questions become the email, and they tell us about your organization and what you are building.</p>
+    <p>Tap the button to open the email in your mail app. Answer all five questions in your own words, then send it. Your reference is {refFor(id)}, and it is already in the subject line.</p>
     <div class="sit-actions">
       <a class="btn" href={mailtoFor(id)} data-open-mail>Open the email</a>
       <a class="btn btn-ghost" href={next} data-sit-exit>I am done</a>

@@ -30,9 +30,9 @@ const LETTERS: Record<string, string> = {
 };
 /** Invented goals for the demo AWS path (never real students). */
 const DEMO_GOALS = [
-  { title: 'Ship the homework helper to 50 classmates', how: 'You build the first version on AWS Lambda and a small database, then hand it to your robotics club in week four.' },
-  { title: 'Cut its answer time under two seconds', how: 'Your mentor reviews your setup with you and you test two caching choices against real questions.' },
-  { title: 'Demo it to the AWS mentors', how: 'In the last week you present what teachers said about it and what you would change next.' },
+  { title: 'Ship the homework helper to 50 classmates', how: 'Build a first version, then hand it to your robotics club in week four. If you like, try AWS Lambda for it.' },
+  { title: 'Cut its answer time under two seconds', how: 'Your Venn coach can look at your setup with you, and you can test two caching choices against real questions.' },
+  { title: 'Demo it to your Venn coaches', how: 'In the last week, share what teachers said about it and what you would change next.' },
 ];
 const LETTER = (o: string) => LETTERS[o] ?? 'Dear Maya,\n\nThank you for applying this Season.\n\nThe Venn team';
 
