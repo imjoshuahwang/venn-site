@@ -5,7 +5,7 @@ import { parseGoals } from '../../lib/portal/goals';
 const { goals: raw, firstName } = Astro.props;
 const { goals, personal } = parseGoals(raw);
 ---
-<Slide title={personal && firstName ? `${firstName}, here are some ideas on what we can do together.` : 'Here are some ideas on what we can do together.'} lead="These are only ideas. Pick the ones you like." cta="Continue" data-goals data-personal={personal ? '' : undefined}>
+<Slide title={personal && firstName ? `${firstName}, here are some ideas on what we can do together.` : 'Here are some ideas on what we can do together.'} lead="These are only ideas. Tell your Venn coaches which ones sound fun." cta="Continue" data-goals data-personal={personal ? '' : undefined}>
   <ol class="goals">
     {goals.map((g) => <li><strong>{g.title}</strong> <span>{g.how}</span></li>)}
   </ol>
