@@ -17,11 +17,24 @@ export function composeSubject(name: string): string {
 }
 
 export function composeBody(name: string, answers: QA[]): string {
-  const parts = answers.map(({ q, a }) => `${q}\n${a.trim() || '(no answer yet)'}`);
-  return `Hi Venn,\n\n${parts.join('\n\n')}\n\nThanks,\n${name.trim() || 'a new student'}`;
+  const parts = answers.filter(({ a }) => a.trim()).map(({ q, a }) => `${q}\n${a.trim()}`);
+  return `Hi Venn,\n\n${parts.length ? `${parts.join('\n\n')}\n\n` : ''}Thanks,\n${name.trim() || 'a new student'}`;
 }
 
-export function composeUrl(o: { name: string; answers: QA[]; cc?: string }): string {
+type ComposeIn = { name: string; answers: QA[]; cc?: string };
+
+export function composeUrl(o: ComposeIn): string {
   const e = encodeURIComponent;
   return `https://mail.google.com/mail/?view=cm&to=${e(COMPOSE_TO)}&cc=${e(o.cc ?? ccFromEnv())}&su=${e(composeSubject(o.name))}&body=${e(composeBody(o.name, o.answers))}`;
+}
+
+/** For students without Gmail: opens whatever mail app the phone has. */
+export function mailtoUrl(o: ComposeIn): string {
+  const e = encodeURIComponent;
+  return `mailto:${COMPOSE_TO}?cc=${e(o.cc ?? ccFromEnv())}&subject=${e(composeSubject(o.name))}&body=${e(composeBody(o.name, o.answers))}`;
+}
+
+/** For students with no mail app set up: the whole email as plain text to paste anywhere. */
+export function composeCopyText(o: ComposeIn): string {
+  return `To: ${COMPOSE_TO}\nCc: ${o.cc ?? ccFromEnv()}\nSubject: ${composeSubject(o.name)}\n\n${composeBody(o.name, o.answers)}`;
 }

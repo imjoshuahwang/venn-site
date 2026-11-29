@@ -69,7 +69,7 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
     ))}
     {cohorts.some((c) => c.slug === 'aws') && <GoalsSlide goals={result.goals} firstName={result.firstName} />}
     {isCohort && (
-      <Slide title="Show people." lead={`Your card names ${cohortLine(shareNames)}.`} cta="Go to my portal" ghost data-share-slide>
+      <Slide title="Show people." lead={`Your card names ${cohortLine(shareNames)}.`} cta="Write my email to Venn" ghost data-share-slide>
         <div data-share>
           <img data-share-preview alt={`${SHARE_TEXT}: ${cohortLine(shareNames)}`} width="1200" height="1200" />
           <div class="share-row">
