@@ -5,7 +5,7 @@
 import { CONSENT_SECTIONS, MINOR_TERMS_BULLETS, PARENT_SEES } from '../../data/consent';
 import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
-interface Props { state: { minor_signed: boolean; parent_signed: boolean; parent_link_signed: boolean; parent_name: string | null }; email: string }
+interface Props { state: { minor_signed: boolean; parent_link_signed: boolean; parent_name: string | null }; email: string }
 const { state } = Astro.props;
 const done = state.parent_link_signed;
 const start = !state.minor_signed ? 0 : 2;
@@ -104,13 +104,11 @@ const start = !state.minor_signed ? 0 : 2;
     }
     const m = pslide.dataset.mode;
     if (m === 'ready') return confirm();
-    {
-      busy(2, true);
-      const r = await post({ action: 'send', parentEmail: deck.querySelector<HTMLInputElement>('[name=parent_email]')!.value });
-      busy(2, false);
-      if (!r.ok) return fail(2, r.error);
-      return setMode('ready');
-    }
+    busy(2, true);
+    const r = await post({ action: 'send', parentEmail: deck.querySelector<HTMLInputElement>('[name=parent_email]')!.value });
+    busy(2, false);
+    if (!r.ok) return fail(2, r.error);
+    setMode('ready');
   });
 </script>
 <style is:global>

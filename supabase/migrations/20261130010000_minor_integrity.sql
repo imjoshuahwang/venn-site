@@ -1,7 +1,11 @@
 -- Minor integrity (#387). One definition of "minor": an application with level high_school or a birthday under 18 (LA day).
+-- Fails closed: an application with neither a level nor a birthday is treated as a minor until we know better.
+-- No data backfill: rows that already hold an on-page parent_sig and no signed parent_consents row can no longer confirm;
+-- those students re-sign via the emailed parent link (see the read-only count query in the PR body).
 create function public.is_minor_application(p_application_id bigint) returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce((select a.level = 'high_school' or (a.birthday is not null and a.birthday > (public.onboarding_today() - interval '18 years')::date)
+                          or (a.level is null and a.birthday is null)
                    from public.applications a where a.id = p_application_id), false)
 $$;
 
@@ -11,6 +15,14 @@ language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.applications a join auth.users u on a.email_key = public.email_key(u.email)
                  where u.id = uid and u.email_confirmed_at is not null and public.is_minor_application(a.id))
 $$;
+-- Birthday may not change once any MOU or parent signature exists.
+create function public.birthday_locked(uid uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (select 1 from public.mou_signatures m where m.user_id = uid)
+      or exists (select 1 from public.minor_mou m where m.user_id = uid)
+      or exists (select 1 from public.parent_consents p where p.user_id = uid and p.signed_at is not null)
+$$;
+revoke all on function public.birthday_locked(uuid) from public, anon, authenticated;
 revoke all on function public.is_minor_application(bigint), public.is_minor(uuid) from public, anon, authenticated;
 
 create or replace function public.minor_mou_is_minor(uid uuid) returns boolean
@@ -113,9 +125,7 @@ begin
        or p_birthday <= (public.onboarding_today() - interval '26 years')::date then
       raise exception 'birthday must be a past date for an age of 12 to 25' using errcode = '22023';
     end if;
-    if exists (select 1 from public.mou_signatures m where m.user_id = auth.uid())
-       or exists (select 1 from public.minor_mou m where m.user_id = auth.uid())
-       or exists (select 1 from public.parent_consents p where p.user_id = auth.uid() and p.signed_at is not null) then
+    if public.birthday_locked(auth.uid()) then
       if exists (select 1 from public.applications where id in (select public.portal_my_application_ids()) and birthday is distinct from p_birthday) then
         raise exception 'birthday is locked once the MOU is signed' using errcode = '42501';
       end if;
@@ -127,3 +137,54 @@ begin
   update public.applications set birthday = coalesce(p_birthday, birthday), phone = coalesce(p_phone, phone)
   where id in (select public.portal_my_application_ids());
 end $$;
+
+-- Onboarding and consent_state read the same definition.
+create or replace function public.get_onboarding() returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce((
+    select jsonb_build_object(
+      'required', a.onboarding_started_at is not null and (a.onboarding_consent_at is null
+        or (public.is_minor_application(a.id) and not exists (select 1 from public.mou_signatures m where m.user_id = auth.uid()))),
+      'started', a.onboarding_started_at is not null,
+      'profile_done', a.onboarding_profile_at is not null,
+      'contact_done', a.onboarding_consent_at is not null,
+      'minor', public.is_minor_application(a.id),
+      'mou_done', exists (select 1 from public.mou_signatures m where m.user_id = auth.uid()),
+      'name', coalesce(a.full_name, a.name),
+      'org', coalesce(a.org, '')
+    ) from public.applications a where a.id in (select public.portal_my_application_ids()) order by a.id limit 1
+  ), jsonb_build_object('required', false));
+$$;
+
+create or replace function public.save_onboarding_profile(p_name text, p_location text, p_birthday date) returns text
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if auth.uid() is null then raise exception 'not signed in' using errcode = '42501'; end if;
+  if btrim(coalesce(p_name, '')) = '' or btrim(coalesce(p_location, '')) = '' or p_birthday is null then
+    raise exception 'name, location and a valid birthday are required' using errcode = '22023';
+  end if;
+  -- Real past date with an age of 12 to 25 on the day of saving.
+  if p_birthday > public.onboarding_today() or p_birthday > (public.onboarding_today() - interval '12 years')::date
+     or p_birthday <= (public.onboarding_today() - interval '26 years')::date then
+    raise exception 'birthday must be a past date for an age of 12 to 25' using errcode = '22023';
+  end if;
+  -- Editable until any MOU or parent signature exists; the saved route does not change afterwards.
+  if public.birthday_locked(auth.uid()) then
+    raise exception 'profile is locked once the MOU is signed' using errcode = '42501';
+  end if;
+  update public.applications set full_name = btrim(p_name), location = btrim(p_location), birthday = p_birthday,
+    onboarding_profile_at = coalesce(onboarding_profile_at, now()), onboarding_started_at = coalesce(onboarding_started_at, now())
+  where id in (select public.portal_my_application_ids());
+  if not found then raise exception 'application not found' using errcode = '42501'; end if;
+  return case when p_birthday <= (public.onboarding_today() - interval '18 years')::date then 'adult' else 'minor' end;
+end $$;
+
+create or replace function public.consent_state(p_version text) returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $$
+  select jsonb_build_object(
+    'done', (select count(*) = 5 from public.consents where user_id = auth.uid() and version = p_version),
+    'application', exists (select 1 from public.applications a where a.id in (select public.portal_my_application_ids())),
+    'minor', exists (select 1 from public.applications a where a.id in (select public.portal_my_application_ids()) and public.is_minor_application(a.id)),
+    'answers', coalesce((select jsonb_object_agg(clause, accepted) from public.consents where user_id = auth.uid() and version = p_version), '{}'::jsonb)
+  )
+$$;

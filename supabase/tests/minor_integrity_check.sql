@@ -14,9 +14,24 @@ begin
     ('student', 'college', 'Ann', 'adult@example.com', 'x', '/apply', (today - interval '20 years')::date),
     ('student', 'high_school', 'Una', 'unconfirmed@example.com', 'x', '/apply', null);
 
+  -- fail closed: no level and no birthday is a minor
+  insert into auth.users (id, email, email_confirmed_at) values (gen_random_uuid(), 'blank@example.com', now());
+  insert into public.applications (role, name, email, working_on, source) values ('student', 'Blank', 'blank@example.com', 'x', '/apply');
+  if not public.is_minor((select id from auth.users where email = 'blank@example.com')) then raise exception 'unknown not treated as minor'; end if;
+  -- is_minor is not callable by students
+  set local role authenticated;
+  begin perform public.is_minor(hs); ok := false; exception when insufficient_privilege then ok := true; end;
+  if not ok then raise exception 'authenticated can call is_minor'; end if;
+  reset role;
+
   -- one definition of minor: level or birthday, confirmed email only
   if not (public.is_minor(hs) and public.is_minor(kid)) then raise exception 'minor not detected'; end if;
   if public.is_minor(ad) or public.is_minor(un) or public.is_minor(gen_random_uuid()) then raise exception 'adult or unknown flagged minor'; end if;
+
+  set local role service_role;
+  perform public.request_parent_consent(kid, 'dad@example.com');
+  reset role;
+  delete from public.parent_consents where user_id = kid;
 
   -- update_my_account: same range as onboarding (12 to 25)
   perform set_config('request.jwt.claims', json_build_object('sub', ad, 'email', 'adult@example.com')::text, true);
@@ -40,6 +55,13 @@ begin
   reset role;
   if (select birthday from public.applications where email = 'kid@example.com') <> (today - interval '15 years')::date then raise exception 'birthday moved'; end if;
 
+  -- save_onboarding_profile is locked by the same predicate (minor_mou row)
+  perform set_config('request.jwt.claims', json_build_object('sub', kid, 'email', 'kid@example.com')::text, true);
+  set local role authenticated;
+  begin perform public.save_onboarding_profile('Kid', 'LA', (today - interval '25 years')::date); ok := false; exception when insufficient_privilege then ok := true; end;
+  if not ok then raise exception 'onboarding flipped a signed minor to adult'; end if;
+  reset role;
+
   -- the minor cannot sign the parent role on this page, and a minor signature alone does not confirm
   perform set_config('request.jwt.claims', json_build_object('sub', hs, 'email', 'hs@example.com')::text, true);
   set local role authenticated;
@@ -51,9 +73,14 @@ begin
   reset role;
   if (select parent_sig from public.minor_mou where user_id = hs) is not null then raise exception 'parent_sig stored'; end if;
 
-  -- parent signed through the emailed link: confirm works
+  -- parent_consents-only lock path
   insert into public.parent_consents (user_id, parent_email, token_hash, expires_at, signed_at)
     values (hs, 'mom@example.com', 'h', now() + interval '1 day', now());
+  if not public.birthday_locked(hs) then raise exception 'parent_consents does not lock'; end if;
+  delete from public.parent_consents where user_id = hs;
+  -- parent signed through the emailed link: confirm works
+  insert into public.parent_consents (user_id, parent_email, token_hash, expires_at, signed_at)
+    values (hs, 'mom@example.com', 'h2', now() + interval '1 day', now());
   perform set_config('request.jwt.claims', json_build_object('sub', hs, 'email', 'hs@example.com')::text, true);
   set local role authenticated;
   perform public.minor_mou_confirm();
