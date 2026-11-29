@@ -25,12 +25,12 @@ export function introPlan({ outcome, speed = 'full', reduced = false, replay = f
   const paragraphs = full ? FULL : NEUTRAL;
   const closing = full ? CLOSING : null;
   const motion = !reduced;
-  const darkMs = 1000, gap = full ? 2000 : 1800, fade = full ? 1500 : 1200;
+  const darkMs = 1000, gap = full ? 2000 : 1800, fade = full ? 1000 : 800;
   const starts = paragraphs.map((_, i) => darkMs + (motion ? i * gap : 0));
   const textEnd = starts.at(-1) + fade;
-  const closingAt = textEnd + 1000;
-  const holdEnd = closingAt + (full ? 2500 : 0);
-  const liftMs = motion ? 900 : 0;
+  const closingAt = textEnd + 800;
+  const holdEnd = closingAt + (full ? 1800 : 0);
+  const liftMs = motion ? 500 : 0;
   const endAt = (full ? holdEnd : textEnd + 1500) + liftMs;
   const steps = [
     { name: 'dark', at: 0 },
@@ -42,7 +42,7 @@ export function introPlan({ outcome, speed = 'full', reduced = false, replay = f
   return {
     kind: full ? 'full' : 'neutral', paragraphs, closing, steps, motion,
     paragraphStartsMs: starts.map((t) => Math.round(t * k)),
-    fadeMs: Math.round(fade * k), leaveMs: Math.round((motion ? 600 : 200) * k), liftMs: Math.round(liftMs * k),
+    fadeMs: Math.round(fade * k), leaveMs: Math.round((motion ? 400 : 200) * k), liftMs: Math.round(liftMs * k),
     totalMs: Math.round((endAt + 600) * k),
     skipAfterMs: Math.round(SKIP_AFTER_MS * k),
   };

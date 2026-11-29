@@ -7,7 +7,7 @@ test('cohort gets the full intro: 5 paragraphs, closing line, about 15 seconds',
   assert.equal(p.kind, 'full');
   assert.equal(p.paragraphs.length, 5);
   assert.equal(p.closing, 'But you stood out.');
-  assert.ok(p.totalMs >= 14000 && p.totalMs <= 16000, String(p.totalMs));
+  assert.ok(p.totalMs >= 12000 && p.totalMs <= 16000, String(p.totalMs));
   assert.equal(p.skipAfterMs, SKIP_AFTER_MS);
   assert.ok(p.skipAfterMs >= 2500 && p.skipAfterMs <= 3500);
 });
