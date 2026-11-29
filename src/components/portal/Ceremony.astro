@@ -38,7 +38,7 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
         <div class="dual" data-dual-letters>
           {dual.cards.map((c) => (
             <article class="dual-card" data-dual-card data-cohort={c.slug}>
-              <div class="dual-logos"><img src="/Venn_Horizontal_Logo_Light.png" alt="Venn" height="18" /><span class="reveal-x" aria-hidden="true">+</span><img src={`/logos/${c.slug}.svg`} alt={c.name} height="22" /></div>
+              <div class="dual-logos"><img src="/venn-logo.png" alt="Venn" height="18" /><span class="reveal-x" aria-hidden="true">+</span><img src={`/logos/${c.slug}.svg`} alt={c.name} height="22" /></div>
               <h2>{c.name}</h2>
               <p>{c.summary}</p>
             </article>
@@ -97,7 +97,7 @@ const config = JSON.stringify({ after: after ?? null, shareNames, id: result.id,
   [data-ceremony] [data-reveal] .body { align-items: center; }
   [data-ceremony] .reveal-logos { position: relative; flex-direction: column; flex-wrap: nowrap; gap: var(--sp-12); margin: 0 0 var(--sp-8); width: 100%; }
   [data-ceremony] .reveal-logos img { max-width: 70%; height: auto; object-fit: contain; }
-  [data-ceremony] .reveal-logos .lg-venn { max-height: 64px; margin: calc(var(--sp-12) * -1) 0; width: auto; mix-blend-mode: multiply; }
+  [data-ceremony] .reveal-logos .lg-venn { max-height: 40px; width: auto; }
   [data-ceremony] .reveal-logos .lg-partner { max-height: 44px; width: auto; }
   [data-ceremony] .reveal-x { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r-pill); background: var(--green); color: var(--ink); font-size: 1.5rem; font-weight: 600; line-height: 1; }
   [data-ceremony] .dual-logos { align-items: center; gap: var(--sp-4); width: 100%; }

@@ -10,7 +10,7 @@ const c = partner.copy!;
 const li = linkedinAllowed(birthday);
 const items = [c.items.share, ...(li ? [c.items.experience] : []), c.items.phone, c.items.mou, c.items.email];
 const post = fillOrg(c.linkedin.post, org);
-const cardSpec = JSON.stringify({ headline: c.card.headline, title: c.card.sub(partner.cohortTitle), org, partnerName: partner.name, partnerLogo: partner.logo, vennLogo: '/Venn_Horizontal_Logo_Light.png' });
+const cardSpec = JSON.stringify({ headline: c.card.headline, title: c.card.sub(partner.cohortTitle), org, partnerName: partner.name, partnerLogo: partner.logo, vennLogo: '/venn-logo.png' });
 const dan = c.letter.dan;
 const danUrl = dan ? gmailComposeUrl({ subject: dan.subject, body: '', to: founderTo(), cc: founderCc() }) : '';
 const next = `/portal/next-steps?partner=${partner.key}`;

@@ -78,7 +78,7 @@ const QUADRON_COPY: PartnerCopy = {
 };
 
 /** Shown when the cohort row names no known company: Venn only, no logo of anyone else, never a default company. */
-export const NEUTRAL: RevealPartner = { key: 'venn', name: 'Venn', cohortTitle: 'Fall Cohort 2026', logo: '/Venn_Horizontal_Logo_Light.png', line: 'Fall Cohort 2026' };
+export const NEUTRAL: RevealPartner = { key: 'venn', name: 'Venn', cohortTitle: 'Fall Cohort 2026', logo: '/venn-logo.png', line: 'Fall Cohort 2026' };
 
 export const PARTNERS: Record<string, RevealPartner> = {
   aws: { key: 'aws', name: 'AWS', cohortTitle: 'Fall Cohort 2026', logo: '/logos/aws.svg', line: 'Amazon Web Services', copy: AWS_COPY },

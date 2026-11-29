@@ -1,6 +1,6 @@
 // The opening of the result moment (#335): who it is for, what they won and why it matters, in long plain sentences.
 // Seat counts always come from the cohort row's seat_cap. The Venn logo is on every letter; partner logos sit beside it.
-export const VENN_LOGO = '/Venn_Horizontal_Logo_Light.png';
+export const VENN_LOGO = '/venn-logo.png';
 export type RevealCohort = { slug: string; name: string; seatCap?: number | null };
 export type RevealLetter = { greeting: string; headline: string; paragraphs: string[]; logos: { src: string; alt: string }[]; tone: 'win' | 'calm' };
 
