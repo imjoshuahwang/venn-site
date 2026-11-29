@@ -12,7 +12,7 @@ export const prerender = false;
 if (Astro.locals.user) await portalEvent(Astro.locals.supabase, 'next_steps_opened');
 const outcome = Astro.locals.user ? ((await getMyResult(Astro.locals.supabase).catch(() => null))?.data?.outcome ?? 'cohort') : 'cohort';
 const other = Object.hasOwn(OTHER_STEPS, outcome) ? OTHER_STEPS[outcome] : null;
-const notAccepted = ['peer', 'network_waitlist', 'track_waitlist', 'not_this_season'].includes(outcome);
+const notAccepted = ['network_waitlist', 'track_waitlist', 'not_this_season'].includes(outcome);
 const config = nextStepsFor(Astro.url.searchParams.get('partner'));
 ---
 <Portal title="Next steps">

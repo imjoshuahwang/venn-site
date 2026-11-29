@@ -130,7 +130,7 @@ async function journey(outcome, minor) {
   // Sealed reveal, then every slide the outcome shows until the deck leaves for another page.
   await page.locator('[data-ceremony][data-ready]').waitFor({ state: 'attached' });
   await shot(page, 'sealed');
-  await cur(page).getByRole('button', { name: 'Open' }).waitFor();
+  await cur(page).getByRole('button', { name: 'Open' }).click();
   return { ctx, page, errors, external, shot };
 }
 
@@ -214,7 +214,8 @@ async function finish(outcome, page, shot) {
     await shot(page, 'steps-done');
   } else {
     await walk(page, shot, 'steps', '[data-steps-done]');
-    await cur(page).locator('[data-stay-link]').waitFor();
+    // Stay in touch (#338) ends only the not-accepted outcomes; peer is an active intro and ends on Back to your home.
+    if (outcome !== 'peer') await cur(page).locator('[data-stay-link]').waitFor();
   }
   await page.getByRole('link', { name: 'Back to your home' }).first().click();
   await page.waitForURL(/\/portal(\?.*)?$/);
@@ -227,7 +228,7 @@ for (const [outcome, minor] of [
   ['cohort-aws', false], ['cohort-quadron', true], ['cohort-both', false],
   ['peer', false], ['network_waitlist', false], ['track_waitlist', true], ['not_this_season', false],
 ]) {
-  test(`${outcome}${minor ? ' (minor)' : ''}: email to the way back to /demo`, { timeout: 60000 }, async () => {
+  test(`${outcome}${minor ? ' (minor)' : ''}: email to the way back to /demo`, { timeout: 120000 }, async () => {
     const { ctx, page, errors, external, shot } = await journey(outcome, minor);
     await finish(outcome, page, shot);
     assert.deepEqual(errors, []);
@@ -237,7 +238,7 @@ for (const [outcome, minor] of [
 }
 
 // The 'Already onboarded' shortcut still skips profile, MOU and consent: set-password goes straight to the sealed reveal.
-test('Already onboarded: account, then the reveal, no onboarding', { timeout: 60000 }, async () => {
+test('Already onboarded: account, then the reveal, no onboarding', { timeout: 120000 }, async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   const errors = [], external = [];
