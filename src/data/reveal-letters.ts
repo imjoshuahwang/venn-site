@@ -21,16 +21,16 @@ const aws = ({ seatCap }: LetterCtx): LetterSlide[] => [
     `You are ${oneOf(seatCap)} we picked for the Venn x AWS Fall 2026 cohort. We read a lot of applications this season, and the way you described what you want to build is one we kept going back to.`,
     'Take a second with that. Nothing is asked of you on this screen, so the next few are only here to tell you what you just joined.',
   ], cta: 'What is the cohort?' },
-  { title: 'You will teach younger students.', lead: 'Members work with AWS to pass on the habits AWS hopes young people grow up with.', paragraphs: [
-    'These come from the Amazon Leadership Principles, the ones AWS works by. You will turn four of them into sessions, workshops and club events for students a few years behind you.',
+  { title: 'A small cohort that gives back.', lead: 'The AWS Fall 2026 cohort is a small group of students who learn with AWS people and then put it to work close to home.', paragraphs: [
+    'Each member takes four of the Amazon Leadership Principles, the ones AWS works by, and turns them into something their own community can use, like a workshop at school, a club event or a project for the town. What you learn does not stay in the room. It reaches the people around you.',
   ], list: [
     { head: 'Learn and Be Curious', text: 'Keep exploring, even when nobody is grading it.' },
     { head: 'Bias for Action', text: 'Build a small thing this week. Most choices can be undone.' },
     { head: 'Think Big', text: 'Picture something that helps your school or your town.' },
-    { head: 'Earn Trust', text: 'Listen first. It is what makes a good teacher.' },
+    { head: 'Earn Trust', text: 'Listen first. It is how a community comes to count on you.' },
   ], cta: 'What do I get?' },
   { title: 'You get to see it land.', paragraphs: [
-    'You work with AWS people, you teach real students, and you watch what they go on to build, so the impact is something you can point at and not a line on a form.',
+    'You work with AWS people, you run something real for the people around you, and you watch what it leads to, so the impact is something you can point at and not a line on a form.',
     'AWS staff worked directly with Venn to shape the courses and curriculum, so what you teach lines up with what AWS cares about. It is an informal link, not an official or paid AWS program.',
   ], cta: 'What do I do next?' },
   { title: 'Stay in touch with us.', lead: 'That is the whole next step.', paragraphs: [
@@ -77,7 +77,7 @@ export function dualLetters(cohorts: { slug: string; name: string; seatCap?: num
   const a = cohorts.find((c) => c.slug === 'aws'), q = cohorts.find((c) => c.slug === 'quadron');
   if (!a || !q) return null;
   return { balance: BALANCE_LINE, cards: [
-    { slug: 'aws', name: 'AWS', summary: `You are ${oneOf(a.seatCap)} in the AWS cohort. You will turn four Amazon Leadership Principles into sessions and events for younger students, with AWS people behind you.` },
+    { slug: 'aws', name: 'AWS', summary: `You are ${oneOf(a.seatCap)} in the AWS cohort. You will turn four Amazon Leadership Principles into workshops and events that help your community, with AWS people behind you.` },
     { slug: 'quadron', name: 'Quadron', summary: `You are ${oneOf(q.seatCap)} in the Quadron cohort. Dan Pratl, Quadron's founder and a great mentor, wants to talk with you about how Quadron can help and about the rollout.`, action: { label: 'Email Dan', href: danMailto(ctx.danEmail ?? DAN_EMAIL) } },
   ] };
 }
