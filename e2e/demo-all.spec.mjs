@@ -181,11 +181,10 @@ async function finish(outcome, page, shot) {
     await page.getByRole('link', { name: 'Back to your home' }).first().waitFor();
     await shot(page, 'result');
   } else if (outcome === 'peer') {
-    await cur(page).locator('[data-next]').first().click();
-    await cur(page).getByRole('heading', { name: /You got matched with Maya/ }).waitFor();
+    await cur(page).getByRole('button', { name: 'Would you be down to meet them?' }).waitFor({ timeout: 15000 });
     await shot(page, 'match');
-    await cur(page).getByRole('button', { name: 'Accept' }).click();
-    await cur(page).getByText('Your intro is unlocked').waitFor();
+    await cur(page).getByRole('button', { name: 'Would you be down to meet them?' }).click();
+    await cur(page).getByText("Sounds good. We've accepted your match.").waitFor();
     await shot(page, 'accepted');
   } else {
     // Not accepted: the results end on Stay in touch (#338), which opens and comes back to the same slide.
