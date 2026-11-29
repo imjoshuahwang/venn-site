@@ -253,7 +253,7 @@ for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true],
     }
     const all = seen.join('\n');
     if (outcome !== 'cohort-quadron') {
-      assert.match(all, /here is what you will do/i);
+      assert.match(all, /here are some ideas on what we can do together/i);
       assert.match(all, /Ship the homework helper/);
     } else assert.doesNotMatch(all, /Ship the homework helper/);
     if (outcome !== 'cohort-aws') {

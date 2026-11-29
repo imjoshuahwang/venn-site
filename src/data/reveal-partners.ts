@@ -24,7 +24,7 @@ export type PartnerCopy = {
 export type RevealPartner = { key: string; name: string; cohortTitle: string; logo: string; line: string; copy?: PartnerCopy };
 
 const AWS_COPY: PartnerCopy = {
-  association: 'AWS staff worked directly with Venn to shape the courses and curriculum so they line up with AWS. It is an informal link, not an official, paid or corporate deal.',
+  association: 'AWS staff worked with Venn to build the curriculum. Venn runs the program and coaches you itself, and using AWS tools is up to you. It is an informal link, not an official, paid or corporate deal.',
   intro: { title: 'Five quick steps', body: 'This takes about 20 minutes. Do it all now, start to finish, and you are done for today.' },
   items: { share: 'Share your news', experience: 'Add it to your LinkedIn Experience', phone: 'Add your phone number', mou: 'Sign the MOU', email: 'Email your Venn mentor' },
   card: { headline: 'I got accepted.', sub: (t) => `Venn x AWS ${t}` },
@@ -34,7 +34,7 @@ const AWS_COPY: PartnerCopy = {
       'Your club will create an event, a competition or a community benefit. You pick it, and you run it through the organization that best matches what AWS cares about.',
       'We match you with a Venn mentor at contact@joinvenn.org. Venn gives you the courses, the curriculum and the materials.',
     ],
-    mentor: 'AWS staff worked directly with Venn to shape the courses and curriculum so they line up with AWS. It is an informal link, not an official, paid or corporate deal.',
+    mentor: 'AWS staff worked with Venn to build the curriculum. Venn runs the program and coaches you itself, and using AWS tools is up to you. It is an informal link, not an official, paid or corporate deal.',
     button: 'Next',
   },
   linkedin: {
@@ -45,7 +45,7 @@ const AWS_COPY: PartnerCopy = {
     postTitle: 'Post about it',
     postSteps: ['Tap Post on LinkedIn. Your text is already filled in.', 'Add your share card as the picture.', 'Tap Post.'],
     postButton: 'Post on LinkedIn',
-    post: 'I just joined the Venn x AWS Fellow Fall 2026 cohort with {org}. AWS staff worked directly with Venn to shape the courses, so what we learn lines up with AWS. It is an informal link, not an official AWS program.',
+    post: 'I just joined the Venn x AWS Fellow Fall 2026 cohort with {org}. AWS staff worked with Venn to build the curriculum, and Venn coaches us. It is an informal link, not an official AWS program.',
   },
 };
 

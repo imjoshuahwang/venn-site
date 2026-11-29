@@ -2,9 +2,9 @@
 export type Goal = { title: string; how: string };
 
 export const FALLBACK_GOALS: Goal[] = [
-  { title: 'Ship something real that people can use', how: 'You work on your own project with weekly check-ins, so each week ends with something a user could try.' },
-  { title: 'Learn the AWS tools that fit your project', how: 'Your cohort mentors point you to the few AWS services your build needs, and you try them on your own project.' },
-  { title: 'Show it to people who matter', how: 'You demo what you built to the cohort and AWS mentors near the end and leave with feedback you can act on.' },
+  { title: 'Ship something real', how: 'Work on your own project with weekly check-ins, so each week ends with something a user could try.' },
+  { title: 'Try an AWS tool if you want', how: 'Using AWS tools is optional. If one fits your project, your Venn coaches can help you try it.' },
+  { title: 'Demo it to your Venn coaches', how: 'Show what you built near the end and get feedback you can use.' },
 ];
 
 const MAX_GOALS = 5;

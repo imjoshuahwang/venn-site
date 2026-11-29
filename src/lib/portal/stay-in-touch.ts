@@ -21,7 +21,7 @@ export const QUESTIONS = [
 /** Body in the student's voice to the Venn team, with blanks to fill in. */
 export function bodyFor(): string {
   const qs = QUESTIONS.map((q, i) => `${i + 1}. ${q}\n\n`).join('');
-  return `Hi Venn team,\n\nThank you for reading my application. I would love to stay in touch, so here is a little more about my organization and what I am working on.\n\n${qs}Thanks again, and I hope we get to work together.\n\n[Your name]\n`;
+  return `Hi Venn team,\n\nHere are my answers to your five questions.\n\n${qs}Thank you for reading.\n\n[Your name]\n`;
 }
 
 export function mailtoFor(applicantId: string, to: string = VENN_TEAM): string {

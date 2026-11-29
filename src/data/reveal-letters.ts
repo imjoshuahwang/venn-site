@@ -1,6 +1,7 @@
 // Acceptance letters (#322): one slide list per cohort, shown after the celebration. Each slide answers one question the student has at that
 // moment: am I in, what is it, what do I get, what do I do next. Copy is long and human on purpose. `seatCap` always comes from the cohort row.
 import { founderMailto } from '../lib/portal/founder-mail.ts';
+import { bodyFor } from '../lib/portal/stay-in-touch.ts';
 export type LetterImage = { src: string; alt: string; width: number; height: number };
 export type LetterSlide = { title: string; lead?: string; images?: LetterImage[]; paragraphs: string[]; list?: { head: string; text: string }[]; cta: string; action?: { label: string; href: string } };
 export type LetterCtx = { seatCap?: number | null; danEmail?: string };
@@ -21,7 +22,7 @@ const aws = ({ seatCap }: LetterCtx): LetterSlide[] => [
     `You are ${oneOf(seatCap)} we picked for the Venn x AWS Fall 2026 cohort. We read a lot of applications this season, and the way you described what you want to build is one we kept going back to.`,
     'Take a second with that. Nothing is asked of you on this screen, so the next few are only here to tell you what you just joined.',
   ], cta: 'What is the cohort?' },
-  { title: 'A small cohort that gives back.', lead: 'The AWS Fall 2026 cohort is a small group of students who learn with AWS people and then put it to work close to home.', paragraphs: [
+  { title: 'A small cohort that gives back.', lead: 'The AWS Fall 2026 cohort is a small group of students who learn from Venn coaches and then put it to work close to home.', paragraphs: [
     'Each member takes four of the Amazon Leadership Principles, the ones AWS works by, and turns them into something their own community can use, like a workshop at school, a club event or a project for the town. What you learn does not stay in the room. It reaches the people around you.',
   ], list: [
     { head: 'Learn and Be Curious', text: 'Keep exploring, even when nobody is grading it.' },
@@ -30,12 +31,12 @@ const aws = ({ seatCap }: LetterCtx): LetterSlide[] => [
     { head: 'Earn Trust', text: 'Listen first. It is how a community comes to count on you.' },
   ], cta: 'What do I get?' },
   { title: 'You get to see it land.', paragraphs: [
-    'You work with AWS people, you run something real for the people around you, and you watch what it leads to, so the impact is something you can point at and not a line on a form.',
-    'AWS staff worked directly with Venn to shape the courses and curriculum, so what you teach lines up with what AWS cares about. It is an informal link, not an official or paid AWS program.',
+    'Venn coaches you, you run something real for the people around you, and you watch what it leads to, so the impact is something you can point at and not a line on a form.',
+    'AWS staff worked with Venn to build the curriculum. Venn runs the program and coaches you, and using AWS tools is up to you. It is an informal link, not an official or paid AWS program.',
   ], cta: 'What do I do next?' },
-  { title: 'Stay in touch with us.', lead: 'That is the whole next step.', paragraphs: [
-    `Write to Josh and the Venn team at ${VENN_CONTACT} whenever you like, even just to say hi. We will walk you through your first session from there.`,
-  ], cta: 'Continue', action: { label: 'Email Venn', href: `mailto:${VENN_CONTACT}?subject=${encodeURIComponent('Venn x AWS Fall 2026: hello')}` } },
+  { title: 'Stay in touch with us.', lead: 'This is the next step, and everyone in the cohort does it.', paragraphs: [
+    `Email Josh and the Venn team at ${VENN_CONTACT}. The email has five questions about you and what you want to build, and your answers are how we plan your first session.`,
+  ], cta: 'Continue', action: { label: 'Open the email', href: `mailto:${VENN_CONTACT}?subject=${encodeURIComponent('Venn x AWS Fall 2026: my answers')}&body=${encodeURIComponent(bodyFor())}` } },
 ];
 
 const quadron = ({ seatCap, danEmail }: LetterCtx): LetterSlide[] => [
@@ -77,7 +78,7 @@ export function dualLetters(cohorts: { slug: string; name: string; seatCap?: num
   const a = cohorts.find((c) => c.slug === 'aws'), q = cohorts.find((c) => c.slug === 'quadron');
   if (!a || !q) return null;
   return { balance: BALANCE_LINE, cards: [
-    { slug: 'aws', name: 'AWS', summary: `You are ${oneOf(a.seatCap)} in the AWS cohort. You will turn four Amazon Leadership Principles into workshops and events that help your community, with AWS people behind you.` },
+    { slug: 'aws', name: 'AWS', summary: `You are ${oneOf(a.seatCap)} in the AWS cohort. You will turn four Amazon Leadership Principles into workshops and events that help your community, with Venn coaches behind you.` },
     { slug: 'quadron', name: 'Quadron', summary: `You are ${oneOf(q.seatCap)} in the Quadron cohort. Dan Pratl, Quadron's founder and a great mentor, wants to talk with you about how Quadron can help and about the rollout.`, action: { label: 'Email Dan', href: danMailto(ctx.danEmail ?? DAN_EMAIL) } },
   ] };
 }

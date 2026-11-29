@@ -1,11 +1,11 @@
 ---
-// What this student will do inside the AWS cohort. Goals come from the result row; absent or bad data shows the generic list.
+// Optional ideas for what this student could do in the AWS cohort. Goals come from the result row; absent or bad data shows the generic list.
 import Slide from './slides/Slide.astro';
 import { parseGoals } from '../../lib/portal/goals';
 const { goals: raw, firstName } = Astro.props;
 const { goals, personal } = parseGoals(raw);
 ---
-<Slide title={personal && firstName ? `${firstName}, here is what you will do.` : 'Here is what you will do.'} lead="Inside the AWS cohort, this is your work and how you will get it done." cta="Continue" data-goals data-personal={personal ? '' : undefined}>
+<Slide title={personal && firstName ? `${firstName}, here are some ideas on what we can do together.` : 'Here are some ideas on what we can do together.'} lead="These are only ideas. Pick the ones you like." cta="Continue" data-goals data-personal={personal ? '' : undefined}>
   <ol class="goals">
     {goals.map((g) => <li><strong>{g.title}</strong> <span>{g.how}</span></li>)}
   </ol>
