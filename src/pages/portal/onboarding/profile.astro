@@ -29,7 +29,7 @@ const today = new Date().toISOString().slice(0, 10);
 ---
 <Base title="Your details | Venn" description="A few details so your cohort knows who you are." bare noindex>
   <SlideDeck action={Astro.url.pathname + Astro.url.search} label="Your details" start={error ? 2 : 0}>
-    <Slide title="First, what should we call you?" lead="Your full name, the way you would want it on a certificate.">
+    <Slide title="What is your full name?" lead="Write it the way it should appear on your certificate.">
       <input name="name" autocomplete="name" enterkeyhint="next" maxlength="200" required value={v.name} aria-label="full name" placeholder="Full name" />
     </Slide>
     <Slide title="And where do you live?" lead="A city and country is plenty. It helps us place you in a cohort that fits your time zone.">

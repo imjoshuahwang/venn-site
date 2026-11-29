@@ -1,6 +1,6 @@
 ---
 // Consent v3 as slides, one idea per screen. DRAFT pending Josh's lawyer: see src/data/consent.ts. Do not send to real students until signed off.
-import { CONSENT_CLAUSES, CONSENT_DRAFT, CONSENT_PAGES, CONSENT_VERSION } from '../../data/consent';
+import { CONSENT_CLAUSES, CONSENT_CONFIRM, CONSENT_DRAFT, CONSENT_PAGES, CONSENT_VERSION } from '../../data/consent';
 import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
 interface Props { answers?: Record<string, boolean>; minor?: boolean }
@@ -11,7 +11,7 @@ const checked = (name: string) => (name in answers ? answers[name] : clause[name
 <SlideDeck label="Consent">
   <div data-consent data-version={CONSENT_VERSION} data-minor={minor ? '1' : '0'} data-draft={CONSENT_DRAFT ? '1' : '0'} hidden></div>
   {CONSENT_PAGES.map((p) => (
-    <Slide title={p.title} lead={p.summary} cta="Got it">
+    <Slide title={p.title} lead={p.summary} cta={p.cta}>
       {(p.choices ?? []).map((n) => (
         <label class="choice tall">
           <input type="checkbox" name={n} checked={checked(n)} />
@@ -25,7 +25,12 @@ const checked = (name: string) => (name in answers ? answers[name] : clause[name
       </details>
     </Slide>
   ))}
-  <Slide title="Does all of that sound fair?" lead="Saying yes means you have read it, or at least the plain version, and you agree to how Venn will run your season and look after what you tell us. You can come back and change your choices whenever you like." cta="Yes, I understand" />
+  <Slide title="Does all of that sound fair?" lead="Saying yes means you have read it, or at least the plain version, and you agree to how Venn will run your season and look after what you tell us. You can come back and change your choices whenever you like." cta="Yes, I understand">
+    <details class="full">
+      <summary>Read the fine print</summary>
+      <div class="text">{CONSENT_CONFIRM.body.map((t) => <p>{t}</p>)}</div>
+    </details>
+  </Slide>
 </SlideDeck>
 <script>
   const deck = document.querySelector<HTMLElement>('[data-deck]')!;
