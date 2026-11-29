@@ -1,12 +1,14 @@
 // Acceptance letters (#322): one slide list per cohort, shown after the celebration. Each slide answers one question the student has at that
 // moment: am I in, what is it, what do I get, what do I do next. Copy is long and human on purpose. `seatCap` always comes from the cohort row.
 export type LetterSlide = { title: string; lead?: string; paragraphs: string[]; list?: { head: string; text: string }[]; cta: string; action?: { label: string; href: string } };
-export type LetterCtx = { seatCap?: number | null };
+export type LetterCtx = { seatCap?: number | null; danEmail?: string };
 
 export const VENN_CONTACT = 'contact@joinvenn.org';
 /** Read from PUBLIC_QUADRON_CONTACT_EMAIL so no real address lives in this public repo (#322). Never shown as text; only the Email Dan action points at it. */
 const DAN_EMAIL_FALLBACK = 'dan@example.com';
-export const DAN_EMAIL: string = (import.meta as { env?: Record<string, string | undefined> }).env?.PUBLIC_QUADRON_CONTACT_EMAIL || DAN_EMAIL_FALLBACK;
+export const resolveDanEmail = (v?: string | null): string => v?.trim() || DAN_EMAIL_FALLBACK;
+export const DAN_EMAIL: string = resolveDanEmail((import.meta as { env?: Record<string, string | undefined> }).env?.PUBLIC_QUADRON_CONTACT_EMAIL);
+export const danMailto = (email: string = DAN_EMAIL): string => `mailto:${email}?subject=${encodeURIComponent('Venn x Quadron Fall 2026: hello Dan')}`;
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const count = (n: number) => NUMBER_WORDS[n] ?? String(n);
@@ -34,22 +36,35 @@ const aws = ({ seatCap }: LetterCtx): LetterSlide[] => [
   ], cta: 'Continue', action: { label: 'Email Venn', href: `mailto:${VENN_CONTACT}?subject=${encodeURIComponent('Venn x AWS Fall 2026: hello')}` } },
 ];
 
-const quadron = ({ seatCap }: LetterCtx): LetterSlide[] => [
+const quadron = ({ seatCap, danEmail }: LetterCtx): LetterSlide[] => [
   { title: 'Welcome to the Quadron cohort.', paragraphs: [
     `You are ${oneOf(seatCap)} we picked for the Venn x Quadron Fall 2026 cohort. We read a lot of applications this season, and yours made the short pile for a reason we were glad to find.`,
-    'Take a second with that, then read on for what this cohort is and the one thing to do next.',
-  ], cta: 'What is the cohort?' },
-  { title: 'Dan Pratl wants to talk to you.', lead: 'Read who he is before you write.', paragraphs: [
-    'He is the person to talk to first, and a few minutes on his page will make your first email better.',
+    'Take a second with that, then read on for who you will be talking to and the one thing to do next.',
+  ], cta: 'Who is Dan?' },
+  { title: 'Dan Pratl wants to talk to you.', lead: 'He is the founder of Quadron and a great mentor.', paragraphs: [
+    'Dan wants to see how Quadron can help you, so the first thing on offer here is a real conversation with him and not a form to fill out.',
+    'He would also love your help with the rollout, because Quadron is fresh out of development and the people who use it first shape what it becomes.',
   ], cta: 'What do I get?', action: { label: 'pratl.me', href: 'https://pratl.me' } },
   { title: 'Your club builds something real.', paragraphs: [
     'Your club will create an event, a competition or a community benefit, and you decide which. Venn gives you the courses, the curriculum and the materials, and matches you with a Venn mentor.',
     'This is an informal association between Venn and Quadron, not an official, paid or corporate deal.',
   ], cta: 'What do I do next?' },
-  { title: 'Email Dan.', lead: 'One email is the whole job.', paragraphs: [
-    'Tell him who you are and what your club wants to build. He wants to hear it from you, in your own words.',
-  ], cta: 'Continue', action: { label: 'Email Dan', href: `mailto:${DAN_EMAIL}?subject=${encodeURIComponent('Venn x Quadron Fall 2026: hello Dan')}` } },
+  { title: 'Email Dan.', lead: 'One email to schedule a time is the whole job.', paragraphs: [
+    'Tell him who you are and what your club wants to build, and ask for a time that works for you. From there the conversation is between you and Dan, and Venn stays out of it.',
+  ], cta: 'Continue', action: { label: 'Email Dan', href: danMailto(danEmail ?? DAN_EMAIL) } },
 ];
 
 export const LETTERS: Record<string, (c: LetterCtx) => LetterSlide[]> = { aws, quadron };
 export const lettersFor = (slug: string, ctx: LetterCtx): LetterSlide[] | null => (Object.hasOwn(LETTERS, slug) ? LETTERS[slug](ctx) : null);
+
+export const BALANCE_LINE = 'We recommend balancing both evenly, so give each cohort the same care instead of letting one crowd out the other.';
+export type DualCard = { slug: 'aws' | 'quadron'; name: string; summary: string; action?: { label: string; href: string } };
+/** Two letters side by side for a student accepted to both: AWS on the left, Quadron on the right, whatever order the rows arrive in. */
+export function dualLetters(cohorts: { slug: string; name: string; seatCap?: number | null }[], ctx: LetterCtx): { cards: DualCard[]; balance: string } | null {
+  const a = cohorts.find((c) => c.slug === 'aws'), q = cohorts.find((c) => c.slug === 'quadron');
+  if (!a || !q) return null;
+  return { balance: BALANCE_LINE, cards: [
+    { slug: 'aws', name: 'AWS', summary: `You are ${oneOf(a.seatCap)} in the AWS cohort. You will turn four Amazon Leadership Principles into sessions and events for younger students, with AWS people behind you.` },
+    { slug: 'quadron', name: 'Quadron', summary: `You are ${oneOf(q.seatCap)} in the Quadron cohort. Dan Pratl, Quadron's founder and a great mentor, wants to talk with you about how Quadron can help and about the rollout.`, action: { label: 'Email Dan', href: danMailto(ctx.danEmail ?? DAN_EMAIL) } },
+  ] };
+}

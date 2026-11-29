@@ -42,3 +42,16 @@ export function revealLetter(o: { outcome: string; firstName?: string | null; co
     'We read your application closely and could not offer you a seat this time, which says more about how few seats we have than about the work you showed us.',
     'Next, the following pages share what tends to help, and you are welcome to apply again.'] };
 }
+
+/** The celebrations in order. A student in both cohorts gets AWS first and then Quadron as a second celebration; everyone else gets one. */
+export function revealSteps(o: { outcome: string; firstName?: string | null; cohorts?: RevealCohort[] }): RevealLetter[] {
+  const cs = (o.cohorts ?? []).filter((c) => PARTNER[c.slug]);
+  const aws = cs.find((c) => c.slug === 'aws'), quadron = cs.find((c) => c.slug === 'quadron');
+  if (o.outcome !== 'cohort' || !aws || !quadron) return [revealLetter(o)];
+  const first = revealLetter({ ...o, cohorts: [aws] });
+  const second = revealLetter({ ...o, cohorts: [quadron] });
+  return [first, { ...second, headline: 'Double congratulations, you are in the Quadron Fall 2026 cohort too.', paragraphs: [
+    second.paragraphs[0].replace('we picked this season', 'we picked for Quadron this season'),
+    'Quadron wants to meet you as well, and the next page puts both of your letters side by side.',
+  ] }];
+}

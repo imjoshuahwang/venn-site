@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { revealLetter, VENN_LOGO } from './reveal-letter.ts';
+import { revealLetter, revealSteps, VENN_LOGO } from './reveal-letter.ts';
 
 const cohort = (slug: string, seatCap: number | null) => ({ slug, name: `${slug} Fall Cohort 2026`, seatCap });
 const all = ['cohort', 'peer', 'network_waitlist', 'track_waitlist', 'not_this_season'] as const;
@@ -30,4 +30,23 @@ test('Venn logo on every letter, partner logos beside it for cohorts', () => {
 test('cohort letter names the cohort, why it matters and what happens next', () => {
   const t = text(revealLetter({ outcome: 'cohort', firstName: 'Maya', cohorts: [cohort('aws', 10)] }));
   assert.match(t, /Fall 2026/); assert.match(t, /next/i);
+});
+
+test('cohort-both: AWS is celebrated first, then Quadron as a second celebration, each with Venn beside the partner', () => {
+  const steps = revealSteps({ outcome: 'cohort', firstName: 'Maya', cohorts: [cohort('quadron', 20), cohort('aws', 10)] });
+  assert.equal(steps.length, 2);
+  assert.match(steps[0].headline, /AWS/);
+  assert.doesNotMatch(steps[0].headline, /Quadron/);
+  assert.deepEqual(steps[0].logos.map((l) => l.alt), ['Venn', 'AWS']);
+  assert.match(steps[1].headline, /Quadron/);
+  assert.match(steps[1].headline, /too/i);
+  assert.deepEqual(steps[1].logos.map((l) => l.alt), ['Venn', 'Quadron']);
+  assert.equal(steps[0].greeting, 'Maya,');
+  assert.doesNotMatch(steps.map(text).join('\n'), /dear applicant/i);
+  assert.match(steps[0].paragraphs[0], /one of ten/);
+  assert.match(steps[1].paragraphs[0], /one of twenty/);
+});
+test('single cohort and other outcomes stay one step', () => {
+  assert.equal(revealSteps({ outcome: 'cohort', firstName: 'Maya', cohorts: [cohort('aws', 10)] }).length, 1);
+  assert.equal(revealSteps({ outcome: 'peer', firstName: 'Maya' }).length, 1);
 });

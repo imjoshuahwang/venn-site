@@ -31,14 +31,14 @@ const { title, lead = '', cta = 'Continue', ghost = false, error = '', ...rest }
   .deck .pw input { padding-right: 72px; }
   .deck .pw .show { position: absolute; right: 0; top: 0; min-width: 64px; min-height: 100%; background: none; border: 0; font: inherit; font-size: var(--fs-17); font-weight: 600; color: var(--muted); cursor: pointer; }
   .deck .slide {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
     padding: var(--sp-64) max(var(--sp-24), env(safe-area-inset-right)) var(--sp-48) max(var(--sp-24), env(safe-area-inset-left));
     opacity: 0; visibility: hidden; transform: translate3d(0, 28px, 0);
     transition: opacity var(--dur-slide) var(--ease), transform var(--dur-slide) var(--ease-spring), visibility 0s linear var(--dur-slide);
   }
   .deck .slide[data-pos="before"] { transform: translate3d(0, -28px, 0); }
   .deck .slide[data-pos="current"], .deck:not([data-ready]) .slide:first-of-type { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-  .deck .inner { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-16); }
+  .deck .inner { margin: auto; width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-16); }
   .deck .inner > * { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity var(--dur-slide) var(--ease), transform var(--dur-slide) var(--ease-spring); }
   .deck .slide[data-pos="current"] .inner > *, .deck:not([data-ready]) .slide:first-of-type .inner > * {
     opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * var(--dur-stagger));

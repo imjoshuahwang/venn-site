@@ -36,6 +36,10 @@ async function walk(outcome) {
   await page.locator('[data-ceremony][data-ready]').waitFor({ state: 'attached' });
   await current(page).getByRole('button', { name: 'Open' }).click();
   await current(page).getByRole('button', { name: 'Continue' }).click();
+  for (let i = 0; i < 3 && !(await page.locator('[data-slide][data-pos="current"] [data-letter-slot]').count()); i++) {
+    await page.waitForTimeout(500);
+    await current(page).locator('[data-next]').click();
+  }
   return { ctx, page, errors, external };
 }
 async function readLetters(page, n) {

@@ -48,7 +48,7 @@ async function openSeal(page) {
   await current(page).getByRole('button', { name: 'Open' }).click();
 }
 
-for (const [outcome, answer, partners] of [['cohort-aws', /You are in the .* Fall 2026/, ['AWS']], ['cohort-quadron', /You are in the .* Fall 2026/, ['Quadron']], ['cohort-both', /You are in the .* Fall 2026/, ['AWS', 'Quadron']]]) {
+for (const [outcome, answer, partners] of [['cohort-aws', /You are in the .* Fall 2026/, ['AWS']], ['cohort-quadron', /You are in the .* Fall 2026/, ['Quadron']], ['cohort-both', /You are in the AWS Fall 2026/, ['AWS']]]) {
   test(`${outcome}: seal, pause, celebration, answer first, letter slots`, async () => {
     const { ctx, page, errors, external } = await open(outcome);
     await page.waitForTimeout(300);
@@ -65,10 +65,13 @@ for (const [outcome, answer, partners] of [['cohort-aws', /You are in the .* Fal
     await page.locator('[data-celebrate][data-state="done"]').waitFor({ timeout: 6000 });
     const gaps = await page.evaluate(() => window.__gaps.slice(5).sort((a, b) => a - b));
     assert.ok(gaps[Math.floor(gaps.length * 0.95)] < 50, `rAF gap p95 ${gaps[Math.floor(gaps.length * 0.95)]}ms`);
-    await current(page).getByRole('button', { name: 'Continue' }).click();
+    for (let i = 0; i < 3 && !(await page.locator('[data-slide][data-pos="current"] [data-letter-slot]').count()); i++) {
+      await current(page).locator('[data-next]').click();
+      await page.waitForTimeout(400);
+    }
     await page.locator('[data-slide][data-pos="current"] [data-letter-slot]').waitFor();
-    assert.deepEqual(await page.locator('[data-letter-slot]').evaluateAll((els) => [...new Set(els.map((e) => e.dataset.cohort))].length), partners.length);
-    assert.equal(await page.locator('[data-celebrate][data-state="running"]').count(), 0, 'one celebration only');
+    assert.deepEqual(await page.locator('[data-letter-slot]').evaluateAll((els) => [...new Set(els.map((e) => e.dataset.cohort))].length), outcome === 'cohort-both' ? 2 : partners.length);
+    if (outcome !== 'cohort-both') assert.equal(await page.locator('[data-celebrate][data-state="running"]').count(), 0, 'one celebration only');
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     await ctx.close();
@@ -94,6 +97,32 @@ test('reduced motion skips the confetti', async () => {
   assert.equal(await current(page).locator('[data-reveal-logos] img').first().getAttribute('alt'), 'Venn');
   assert.equal(await current(page).locator('.inner').evaluate((e) => getComputedStyle(e).animationName), 'none', 'static reveal, no pop animation');
   assert.equal(await page.locator('[data-celebrate][data-state="running"]').count(), 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('cohort-both: AWS celebration, second celebration, two letters side by side with the balance line, no clipping', async () => {
+  const { ctx, page, errors } = await open('cohort-both');
+  await openSeal(page);
+  await page.waitForTimeout(1200);
+  const head = async () => (await current(page).locator('h1').boundingBox()).y;
+  assert.match(await current(page).innerText(), /You are in the AWS Fall 2026/);
+  assert.ok(await head() >= 0, 'heading is not clipped above the viewport');
+  await page.locator('[data-celebrate][data-state="done"]').waitFor({ timeout: 6000 });
+  await current(page).locator('[data-next]').click();
+  await page.waitForTimeout(500);
+  assert.match(await current(page).innerText(), /Quadron Fall 2026 cohort too/);
+  await page.locator('[data-celebrate][data-state="running"]').waitFor({ timeout: 3000 });
+  await page.waitForTimeout(3800);
+  await current(page).locator('[data-next]').click();
+  await page.waitForTimeout(900);
+  const text = await current(page).innerText();
+  assert.match(text, /recommend balancing both evenly/);
+  assert.match(text, /Dan/);
+  const [a, q] = await current(page).locator('[data-dual-card]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  assert.ok(a.right <= q.left + 1 && Math.abs(a.top - q.top) < 4, 'AWS left, Quadron right, same row');
+  assert.ok(q.right <= 390 && a.left >= 0, 'both fit at 390');
+  await page.screenshot({ path: '/tmp/335-both-dual.png' });
   assert.deepEqual(errors, []);
   await ctx.close();
 });
