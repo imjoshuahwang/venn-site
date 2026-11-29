@@ -20,10 +20,10 @@ const oneOf = (seatCap?: number | null) => (seatCap && seatCap > 0 ? `one of ${c
 const aws = ({ seatCap }: LetterCtx): LetterSlide[] => [
   { title: 'Welcome to the AWS cohort.', paragraphs: [
     `You are ${oneOf(seatCap)} we picked for the Venn x AWS Fall 2026 cohort. We read a lot of applications this season, and the way you described what you want to build is one we kept going back to.`,
-    'Take a second with that. Nothing is asked of you on this screen, so the next few are only here to tell you what you just joined.',
+    'AWS staff worked with Venn to build the curriculum, Venn runs the program and coaches you, and AWS tools are optional. Nothing is asked of you on this screen, so the next few are only here to tell you what you just joined.',
   ], cta: 'What is the cohort?' },
   { title: 'A small cohort that gives back.', lead: 'The AWS Fall 2026 cohort is a small group of students who learn from Venn coaches and then put it to work close to home.', paragraphs: [
-    'Each member takes four of the Amazon Leadership Principles, the ones AWS works by, and turns them into something their own community can use, like a workshop at school, a club event or a project for the town. What you learn does not stay in the room. It reaches the people around you.',
+    'Each member takes four of the Amazon Leadership Principles, the ones AWS works by, and turns them into something their own community can use, like a workshop at school, an event for your friends or a project for the town. What you learn does not stay in the room. It reaches the people around you.',
   ], list: [
     { head: 'Learn and Be Curious', text: 'Keep exploring, even when nobody is grading it.' },
     { head: 'Bias for Action', text: 'Build a small thing this week. Most choices can be undone.' },
@@ -32,7 +32,7 @@ const aws = ({ seatCap }: LetterCtx): LetterSlide[] => [
   ], cta: 'What do I get?' },
   { title: 'You get to see it land.', paragraphs: [
     'Venn coaches you, you run something real for the people around you, and you watch what it leads to, so the impact is something you can point at and not a line on a form.',
-    'AWS staff worked with Venn to build the curriculum. Venn runs the program and coaches you, and using AWS tools is up to you. It is an informal link, not an official or paid AWS program.',
+    'It is an informal link between Venn and AWS, not an official or paid AWS program.',
   ], cta: 'What do I do next?' },
   { title: 'Stay in touch with us.', lead: 'This is the next step, and everyone in the cohort does it.', paragraphs: [
     `Email Josh and the Venn team at ${VENN_CONTACT}. The email has five questions about you and what you want to build, and your answers are how we plan your first session.`,
@@ -42,21 +42,16 @@ const aws = ({ seatCap }: LetterCtx): LetterSlide[] => [
 const quadron = ({ seatCap, danEmail }: LetterCtx): LetterSlide[] => [
   { title: 'Welcome to the Quadron cohort.', paragraphs: [
     `You are ${oneOf(seatCap)} we picked for the Venn x Quadron Fall 2026 cohort. We read a lot of applications this season, and yours made the short pile for a reason we were glad to find.`,
-    'Take a second with that, then read on for who you will be talking to and the one thing to do next.',
+    'Take a second with that, then read on for what Dan wants from you and the one thing to do next.',
+  ], cta: 'What does Dan want?' },
+  { title: 'Dan Pratl wants to talk to you.', lead: 'He is the founder of Quadron and a great mentor.', paragraphs: [
+    'Dan wants to see how Quadron can help you, so the first thing on offer here is a real conversation with him and not a form to fill out.',
+    'He would also love your help the rollout of Quadron, because it is brand new and the first people to use it shape what it becomes.',
   ], cta: 'Who is Dan?' },
   { title: 'Who is Dan?', lead: 'Dan Pratl, founder and CEO of Quadron.', images: [
     { src: '/quadron/dan-pratl.jpg', alt: 'Dan Pratl', width: 441, height: 640 },
   ], paragraphs: [
-    'Quadron is what he is building now. It is verification infrastructure for credible human insight, which is his answer to a world where AI can do the work and the harder question becomes who can prove it was theirs.',
-  ], list: [
-    { head: 'SEC', text: 'Started there after law school, during the Great Recession.' },
-    { head: 'Red Hat', text: 'Chief of staff to the CTO as open source took off.' },
-    { head: 'A crowdfunding startup', text: 'Built it after helping write the enabling legislation.' },
-    { head: 'Ava Labs', text: 'Went deep into crypto.' },
-  ], cta: 'What does he want?' },
-  { title: 'Dan Pratl wants to talk to you.', lead: 'He is the founder of Quadron and a great mentor.', paragraphs: [
-    'Dan wants to see how Quadron can help you, so the first thing on offer here is a real conversation with him and not a form to fill out.',
-    'He would also love your help with the rollout, because Quadron is fresh out of development and the people who use it first shape what it becomes.',
+    'Dan has worked at the SEC, at Red Hat and at startups, and Quadron is what he is building now: a way for people to prove their ideas and work are really their own.',
   ], cta: 'What do I get?' },
   { title: 'Your Thing builds something real.', paragraphs: [
     'Your Thing will create an event, a competition or a community benefit, and you decide which. Venn gives you the courses, the curriculum and the materials, and matches you with a Venn mentor.',

@@ -1,12 +1,15 @@
 // The dark intro before the sealed reveal (#359): pure plan, no DOM. Only an accepted cohort result hears "But you stood out."
-export const SKIP_AFTER_MS = 3000;
+import { ACCEPTANCE } from './proud.ts';
+
+// Tap to skip shows from the first frame, so nobody waits on a screen that looks stuck (#379).
+export const SKIP_AFTER_MS = 0;
 const FAST = 0.04;
 
 const FULL = [
   'Out of 450+ applications across STEM, research, startup incubators and more, Venn looks for truly the best of the best.',
   'We read every single one.',
   'Almost all of them were impressive.',
-  'Only 27 students got a spot.',
+  `Only ${ACCEPTANCE.accepted} students got a spot across all cohorts.`,
   'So we kept asking one question. Who would we be proud to back?',
 ];
 const NEUTRAL = ['Venn read 450+ applications this season.', 'Thank you for sending yours.'];

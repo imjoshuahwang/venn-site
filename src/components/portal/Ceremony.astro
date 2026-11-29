@@ -35,7 +35,7 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
         {reveal.paragraphs.map((p) => <p>{p}</p>)}
         {n === 0 && (result.orgName || result.submitted) && (
           <div class="submitted" data-submitted>
-            {result.orgName && <p class="sub-org"><span>Your organization</span>{result.orgName}</p>}
+            {result.orgName && <p class="sub-org"><span>Your Thing, your club, team or project</span>{result.orgName}</p>}
             {result.submitted && <p class="sub-idea"><span>What you submitted</span>{result.submitted}</p>}
           </div>
         )}
@@ -84,7 +84,7 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
       </Slide>
     )}
   </SlideDeck>
-  <div class="intro" data-intro hidden aria-live="polite"><div class="intro-text" data-intro-text></div><p class="intro-close" data-intro-close></p><button type="button" class="intro-skip" data-intro-skip hidden>Tap to skip</button></div>
+  <div class="intro" data-intro hidden aria-live="polite"><div class="intro-text" data-intro-text></div><p class="intro-close" data-intro-close></p><button type="button" class="intro-skip" data-intro-skip>Tap to skip</button></div>
   <canvas class="celebrate" data-celebrate aria-hidden="true"></canvas>
 </div>
 <style is:global>
@@ -241,7 +241,7 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
       if (s.name === 'arrive') at(s.at, end);
     }
     at(plan.skipAfterMs, () => { skip.hidden = false; });
-    skip.addEventListener('click', end);
+    introEl.addEventListener('click', end);
   }
 
   // Weighted pause: the seal dims and shrinks for 700ms before the deck opens. A tap or Enter on the seal goes through here.
