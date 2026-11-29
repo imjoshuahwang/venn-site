@@ -32,6 +32,8 @@ const showSlots = !replay && !!stubMode() && Astro.url.searchParams.get('setup')
 const setup = { consent: !showSlots, parent: !showSlots, phone: !showSlots };
 if (home.redirectToConsent) return Astro.redirect('/portal/ceremony', 303);
 const email = stub ? STUB_EMAIL : Astro.locals.user?.email ?? '';
+// Demo (dev only, #336): the last screen of the journey offers the way back to /demo. Compiled out of builds.
+const inDemo = import.meta.env.DEV && Astro.cookies.has('venn_demo');
 const none = ceremony.status === 'none' && !consentFailed;
 const failed = ceremony.status === 'error' || consentFailed;
 // The match page is offered once a match is approved or past it; a failing lookup just hides the link.
@@ -53,6 +55,7 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
           <a class="btn btn-ghost" href="/portal/next-steps" data-next-step>Next: {ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? nextStepsFor(null).steps[0] : 'what to do from here'}</a>
           {ceremony.status === 'ok' && <a class="btn btn-ghost" href="/portal?replay=1" data-watch-again>Watch again</a>}
           <a class="btn btn-ghost" href="/portal/consent">Review consent</a>
+          {inDemo && <a class="btn btn-ghost" href="/demo" data-demo-back>Back to the demo</a>}
         </div>
         <p class="hub-note" data-hub-note>This is your portal, and you can always come back to it at joinvenn.org/portal for your results, your next steps and anything new from Venn.</p>
       </Slide>

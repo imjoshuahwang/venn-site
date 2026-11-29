@@ -2,6 +2,10 @@
 export const OUTCOMES = ['cohort-aws', 'cohort-quadron', 'cohort-both', 'peer', 'network_waitlist', 'track_waitlist', 'not_this_season'] as const;
 export type DemoOutcome = (typeof OUTCOMES)[number];
 
+/** The fixture recipient of the acceptance email and the token its button carries (#336). */
+export const demoEmail = (o: DemoOutcome): string => `maya.${o.replace(/_/g, '-')}@example.com`;
+export const demoToken = (o: DemoOutcome): string => `demo-${o.replace(/_/g, '-')}-tok`;
+
 type Row = Record<string, any>;
 export type DemoState = {
   id: string; user: { id: string; email: string }; minor: boolean; season: string;
@@ -36,7 +40,7 @@ export function seedDemo(outcome: DemoOutcome, opts: { minor: boolean; onboarded
   const o = isCohort ? 'cohort' : outcome;
   const result = { id: 1, outcome: o, first_name: 'Maya', status: 'approved', approved_at: now(), cohort_id: cohort ? cohort.id : null, ...(cohorts ? { cohorts } : {}), why_matched: 'You build for teachers and ship.', letter: isCohort ? 'Dear Maya,\n\nWe picked you for this cohort. The Venn team' : LETTER(o), season: 'fall-2026', viewed_at: null, ceremony_done_at: null };
   return {
-    id, user: { id: `demo-user-${id}`, email: 'demo@example.com' }, minor: opts.minor, season: 'fall-2026', result, cohort, mou: null, guiding: [],
+    id, user: { id: `demo-user-${id}`, email: demoEmail(outcome) }, minor: opts.minor, season: 'fall-2026', result, cohort, mou: null, guiding: [],
     team: [], nextMember: 1, peer: { match_id: 1, i_am_down: false, they_are_down: false },
     onboarding: { started: !!opts.onboarded, profile_done: !!opts.onboarded, contact_done: !!opts.onboarded, mou_done: !!opts.onboarded, name: 'Maya Okafor', org: 'Lincoln High Robotics' },
     consent: { done: !!opts.onboarded, answers: {} }, minorMou: { minor_signed: false, parent_signed: false, parent_link_signed: false, parent_name: null, confirmed: false },
@@ -85,7 +89,7 @@ function rpc(s: DemoState, name: string, a: Record<string, any> = {}) {
     case 'portal_event': s.events.add(a.p_step); return ok();
     case 'get_my_first_name': return ok(s.onboarding.name);
     case 'get_onboarding':
-      return ok({ required: true, started: s.onboarding.started, profile_done: s.onboarding.profile_done, contact_done: s.onboarding.contact_done, minor: s.minor, mou_done: s.onboarding.mou_done, name: s.onboarding.name, org: s.onboarding.org });
+      return ok({ required: true, started: s.onboarding.started, profile_done: s.onboarding.profile_done, contact_done: s.onboarding.contact_done, minor: s.minor, mou_done: s.onboarding.mou_done, adult_mou: true, name: s.onboarding.name, org: s.onboarding.org });
     case 'start_onboarding': s.onboarding.started = true; return ok();
     case 'save_onboarding_profile': s.onboarding.profile_done = true; if (a.p_name) s.onboarding.name = a.p_name; return ok();
     case 'save_onboarding_contact': s.onboarding.contact_done = true; return ok();

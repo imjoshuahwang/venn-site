@@ -40,7 +40,7 @@ export function revealLetter(o: { outcome: string; firstName?: string | null; co
     'Next, nothing is needed from you, and we will write the moment something changes.'] };
   return { ...base, tone: 'calm', headline: 'Not this season.', paragraphs: [
     'We read your application closely and could not offer you a seat this time, which says more about how few seats we have than about the work you showed us.',
-    'Next, your portal is open with what tends to help, and you are welcome to apply again.'] };
+    'Next, your results page in the portal has what tends to help, and you are welcome to apply again.'] };
 }
 
 /** The celebrations in order. A student in both cohorts gets AWS first and then Quadron as a second celebration; everyone else gets one. */

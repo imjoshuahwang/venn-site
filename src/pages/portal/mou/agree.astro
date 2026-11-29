@@ -1,0 +1,35 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SlideDeck from '../../../components/portal/slides/SlideDeck.astro';
+import Slide from '../../../components/portal/slides/Slide.astro';
+import { MOU_TEXT } from '../../../data/mou';
+import { getMyResult, signMou } from '../../../lib/portal/api';
+import { getOnboarding, nextOnboardingPath } from '../../../lib/portal/onboarding';
+
+// The 18+ MOU (#336): read, then one click to agree. No signature; under 18 goes to /portal/mou/minor.
+export const prerender = false;
+const sb = Astro.locals.supabase;
+const s = await getOnboarding(sb);
+if (!s?.adultMou) return Astro.redirect(nextOnboardingPath(s) ?? '/portal', 303);
+if (s?.minor) return Astro.redirect('/portal/mou/minor', 303);
+if (s?.mouDone) return Astro.redirect(nextOnboardingPath(s) ?? '/portal', 303);
+let error = '';
+if (Astro.request.method === 'POST') {
+  const { data: result } = await getMyResult(sb);
+  const { error: e } = result ? await signMou(sb, result.id, s?.name || 'Agreed', true) : { error: { message: 'no result' } };
+  if (!e) return Astro.redirect(nextOnboardingPath(await getOnboarding(sb)) ?? '/portal', 303);
+  error = 'We could not save that. Please try again.';
+}
+---
+<Base title="Your MOU | Venn" description="Read and agree to the Venn MOU." bare noindex>
+  <SlideDeck action={Astro.url.pathname} label="Your MOU" start={error ? 1 : 0}>
+    <Slide title="Here is what you are agreeing to." lead="Read it through, and ask us anything that is unclear." cta="Continue">
+      <div class="terms" tabindex="0" role="region" aria-label="Terms">{MOU_TEXT.map((p) => <p>{p}</p>)}</div>
+    </Slide>
+    <Slide title="Ready to agree?" lead="By tapping agree you accept the MOU you just read." cta="I agree" error={error} />
+  </SlideDeck>
+</Base>
+<style is:global>
+  .deck .terms { max-height: 40vh; overflow-y: auto; padding: var(--sp-16); border-radius: var(--r-20); background: var(--panel); font-size: var(--fs-15); line-height: 1.55; color: var(--body); }
+  .deck .terms p { margin: 0 0 var(--sp-8); }
+</style>

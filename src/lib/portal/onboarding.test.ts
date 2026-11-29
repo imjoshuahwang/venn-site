@@ -39,10 +39,12 @@ test('default order is profile, then a minor MOU; contact comes after the reveal
   assert.equal(nextOnboardingPath({ required: true, profileDone: true, contactDone: false, minor: true, mouDone: false }), '/portal/mou/minor');
   assert.equal(nextOnboardingPath({ required: true, profileDone: false, contactDone: false, minor: false, mouDone: false }), '/portal/onboarding/profile');
 });
-test('nextOnboardingPath walks profile, contact, then the MOU for minors only', () => {
+test('nextOnboardingPath walks profile, contact, then the MOU (signature for minors, agree for adults)', () => {
   assert.equal(nextOnboardingPath(base, FULL), '/portal/onboarding/profile');
   assert.equal(nextOnboardingPath({ ...base, profileDone: true }, FULL), '/portal/onboarding/contact');
-  assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true }, FULL), null);
+  assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true }, FULL), null); // prod: adults skip the MOU
+  assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, adultMou: true }, FULL), '/portal/mou/agree');
+  assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, adultMou: true, mouDone: true }, FULL), null);
   assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, minor: true }, FULL), '/portal/mou/minor');
   assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, minor: true, mouDone: true }, FULL), null);
 });

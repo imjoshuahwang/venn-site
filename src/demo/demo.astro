@@ -1,6 +1,9 @@
 ---
 // Dev-only demo entry (#318). Injected by astro.config only for `astro dev`; absent from every build.
 import { OUTCOMES, newDemoId, createDemoSession } from '../lib/portal/demo/index.ts';
+import { demoEmail, demoToken } from '../lib/portal/demo/journey.ts';
+import { render, FROM, SUBJECT } from '../../scripts/portal/send-results.mjs';
+import resultsReady from '../../supabase/templates/results-ready.html?raw';
 export const prerender = false;
 
 const labels: Record<string, string> = {
@@ -14,18 +17,28 @@ if (Astro.request.method === 'POST') {
   const id = newDemoId();
   createDemoSession(id, outcome as (typeof OUTCOMES)[number], { minor: f.get('age') === 'minor', onboarded: f.get('onboarded') === '1' });
   Astro.cookies.set('venn_demo', id, { path: '/', httpOnly: true, sameSite: 'lax' });
-  return Astro.redirect('/portal/set-password', 303);
+  return Astro.redirect(`/demo?mail=${outcome}`, 303);
 }
+// The inbox: the acceptance email as this recipient got it. Its button opens create-account with the recipient's own token.
+const mail = String(Astro.url.searchParams.get('mail') ?? '');
+const o = (OUTCOMES as readonly string[]).includes(mail) ? (mail as (typeof OUTCOMES)[number]) : null;
+const email = o ? render(resultsReady, { name: 'Maya Okafor', link: `/portal/set-password?token=${demoToken(o)}` }).html.replace('<head>', '<head><base target="_top">') : '';
 ---
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Demo</title>
-<style>body{font:16px system-ui;margin:0;padding:24px 16px;max-width:420px}form{display:grid;gap:12px}button{font:inherit;padding:14px;border-radius:10px;border:1px solid #111;background:#fff}fieldset{border:0;padding:0;display:flex;gap:16px}</style></head>
+<style>body{font:16px system-ui;margin:0;padding:24px 16px;max-width:420px}form{display:grid;gap:12px}button{font:inherit;padding:14px;border-radius:10px;border:1px solid #111;background:#fff}p.meta{color:#555;font-size:14px}fieldset{border:0;padding:0;display:flex;gap:16px}</style></head>
 <body>
+{o ? (<>
+  <p class="meta">From {FROM}<br>To {demoEmail(o)}<br>{SUBJECT}</p>
+  <iframe title="Email" srcdoc={email} style="width:100%;height:640px;border:1px solid #ddd;border-radius:10px"></iframe>
+  <p><a href="/demo">Back to the demo</a></p>
+</>) : (<>
 <h1>Demo</h1>
 <form method="post">
   <label><input type="checkbox" name="onboarded" value="1"> Already onboarded</label>
   <fieldset><label><input type="radio" name="age" value="adult" checked> 18+</label><label><input type="radio" name="age" value="minor"> Minor</label></fieldset>
   {OUTCOMES.map((o) => <button type="submit" name="outcome" value={o}>{labels[o]}</button>)}
 </form>
+</>)}
 </body></html>
