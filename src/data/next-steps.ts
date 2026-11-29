@@ -71,12 +71,14 @@ export function nextStepsFor(partner: string | null | undefined): NextStepsConfi
   return partner != null && Object.hasOwn(NEXT_STEPS, partner) ? NEXT_STEPS[partner] : NEXT_STEPS.venn;
 }
 
-// Acceptance email (#355, #371): five concrete questions, one per slide. Each has an example answer shown as the placeholder.
-// The pillar question has no textarea: the student taps one of the PILLARS cards (src/data/program-guide.ts).
+// Acceptance email (#355, #371, #377): seven short asks, one per slide, every one skippable. Each has an example answer shown as the placeholder.
+// The topic question has no textarea: the student taps one of the PILLARS cards (src/data/program-guide.ts), shown to them as a "topic".
 export const EMAIL_QUESTIONS: { id: string; q: string; hint: string; example: string; pillar?: true }[] = [
-  { id: 'thing', q: 'What is your Thing, and how big is it?', hint: 'Say what it is, how many people are in it, and how long it has run.', example: 'Example: A coding club at Lincoln High. 12 members, running for 2 years.' },
-  { id: 'past', q: 'What have you done so far?', hint: 'Use numbers. How many events, people or hours?', example: 'Example: We taught 40 kids to code at the library over 6 workshops.' },
+  { id: 'thing', q: 'What are you working on, and who is in it?', hint: 'Your Thing is the group or project you run. Just me is a fine answer.', example: 'Example: A coding group at Lincoln High with 12 members. Or: Just me, building an app for my school.' },
+  { id: 'past', q: 'What have you done so far?', hint: 'Use numbers if you can. How many events, people or hours?', example: 'Example: We taught 40 kids to code at the library over 6 workshops.' },
   { id: 'events', q: 'Have you run or planned any in-person events?', hint: 'Say what, where and when. It is fine if the answer is not yet.', example: 'Example: We ran a hack night for 30 people in March and plan a demo day in December.' },
-  { id: 'pillar', q: 'Which AWS pillar fits your next project best?', hint: 'Tap one. You can change it later.', example: '', pillar: true },
-  { id: 'idea', q: 'What is one project you could do next?', hint: 'One idea, who it helps, and one number you want to hit.', example: 'Example: A weekend coding class for 20 middle schoolers at our library, finished by December.' },
+  { id: 'topic', q: 'Which topic fits your next project best?', hint: 'Tap one. You can change it later.', example: '', pillar: true },
+  { id: 'idea', q: 'What is one project you could do next?', hint: 'Just the idea, in a sentence or two.', example: 'Example: A weekend coding class at our library.' },
+  { id: 'who', q: 'Who would it help?', hint: 'Say who, in a few words.', example: 'Example: 20 middle schoolers who have never coded.' },
+  { id: 'number', q: 'Is there one number you want to hit?', hint: 'This one is extra. Skip it if you are not sure yet.', example: 'Example: 20 kids finished by December.' },
 ];

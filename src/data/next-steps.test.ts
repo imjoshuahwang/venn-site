@@ -57,12 +57,20 @@ test('aws config never mentions Quadron', () => {
   for (const s of strings) assert.doesNotMatch(s, /quadron/i, s);
 });
 
-test('acceptance questions are concrete: Thing, past numbers, events, one pillar pick, one project idea, each with an example', () => {
-  assert.deepEqual(EMAIL_QUESTIONS.map((x) => x.id), ['thing', 'past', 'events', 'pillar', 'idea']);
+test('acceptance questions: one ask each, optional, plain words, a solo-friendly Thing question, no jargon', () => {
+  assert.deepEqual(EMAIL_QUESTIONS.map((x) => x.id), ['thing', 'past', 'events', 'topic', 'idea', 'who', 'number']);
   assert.equal(EMAIL_QUESTIONS.filter((x) => x.pillar).length, 1);
   for (const x of EMAIL_QUESTIONS) {
-    assert.ok(!/\u2014/.test(x.q + x.hint + x.example), `no em dash in ${x.id}`);
+    const all = x.q + x.hint + x.example;
+    assert.ok(!/\u2014/.test(all), `no em dash in ${x.id}`);
+    assert.ok(!/pillar|\borgs?\b|organization|club/i.test(all), `no jargon in ${x.id}`);
     assert.ok(x.pillar || /^Example: /.test(x.example), `${x.id} has an example placeholder`);
   }
+  const thing = EMAIL_QUESTIONS[0];
+  assert.match(thing.q, /working on/i);
+  assert.match(thing.hint + thing.example, /just me/i, 'solo is a valid answer');
+  const idea = EMAIL_QUESTIONS.find((x) => x.id === 'idea')!;
+  assert.ok(!/who it helps|number/i.test(idea.hint), 'idea is only the idea');
   assert.ok(!EMAIL_QUESTIONS.some((x) => /what do you want to do/i.test(x.q)));
 });
+

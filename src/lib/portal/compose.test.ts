@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { composeUrl, ccFromEnv } from './compose.ts';
+import { composeUrl, ccFromEnv, composeBody, mailtoUrl, composeCopyText } from './compose.ts';
 
 const answers = [{ q: 'What do you want to do?', a: 'Run a hack night & demo day' }, { q: 'More?', a: 'Line one\nLine two #1 100%' }];
 
@@ -26,4 +26,21 @@ test('cc comes from env and falls back to example.com', () => {
 
 test('a blank name still gives a usable subject', () => {
   assert.match(new URL(composeUrl({ name: ' ', answers })).searchParams.get('su')!, /a new student/);
+});
+
+test('skipped questions leave the email, they do not show a placeholder', () => {
+  const body = composeBody('Maya', [{ q: 'One?', a: 'Yes' }, { q: 'Two?', a: '  ' }]);
+  assert.ok(body.includes('One?\nYes'));
+  assert.ok(!body.includes('Two?') && !/no answer/i.test(body));
+});
+
+test('no Gmail: mailto and copy text carry the same to, cc, subject and body', () => {
+  const m = mailtoUrl({ name: 'Maya', answers, cc: 'boss@example.org' });
+  assert.ok(m.startsWith('mailto:contact@joinvenn.org?'));
+  const u = new URL(m);
+  assert.equal(u.searchParams.get('cc'), 'boss@example.org');
+  assert.match(u.searchParams.get('subject')!, /Maya/);
+  assert.ok(u.searchParams.get('body')!.includes('Line one\nLine two #1 100%'));
+  const c = composeCopyText({ name: 'Maya', answers, cc: 'boss@example.org' });
+  assert.ok(c.startsWith('To: contact@joinvenn.org\nCc: boss@example.org\nSubject: ') && c.includes('Run a hack night & demo day'));
 });
