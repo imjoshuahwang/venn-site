@@ -3,6 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { signIn } from './login.mjs';
 import { chromium, devices } from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
 import { freePort, stopServer, supabaseStatus } from '../scripts/qa/dev-server.mjs';
@@ -62,11 +63,7 @@ async function makeLead(tag) {
 
 async function login(page, email) {
   await admin.from('portal_rate_hits').delete().gte('id', 0);
-  await page.goto(`${BASE}/portal/login`);
-  await page.fill('input[name=email]', email);
-  await page.fill('input[name=password]', PASSWORD);
-  await page.waitForFunction(() => document.querySelector('input[name="cf-turnstile-response"]')?.value);
-  await page.click('button[type=submit]');
+  await signIn(page, BASE, email, PASSWORD);
   await page.waitForURL(/\/portal(\/ceremony)?$/);
 }
 
@@ -97,8 +94,8 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await shot('team-empty');
     await checkLayout(page, 'empty');
     for (const n of [1, 2, 3]) {
-      await page.fill('input[name=email]', `contact+portal-e2e-team-${run}-${slug}-m${n}@joinvenn.org`);
-      await page.click('button.pill');
+      await page.fill('form.add input[name=email]', `contact+portal-e2e-team-${run}-${slug}-m${n}@joinvenn.org`);
+      await page.click('form.add button[type=submit]');
       await page.waitForURL(/added=1/);
       assert.equal(await page.locator('.list li').count(), n);
     }
@@ -112,9 +109,9 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await shot('team-removed');
     await checkLayout(page, 'removed');
     // Error state: duplicate live member is refused and nothing is written.
-    await page.fill('input[name=email]', `contact+portal-e2e-team-${run}-${slug}-m2@joinvenn.org`);
-    await page.click('button.pill');
-    await page.locator('[role=alert]').waitFor();
+    await page.fill('form.add input[name=email]', `contact+portal-e2e-team-${run}-${slug}-m2@joinvenn.org`);
+    await page.click('form.add button[type=submit]');
+    await page.locator('.team [role=alert]').waitFor();
     assert.equal(await page.locator('.list li').count(), 2);
     await shot('team-error');
     await checkLayout(page, 'error');

@@ -3,6 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
+import { signIn } from './login.mjs';
 import { chromium, devices } from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
 import { createClient } from '@supabase/supabase-js';
@@ -32,7 +33,7 @@ async function makeUser(tag, level) {
   const app = await admin.from('applications').insert({ role: 'student', level, name: 'E2E Student', email, working_on: 'e2e' }).select('id').single();
   assert.ifError(app.error);
   created.push({ id: data.user.id, appId: app.data.id });
-  return { email, id: data.user.id };
+  return { email, id: data.user.id, appId: app.data.id };
 }
 
 before(async () => {
@@ -59,11 +60,7 @@ after(async () => {
 
 async function login(page, email) {
   await admin.from('portal_rate_hits').delete().gte('id', 0);
-  await page.goto(`${BASE}/portal/login`);
-  await page.fill('input[name=email]', email);
-  await page.fill('input[name=password]', PASSWORD);
-  await page.waitForFunction(() => document.querySelector('input[name="cf-turnstile-response"]')?.value);
-  await page.click('button[type=submit]');
+  await signIn(page, BASE, email, PASSWORD);
   await page.waitForURL(/\/portal\/(ceremony|onboarding)/);
 }
 const readAll = async (page) => { while (await page.locator('[data-next]').isVisible()) await page.click('[data-next]'); };
@@ -86,43 +83,45 @@ async function checkLayout(page, label) {
 
 const ctxOpts = () => ({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const shot = (page, name) => page.screenshot({ path: `${SHOTS}${name}.png`, fullPage: true, scale: 'css' });
-const row = async (id) => (await admin.from('applications').select('*').eq('id', id).single()).data;
+const row = async (id) => { const r = await admin.from('applications').select('*').eq('id', id).single(); if (r.error) throw new Error(JSON.stringify(r.error)); return r.data; };
 const path = (page) => new URL(page.url()).pathname;
 const bday = (years, extraDays = 0) => { const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() - years); d.setUTCDate(d.getUTCDate() + extraDays); return d.toISOString().slice(0, 10); };
 
 async function overflow(page, label) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${label}: horizontal overflow`);
 }
+const CUR = '[data-slide][data-pos="current"]';
 async function toProfile(page, u) {
   await login(page, u.email);
   await page.goto(`${BASE}/portal/set-password`);
   await shot(page, `${u.tag}-1-account`);
   await page.fill('input[name=password]', PASSWORD + '-new'); // must differ from the password the test user was made with
   await page.waitForFunction(() => document.querySelector('input[name="cf-turnstile-response"]')?.value);
-  await page.click('button[type=submit]');
+  await page.click(`${CUR} [data-next]`);
+  await page.waitForURL('**/portal/account-created'); // the one-time notice comes before onboarding
+  await page.click('[data-account-created] a.btn');
   await page.waitForURL('**/portal/onboarding/profile');
 }
-async function profile(page, u, birthday) {
+async function profile(page, u, birthday, lands = /^\/portal(\/ceremony)?$/) {
   await page.fill('input[name=name]', 'Ada Tester'); await shot(page, `${u.tag}-2-name`);
-  await page.click('[data-panel]:visible [data-next]');
+  await page.click(`${CUR} [data-next]`);
   await page.fill('input[name=location]', 'Lagos, Nigeria'); await shot(page, `${u.tag}-3-location`);
-  await page.click('[data-panel]:visible [data-next]');
+  await page.click(`${CUR} [data-next]`);
   await page.fill('input[name=birthday]', birthday); await shot(page, `${u.tag}-4-birthday`);
-  await page.click('form.ob-form button[type=submit]');
-  await page.waitForURL((u) => /^\/portal(\/ceremony)?$/.test(u.pathname)); // #240: the result comes next; org and phone follow the reveal
+  await page.click(`${CUR} [data-next]`);
+  await page.waitForURL((u) => lands.test(u.pathname)); // #240: the result comes next; org and phone follow the reveal
   await page.goto(`${BASE}/portal/onboarding/contact`);
 }
 async function contact(page, u) {
   await shot(page, `${u.tag}-5-org`);
-  await page.locator('label.ob-choice:has(input[value=yes])').first().click();
+  await page.locator('label.choice:has(input[value=yes])').first().click(); // choosing moves on by itself
   await page.fill('input[name=phone]', '+1 415 555 0123'); await shot(page, `${u.tag}-6-phone`);
-  await page.click('[data-panel]:visible [data-next]');
+  await page.click(`${CUR} [data-next]`);
   await shot(page, `${u.tag}-7-whatsapp`);
-  await page.locator('label.ob-choice:has(input[name=whatsapp][value=yes])').click();
-  assert.match(await page.locator('[data-consent-text]').innerText(), /trusted Venn team member.*WhatsApp is the main channel/);
+  await page.locator('label.choice:has(input[name=whatsapp][value=yes])').click();
+  assert.match(await page.locator(`${CUR} .lead`).innerText(), /trusted Venn team member.*WhatsApp is the main channel/);
   await shot(page, `${u.tag}-8-consent`);
-  await page.locator('.ob-consent').click();
-  await page.click('form.ob-form button[type=submit]');
+  await page.click(`${CUR} [data-next]`);
 }
 
 test('adult: set-password, profile, contact, then /portal (390px)', async () => {
@@ -144,9 +143,9 @@ test('under 18: ends on the MOU step (390px)', async () => {
   const u = { ...(await makeUser('minor', 'high_school')), tag: 'minor' };
   const ctx = await browser.newContext(ctxOpts()); const page = await ctx.newPage();
   await toProfile(page, u);
-  await profile(page, u, bday(18, 1)); // turns 18 tomorrow
+  await profile(page, u, bday(18, 1), /^\/portal\/mou\/minor$/); // turns 18 tomorrow: the minor MOU step comes right after the profile
   await contact(page, u);
-  await page.waitForURL((u) => /^\/portal(\/ceremony)?$/.test(u.pathname)); // the MOU step is reached from the post-reveal checklist (C2)
+  await page.waitForURL((u) => u.pathname === '/portal/mou/minor'); // contact is saved, and the minor still ends on the MOU step
   await ctx.close();
 });
 
@@ -155,13 +154,13 @@ test('phone and WhatsApp are required: errors, no write', async () => {
   const ctx = await browser.newContext(ctxOpts()); const page = await ctx.newPage();
   await toProfile(page, u);
   await profile(page, u, bday(20));
-  await page.locator('label.ob-choice:has(input[value=yes])').first().click();
-  await page.click('[data-panel]:visible [data-next]'); // empty phone
-  assert.match(await page.locator('[data-err]:visible').innerText(), /phone number/);
+  await page.locator('label.choice:has(input[value=yes])').first().click();
+  await page.click(`${CUR} [data-next]`); // empty phone
+  assert.match(await page.locator(`${CUR} [data-err]`).innerText(), /phone number/);
   await shot(page, 'req-phone-error');
   await page.fill('input[name=phone]', '+14155550123');
-  await page.click('[data-panel]:visible [data-next]');
-  assert.equal(await page.locator('input[name=whatsapp]').first().isVisible(), true); // no choice yet: the form cannot finish
+  await page.click(`${CUR} [data-next]`);
+  assert.equal(await page.locator(`${CUR} input[name=whatsapp]`).count(), 2); // no choice yet: the form cannot finish
   // Server side: a post without WhatsApp is refused and writes nothing.
   const res = await page.request.post(`${BASE}/portal/onboarding/contact`, { form: { orgOk: 'yes', phone: '+14155550123', consent: 'on' }, headers: { origin: BASE } });
   assert.match(await res.text(), /WhatsApp/);

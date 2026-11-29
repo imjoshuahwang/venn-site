@@ -9,13 +9,14 @@ import { localServerEnv } from '../scripts/qa/portal.mjs';
 import { ACCEPT_W, ACCEPT_H } from '../src/lib/portal/accept-card.ts';
 
 const SHOTS = process.env.SHOTS;
+const DAN_TEST_EMAIL = 'dan@example.com';
 let base, server, browser;
 const freePort = () => new Promise((res) => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => res(p)); }); });
 
 before(async () => {
   const port = await freePort();
   base = `http://localhost:${port}`;
-  server = spawn('npx', ['astro', 'dev', '--port', String(port), '--host', 'localhost'], { stdio: 'ignore', env: localServerEnv('http://127.0.0.1:54321', 'fixture-anon') });
+  server = spawn('npx', ['astro', 'dev', '--port', String(port), '--host', 'localhost'], { stdio: 'ignore', env: localServerEnv('http://127.0.0.1:54321', 'fixture-anon', { PUBLIC_QUADRON_CONTACT_EMAIL: DAN_TEST_EMAIL }) });
   for (let i = 0; i < 120; i++) { try { if ((await fetch(`${base}/portal/result?stub=cohort`)).status < 500) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
   browser = await chromium.launch();
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -138,7 +139,7 @@ test('quadron: Dan note has a clickable compose action, the card is non-blank, a
   assert.match(await dan.innerText(), /Dan Pratl wants to talk to you/);
   const compose = dan.locator('[data-dan-compose]');
   const href = await compose.getAttribute('href');
-  assert.match(href, /^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&to=contact%40joinvenn\.org/);
+  assert.match(href, /^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&to=dan%40example\.com/);
   assert.match(decodeURIComponent(href), /talk to Dan/);
   assert.equal(await dan.locator('[data-dan-bio]').getAttribute('href'), 'https://pratl.me');
   for (const el of [compose, dan.locator('[data-dan-bio]')]) assert.ok((await el.boundingBox()).height >= 44);

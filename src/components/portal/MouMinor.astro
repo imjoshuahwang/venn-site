@@ -38,6 +38,7 @@ const start = !state.minor_signed ? 0 : 2;
   const go = (i: number) => deck.dispatchEvent(new CustomEvent('deck:goto', { detail: i }));
   const post = async (b: object) => {
     const r = await fetch('/portal/mou/minor/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).catch(() => null);
+    if (r?.status === 401) { location.assign('/portal/login?next=' + encodeURIComponent('/portal/mou/minor')); return { ok: false, error: undefined }; }
     return { ok: !!r?.ok, error: r ? (await r.json().catch(() => ({}))).error as string | undefined : 'No connection. Try again.' };
   };
   const errOf = (i: number) => slides[i].querySelector<HTMLElement>('[data-err]')!;

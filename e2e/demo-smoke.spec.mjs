@@ -11,7 +11,7 @@ const BASE = 'http://127.0.0.1:8030';
 let server, browser;
 const CASES = [
   ['cohort-aws', /Accepted into AWS/], ['cohort-quadron', /Accepted into Quadron/], ['cohort-both', /Accepted into AWS/],
-  ['peer', /Your Peer/], ['network_waitlist', /Network waitlist/], ['track_waitlist', /Track waitlist/], ['not_this_season', /Not this Season/],
+  ['peer', /Your match/], ['network_waitlist', /Network waitlist/], ['track_waitlist', /Track waitlist/], ['not_this_season', /Thank you for applying/],
 ];
 
 before(async () => {
@@ -33,7 +33,9 @@ async function run(outcome, age) {
   page.on('request', (r) => /supabase\.co/.test(r.url()) && external.push(r.url()));
   await page.goto(`${BASE}/demo`);
   if (age === 'minor') await page.getByLabel('Minor').check();
+  await page.getByLabel('Already onboarded').check();
   await page.locator(`button[value="${outcome}"]`).click();
+  await page.frameLocator('iframe[title="Email"]').locator('a[href*="/portal/set-password?token="]').first().click();
   await page.waitForURL(/\/portal\/set-password/);
   await page.goto(`${BASE}/portal/result`);
   return { page, errors, external };
@@ -52,8 +54,8 @@ for (const [outcome, heading] of CASES) {
 test('any password creates the account, minor toggle is honoured, sessions are isolated', async () => {
   const a = await run('peer', 'adult');
   const b = await run('not_this_season', 'minor');
-  await a.page.getByRole('heading', { name: /Your Peer/ }).first().waitFor();
-  await b.page.getByRole('heading', { name: /Not this Season/ }).first().waitFor();
+  await a.page.getByRole('heading', { name: /Your match/ }).first().waitFor();
+  await b.page.getByRole('heading', { name: /Thank you for applying/ }).first().waitFor();
   await b.page.goto(`${BASE}/portal/set-password`);
   await b.page.locator('input[type="password"]').first().fill('whatever-123');
   const second = b.page.locator('input[type="password"]').nth(1);
