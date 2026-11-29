@@ -31,6 +31,7 @@ const draft = config.prompts.map((p) => `${p}\n\n`).join('');
     <ol class="list">{config.done.next.map((n) => <li>{n}</li>)}</ol>
     <ol class="ns-ticks">{config.steps.map((st) => <li data-tick>{st}</li>)}</ol>
     <div class="actions"><a class="btn" href="/portal">Back to your home</a></div>
+    <p class="hub-note" data-hub-note>Your portal at joinvenn.org/portal is where all of this lives, so you can come back to it any time.</p>
   </Slide>
 </SlideDeck>
 <script>

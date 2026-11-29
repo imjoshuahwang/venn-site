@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import AccountCreated from '../../components/portal/AccountCreated.astro';
+import { takeAccountNotice } from '../../lib/portal/account-notice';
+import '../../components/portal/results/outcome.css';
+
+export const prerender = false;
+if (!Astro.locals.user) return Astro.redirect('/portal/login', 302);
+const next = takeAccountNotice(Astro.cookies);
+if (!next) return Astro.redirect('/portal', 303); // shown once: a revisit moves straight on
+---
+<Base title="Account created | Venn" description="Your Venn portal account is ready." bare noindex>
+  <AccountCreated next={next} />
+</Base>

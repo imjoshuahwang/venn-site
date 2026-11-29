@@ -10,3 +10,5 @@
 .deck .person p { margin: 0; color: var(--muted); font-size: var(--fs-15); }
 .deck .person .why { color: var(--ink); font-size: var(--fs-17); }
 .deck [hidden] { display: none !important; }
+
+.hub-note { margin: var(--sp-16) 0 0; font-size: var(--fs-15); line-height: 1.5; color: var(--muted); }
