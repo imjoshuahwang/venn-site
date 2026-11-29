@@ -1,0 +1,129 @@
+-- Minor integrity (#387). One definition of "minor": an application with level high_school or a birthday under 18 (LA day).
+create function public.is_minor_application(p_application_id bigint) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select a.level = 'high_school' or (a.birthday is not null and a.birthday > (public.onboarding_today() - interval '18 years')::date)
+                   from public.applications a where a.id = p_application_id), false)
+$$;
+
+-- Same, for a signed-in user: the application is found through the confirmed auth email.
+create function public.is_minor(uid uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.applications a join auth.users u on a.email_key = public.email_key(u.email)
+                 where u.id = uid and u.email_confirmed_at is not null and public.is_minor_application(a.id))
+$$;
+revoke all on function public.is_minor_application(bigint), public.is_minor(uuid) from public, anon, authenticated;
+
+create or replace function public.minor_mou_is_minor(uid uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$ select public.is_minor(uid) $$;
+
+-- request_parent_consent: same as 20261129000000 but the minor check is is_minor().
+create or replace function public.request_parent_consent(p_user_id uuid, p_parent_email text) returns text
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  uid uuid := p_user_id;
+  tok text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  if uid is null then raise exception 'not signed in' using errcode = '42501'; end if;
+  if not public.is_minor(uid) then raise exception 'not a minor' using errcode = '42501'; end if;
+  if p_parent_email is null or p_parent_email !~ '^[^@\s]+@[^@\s]+$' then raise exception 'invalid email' using errcode = '22023'; end if;
+  if public.email_key(p_parent_email) = (select public.email_key(email) from auth.users where id = uid) then
+    raise exception 'parent email is the student''s own' using errcode = '22023';
+  end if;
+  if exists (select 1 from public.parent_consents where user_id = uid and signed_at is not null) then
+    raise exception 'already signed' using errcode = '23505';
+  end if;
+  update public.parent_consents set expires_at = now() where user_id = uid and signed_at is null and expires_at > now();
+  insert into public.parent_consents (user_id, parent_email, token_hash, expires_at)
+  values (uid, lower(btrim(p_parent_email)), encode(sha256(convert_to(tok, 'utf8')), 'hex'), now() + interval '72 hours');
+  return tok;
+end $$;
+
+create or replace function public.matches_guard() returns trigger language plpgsql security definer set search_path = '' as $$
+declare rq public.results%rowtype; pr public.results%rowtype; pool public.match_pool%rowtype; rq_minor boolean; pr_minor boolean; why text;
+begin
+  select * into rq from public.results where id = new.requester_result_id;
+  if rq.id is null or rq.status <> 'approved' or rq.cohort_id is not null or rq.outcome = 'cohort' or rq.season <> new.season then
+    raise exception 'only an approved student without a cohort partner can be matched' using errcode = '22023';
+  end if;
+  if new.peer_result_id is not null and (tg_op = 'INSERT' or new.peer_result_id is distinct from old.peer_result_id) then
+    select * into pr from public.results where id = new.peer_result_id;
+    select * into pool from public.match_pool where result_id = new.peer_result_id;
+    if pr.id is null or pr.status <> 'approved' or pr.season <> new.season or pool.result_id is null
+       or pool.opted_in_at is null or pool.opted_out_at is not null or pr.application_id = rq.application_id then
+      raise exception 'that peer is not in the pool' using errcode = '22023';
+    end if;
+    rq_minor := public.is_minor_application(rq.application_id);
+    pr_minor := public.is_minor_application(pr.application_id);
+    if rq_minor <> pr_minor then
+      raise exception 'minors are matched only with minors' using errcode = '22023';
+    end if;
+    if exists (select 1 from public.match_blocks b where b.peer_result_id = new.peer_result_id and b.application_id = rq.application_id) then
+      raise exception 'that pair is blocked' using errcode = '22023';
+    end if;
+  end if;
+  -- One role per student. The two ids are locked in order, so A->B and B->C in parallel serialize on B.
+  if new.status in ('draft', 'approved', 'revealed', 'requested', 'unmatched') and (new.peer_result_id is not null or tg_op = 'INSERT')
+     and (tg_op = 'INSERT' or new.peer_result_id is distinct from old.peer_result_id or new.requester_result_id is distinct from old.requester_result_id) then
+    perform pg_advisory_xact_lock(hashtext('match_role:' || k)) from unnest(array(
+      select distinct u from unnest(array[new.requester_result_id, new.peer_result_id]) u where u is not null order by 1)) k;
+    why := public.match_role_conflict(new.requester_result_id, new.peer_result_id, new.id);
+    if why is not null then
+      raise exception 'one match role per student (%)', why using errcode = '22023';
+    end if;
+  end if;
+  return new;
+end $$;
+
+-- The student may not sign the parent role. The parent signs only through the emailed link, and confirm needs that.
+create or replace function public.minor_mou_sign(p_role text, p_png text, p_parent_name text default null) returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare uid uuid := auth.uid(); raw bytea; m public.minor_mou;
+begin
+  if uid is null or not public.is_minor(uid) then raise exception 'not a minor' using errcode = '42501'; end if;
+  if p_role = 'parent' then raise exception 'the parent signs through the emailed link' using errcode = '42501'; end if;
+  if p_role <> 'minor' then raise exception 'bad role' using errcode = '22023'; end if;
+  begin raw := decode(p_png, 'base64'); exception when others then raise exception 'bad signature' using errcode = '22023'; end;
+  if raw is null or length(raw) > 200000 or length(raw) < 100 or substring(raw from 1 for 8) <> '\x89504e470d0a1a0a'::bytea then
+    raise exception 'bad signature' using errcode = '22023';
+  end if;
+  select * into m from public.minor_mou where user_id = uid;
+  if m.confirmed_at is not null then raise exception 'already confirmed' using errcode = '23505'; end if;
+  insert into public.minor_mou (user_id, minor_sig, minor_signed_at) values (uid, raw, now())
+  on conflict (user_id) do update set minor_sig = excluded.minor_sig, minor_signed_at = excluded.minor_signed_at;
+end $$;
+
+create or replace function public.minor_mou_confirm() returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare uid uuid := auth.uid(); m public.minor_mou; pc boolean;
+begin
+  if uid is null or not public.is_minor(uid) then raise exception 'not a minor' using errcode = '42501'; end if;
+  select * into m from public.minor_mou where user_id = uid;
+  select exists (select 1 from public.parent_consents where user_id = uid and signed_at is not null) into pc;
+  if m.minor_sig is null or not pc then raise exception 'signatures missing' using errcode = '55000'; end if;
+  update public.minor_mou set confirmed_at = coalesce(confirmed_at, now()) where user_id = uid;
+end $$;
+
+-- update_my_account: onboarding's age range (12 to 25), and the birthday is locked once any MOU or parent signature exists.
+create or replace function public.update_my_account(p_birthday date default null, p_phone text default null) returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if auth.uid() is null then raise exception 'not signed in' using errcode = '42501'; end if;
+  if p_birthday is not null then
+    if p_birthday > public.onboarding_today() or p_birthday > (public.onboarding_today() - interval '12 years')::date
+       or p_birthday <= (public.onboarding_today() - interval '26 years')::date then
+      raise exception 'birthday must be a past date for an age of 12 to 25' using errcode = '22023';
+    end if;
+    if exists (select 1 from public.mou_signatures m where m.user_id = auth.uid())
+       or exists (select 1 from public.minor_mou m where m.user_id = auth.uid())
+       or exists (select 1 from public.parent_consents p where p.user_id = auth.uid() and p.signed_at is not null) then
+      if exists (select 1 from public.applications where id in (select public.portal_my_application_ids()) and birthday is distinct from p_birthday) then
+        raise exception 'birthday is locked once the MOU is signed' using errcode = '42501';
+      end if;
+    end if;
+  end if;
+  if p_phone is not null and p_phone !~ '^\+[1-9][0-9]{7,14}$' then
+    raise exception 'invalid phone' using errcode = '22023';
+  end if;
+  update public.applications set birthday = coalesce(p_birthday, birthday), phone = coalesce(p_phone, phone)
+  where id in (select public.portal_my_application_ids());
+end $$;
