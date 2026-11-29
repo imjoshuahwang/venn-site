@@ -13,6 +13,7 @@ import { CONSENT_VERSION } from '../../data/consent';
 import { nextStepsFor } from '../../data/next-steps';
 import { getMyMatch } from '../../lib/portal/match-rpc';
 
+import { showDemoChrome, resultsCta } from '../../lib/portal/account';
 import { onboardingRedirect } from '../../lib/portal/onboarding';
 import { fixture } from '../../lib/portal/ceremony-data';
 import { STUB_EMAIL } from '../../lib/portal/dev-fixtures';
@@ -33,7 +34,7 @@ const setup = { consent: !showSlots, parent: !showSlots, phone: !showSlots };
 if (home.redirectToConsent) return Astro.redirect('/portal/ceremony', 303);
 const email = stub ? STUB_EMAIL : Astro.locals.user?.email ?? '';
 // Demo (dev only, #336): the last screen of the journey offers the way back to /demo. Compiled out of builds.
-const inDemo = import.meta.env.DEV && Astro.cookies.has('venn_demo');
+const inDemo = showDemoChrome({ dev: import.meta.env.DEV, demoSession: Astro.cookies.has('venn_demo') });
 const none = ceremony.status === 'none' && !consentFailed;
 const failed = ceremony.status === 'error' || consentFailed;
 // The match page is offered once a match is approved or past it; a failing lookup just hides the link.
@@ -51,10 +52,10 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
       <Slide title="Your results are here." lead={ceremony.status === 'ok' && ceremony.result.cohortName ? ceremony.result.cohortName : 'Read your letter, then see what comes next.'} cta="">
         {ceremony.status === 'ok' && <a class="result-card" href={resultCardHref(ceremony.result)} data-result-card><strong>Your Venn Fall 2026 result is out</strong></a>}
         <div class="actions" data-home>
-          <a class="btn" href="/portal/result">View your results</a>
+          <a class="btn" href="/portal/result">{resultsCta(ceremony.status === 'ok' && !!ceremony.result.viewedAt)}</a>
           {hasMatchLink && <a class="btn btn-ghost" href="/portal/match" data-match-link>Your match</a>}
           <a class="btn btn-ghost" href="/portal/next-steps" data-next-step>Next: {ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? nextStepsFor(null).steps[0] : 'what to do from here'}</a>
-          {inDemo && <a class="btn btn-ghost" href="/demo" data-demo-back>Back to the demo</a>}
+          {inDemo && <a class="btn btn-ghost" href="/demo" data-demo-back>Back to demo</a>}
         </div>
         <p class="hub-note" data-hub-note>This is your portal, and you can always come back to it at joinvenn.org/portal for your results, your next steps and anything new from Venn.</p>
       </Slide>
