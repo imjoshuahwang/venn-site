@@ -10,7 +10,7 @@ import { stopServer } from '../scripts/qa/dev-server.mjs';
 const BASE = 'http://127.0.0.1:8030';
 let server, browser;
 const CASES = [
-  ['cohort-aws', /Accepted into AWS/], ['cohort-quadron', /Accepted into Quadron/], ['cohort-both', /Accepted into AWS/],
+  ['cohort-aws', /Accepted into AWS/], ['cohort-quadron', /Accepted into Quadron/], ['cohort-both', /Accepted into AWS and Quadron/],
   ['peer', /Your match/], ['network_waitlist', /Network waitlist/], ['track_waitlist', /Track waitlist/], ['not_this_season', /Thank you for applying/],
 ];
 

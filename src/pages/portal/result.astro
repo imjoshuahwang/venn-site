@@ -4,7 +4,9 @@ import Portal from '../../layouts/Portal.astro';
 import SharePill from '../../components/portal/SharePill.astro';
 import GuidingQuestions from '../../components/portal/GuidingQuestions.astro';
 import CohortReveal from '../../components/portal/results/CohortReveal.astro';
-import { partnerFor, popupTitle } from '../../data/reveal-partners';
+import { partnerFor } from '../../data/reveal-partners';
+import { resolveCohortOutcome } from '../../data/cohort-outcome';
+import { dualLetters, DAN_EMAIL } from '../../data/reveal-letters';
 import { getMyGuidingAnswers, guidingAccess } from '../../lib/portal/guiding';
 import { Waitlist, NotThisSeason, ResultState, Peer, Cohort } from '../../components/portal/results';
 import { pageFor } from '../../data/portal-copy';
@@ -50,13 +52,15 @@ try {
 if (result && !failed && !stub) firstName = ((await Astro.locals.supabase.rpc('get_my_first_name')).data ?? '').split(' ')[0];
 const access = guidingAccess({ isLead: cohortView?.isLead ?? false, cutoff: cohort?.cohort?.guiding_cutoff });
 const partner = partnerFor(cohort?.cohort?.slug);
+const resolved = resolveCohortOutcome({ outcome: result?.outcome, cohort: cohort?.cohort, cohorts: (cohort as { cohorts?: { slug: string; name: string; seat_cap?: number | null }[] } | null)?.cohorts });
+const dual = resolved.kind === 'both' ? dualLetters(((cohort as { cohorts: { slug: string; name: string; seat_cap?: number | null }[] }).cohorts).map((c) => ({ slug: c.slug, name: c.name, seatCap: c.seat_cap })), { danEmail: DAN_EMAIL }) : null;
 const page = result ? pageFor(result.outcome) : null;
 ---
 <Portal title="Your Result">
   {failed ? <ResultState state="error" />
     : result?.outcome === 'cohort' ? <>
-      {partner && cohort && <CohortReveal partner={partner} resultId={cohort.id} done={!!cohort.ceremony_done_at} stub={!!stub} org={stubOrg} birthday={stubBirthday} />}
-      <Cohort result={cohort} view={cohortView} minor={minor} replay={!!partner} accepted={partner ? popupTitle(partner) : null}>
+      {partner && cohort && <CohortReveal partner={partner} title={resolved.headline} resultId={cohort.id} done={!!cohort.ceremony_done_at} stub={!!stub} org={stubOrg} birthday={stubBirthday} />}
+      <Cohort result={cohort} view={cohortView} minor={minor} replay={!!partner} accepted={partner ? resolved.headline : null} dual={dual}>
       {cohort && <GuidingQuestions slot="guidingQuestions" resultId={cohort.id} answers={guiding} closed={access === 'closed'} readonly={access === 'readonly'} />}
     </Cohort></>
     : result?.outcome === 'peer' ? <Peer view={peer} mine={mine} />

@@ -72,7 +72,7 @@ export function dualLetters(cohorts: { slug: string; name: string; seatCap?: num
   const a = cohorts.find((c) => c.slug === 'aws'), q = cohorts.find((c) => c.slug === 'quadron');
   if (!a || !q) return null;
   return { balance: BALANCE_LINE, cards: [
-    { slug: 'aws', name: 'AWS', summary: `You are ${oneOf(a.seatCap)} in the AWS cohort. You will turn four Amazon Leadership Principles into workshops and events that help your community, with Venn coaches behind you.` },
+    { slug: 'aws', name: 'AWS', summary: `You are ${oneOf(a.seatCap)} in the AWS cohort. You will turn four Amazon Leadership Principles into workshops and events that help your community, with Venn coaches behind you. AWS staff helped Venn build the curriculum, Venn runs the program, and AWS tools are optional.` },
     { slug: 'quadron', name: 'Quadron', summary: `You are ${oneOf(q.seatCap)} in the Quadron cohort. Dan Pratl, Quadron's founder and a great mentor, wants to talk with you about how Quadron can help and about the rollout.`, action: { label: 'Write my email to Dan', href: danCompose(ctx.danEmail ?? DAN_EMAIL) } },
   ] };
 }

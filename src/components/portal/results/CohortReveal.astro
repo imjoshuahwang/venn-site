@@ -5,10 +5,10 @@ import RevealActions from './RevealActions.astro';
 // #226: Play -> dark forest gray -> stat line types -> "But you stood out." -> popup with pastel confetti.
 // Everything partner-specific comes from `partner` (src/data/reveal-partners.ts); this component is never forked per company.
 // It auto-plays only until the ceremony is done (`done` = ceremony_done_at set); after that the letter shows with a small Replay.
-const { partner, resultId, done = false, stub = false, org = '', birthday = null } = Astro.props as { partner: RevealPartner; resultId: number; done?: boolean; stub?: boolean; org?: string; birthday?: string | null };
+const { partner, title: titleOverride = null, resultId, done = false, stub = false, org = '', birthday = null } = Astro.props as { partner: RevealPartner; title?: string | null; resultId: number; done?: boolean; stub?: boolean; org?: string; birthday?: string | null };
 const stat = statLine();
 const hasCopy = Boolean(partner.copy);
-const title = popupTitle(partner);
+const title = titleOverride ?? popupTitle(partner);
 ---
 <div class="rv" data-cohort-reveal data-state="idle" data-stat-text={stat} data-result-id={resultId} data-done={done ? '1' : '0'} data-stub={stub ? '1' : '0'} data-logo={partner.logo} hidden>
   <button class="play" type="button" data-reveal-play aria-label="Play" disabled>
