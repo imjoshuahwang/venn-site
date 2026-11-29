@@ -27,3 +27,7 @@ test('no status or 5xx is the connection text; bad bodies never throw', () => {
   assert.match(capMessage(400, '{not json'), /contact@joinvenn\.org/);
   assert.match(capMessage(400, 'null'), /contact@joinvenn\.org/);
 });
+
+test('turnstile hint asks for a refresh', () => {
+  assert.match(capMessage(403, JSON.stringify({ message: 'turnstile', hint: 'turnstile' })), /confirm you're a person/);
+});
