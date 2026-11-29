@@ -8,6 +8,6 @@ export const gets = [
 
 export const how = [
   ['Apply', 'Tell us what you are building: a club, a nonprofit, a project or a startup. It does not need to be big. It needs to be real.'],
-  ['We pick', 'Venn accepts about 30% of applicants each Season, on what you have already done and what you will do with the network.'],
+  ['We pick', 'Venn accepted 27 of 450+ applicants this Season, on what you have already done and what you will do with the network.'],
   ['You build', 'Meet clubs and companies in your field, run the programs you are matched to, and publish what you made.'],
 ];

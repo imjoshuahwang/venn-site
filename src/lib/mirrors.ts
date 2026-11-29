@@ -20,7 +20,7 @@ function home(): Mirror {
 
 Venn is free for students, always. Companies pay Venn. Venn never sells or shares student data.
 
-Venn has worked with 223 partner organizations across 4 batches (3 complete, Fall 2026 in progress). Together they have reached 500,320 students across 21 countries. Fall 2026 drew 350 applications and Venn accepted about 30% of them. Summer 2026 was a five-week season with Microsoft India: nine student organizations reached 58K+ students.
+Venn has worked with 223 partner organizations across 4 batches (3 complete, Fall 2026 in progress). Together they have reached 500,320 students across 21 countries. Fall 2026 drew 450+ applicants and Venn accepted 27. Summer 2026 was a five-week season with Microsoft India: nine student organizations reached 58K+ students.
 
 Apply: ${link('/apply')}
 For students: ${link('/students')} (markdown: ${mdUrl('/students')})
