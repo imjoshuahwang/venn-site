@@ -167,6 +167,8 @@ async function finish(outcome, page, shot) {
   } else {
     await end.click();
   }
+  // The peer reveal hands off to the results page; waiting for it stops the check below racing the navigation off /portal.
+  if (outcome === 'peer') await page.waitForURL(/\/portal\/result/);
   await page.waitForURL(/\/portal(\/result)?(\?.*)?$/);
   await cur(page).waitFor();
   // A reveal ends on the home or straight on the results page, depending on the outcome.
