@@ -2,7 +2,10 @@
 export const COMPOSE_TO = 'contact@joinvenn.org';
 export const COMPOSE_CC_FALLBACK = 'cc@example.com';
 
-export function ccFromEnv(env: string | undefined = (import.meta as { env?: Record<string, string | undefined> }).env?.PUBLIC_VENN_CC_EMAIL): string {
+// Literal read so Vite inlines it; plain node (unit tests) has no import.meta.env, hence the guard.
+const BUILD_CC: string | undefined = import.meta.env ? import.meta.env.PUBLIC_VENN_CC_EMAIL : undefined;
+
+export function ccFromEnv(env: string | undefined = BUILD_CC): string {
   const v = (env ?? '').trim();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : COMPOSE_CC_FALLBACK;
 }
