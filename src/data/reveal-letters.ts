@@ -44,7 +44,7 @@ const quadron = ({ seatCap, danEmail }: LetterCtx): LetterSlide[] => [
   { title: 'Dan Pratl wants to talk to you.', lead: 'He is the founder of Quadron and a great mentor.', paragraphs: [
     'Dan wants to see how Quadron can help you, so the first thing on offer here is a real conversation with him and not a form to fill out.',
     'He would also love your help with the rollout, because Quadron is fresh out of development and the people who use it first shape what it becomes.',
-  ], cta: 'What do I get?', action: { label: 'pratl.me', href: 'https://pratl.me' } },
+  ], cta: 'What do I get?' },
   { title: 'Your club builds something real.', paragraphs: [
     'Your club will create an event, a competition or a community benefit, and you decide which. Venn gives you the courses, the curriculum and the materials, and matches you with a Venn mentor.',
     'This is an informal association between Venn and Quadron, not an official, paid or corporate deal.',

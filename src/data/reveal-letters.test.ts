@@ -77,3 +77,8 @@ test('dual letters exist only when both cohorts are present', () => {
   assert.equal(dualLetters([{ slug: 'aws', name: 'AWS' }], {}), null);
   assert.equal(dualLetters([], {}), null);
 });
+
+test('Email Dan is the only action on the Quadron letters', () => {
+  const actions = lettersFor('quadron', { seatCap: 20, danEmail: 'dan@invented.test' })!.filter((l) => l.action).map((l) => l.action!.label);
+  assert.deepEqual(actions, ['Email Dan']);
+});
