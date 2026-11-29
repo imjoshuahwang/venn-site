@@ -1,6 +1,7 @@
 ---
 import Portal from '../../layouts/Portal.astro';
 import '../../components/portal/results/outcome.css';
+import { DAN_EMAIL } from '../../data/reveal-letters';
 import AcceptEmail from '../../components/portal/AcceptEmail.astro';
 import { getCeremonyData } from '../../lib/portal/ceremony-data';
 import { fixture } from '../../lib/portal/ceremony-data';
@@ -10,7 +11,8 @@ export const prerender = false;
 const stub = import.meta.env.DEV ? Astro.url.searchParams.get('stub') : null;
 const ceremony = stub ? fixture(stub, true) : await getCeremonyData(Astro).catch(() => null);
 if (ceremony?.status !== 'ok' || ceremony.result.outcome !== 'cohort') return Astro.redirect('/portal', 303);
+const toDan = ceremony.result.cohorts?.length === 1 && ceremony.result.cohorts[0].slug === 'quadron';
 ---
-<Portal title="Your email to Venn">
-  <AcceptEmail name={ceremony.result.firstName ?? ''} />
+<Portal title={toDan ? 'Your email to Dan' : 'Your email to Venn'}>
+  <AcceptEmail name={ceremony.result.firstName ?? ''} to={toDan ? DAN_EMAIL : undefined} />
 </Portal>

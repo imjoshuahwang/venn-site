@@ -1,6 +1,6 @@
 // Acceptance letters (#322): one slide list per cohort, shown after the celebration. Each slide answers one question the student has at that
 // moment: am I in, what is it, what do I get, what do I do next. Copy is long and human on purpose. `seatCap` always comes from the cohort row.
-import { founderMailto } from '../lib/portal/founder-mail.ts';
+import { founderCompose } from '../lib/portal/founder-mail.ts';
 import { bodyFor } from '../lib/portal/stay-in-touch.ts';
 export type LetterImage = { src: string; alt: string; width: number; height: number };
 export type LetterSlide = { title: string; lead?: string; images?: LetterImage[]; paragraphs: string[]; list?: { head: string; text: string }[]; cta: string; action?: { label: string; href: string } };
@@ -11,7 +11,7 @@ export const VENN_CONTACT = 'contact@joinvenn.org';
 const DAN_EMAIL_FALLBACK = 'dan@example.com';
 export const resolveDanEmail = (v?: string | null): string => v?.trim() || DAN_EMAIL_FALLBACK;
 export const DAN_EMAIL: string = resolveDanEmail(import.meta.env ? import.meta.env.PUBLIC_QUADRON_CONTACT_EMAIL : undefined);
-export const danMailto = (email: string = DAN_EMAIL): string => founderMailto('Venn x Quadron Fall 2026: hello Dan', { to: email });
+export const danCompose = (email: string = DAN_EMAIL): string => founderCompose('Venn x Quadron Fall 2026: hello Dan', { to: email });
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const count = (n: number) => NUMBER_WORDS[n] ?? String(n);
@@ -59,7 +59,7 @@ const quadron = ({ seatCap, danEmail }: LetterCtx): LetterSlide[] => [
   ], cta: 'What do I do next?' },
   { title: 'Email Dan.', lead: 'One email to schedule a time is the whole job.', paragraphs: [
     'Tell him who you are and what your Thing wants to build, and ask for a time that works for you. From there the conversation is between you and Dan, and Venn stays out of it.',
-  ], cta: 'Continue', action: { label: 'Email Dan', href: danMailto(danEmail ?? DAN_EMAIL) } },
+  ], cta: 'Continue', action: { label: 'Write my email to Dan', href: danCompose(danEmail ?? DAN_EMAIL) } },
 ];
 
 export const LETTERS: Record<string, (c: LetterCtx) => LetterSlide[]> = { aws, quadron };
@@ -73,6 +73,6 @@ export function dualLetters(cohorts: { slug: string; name: string; seatCap?: num
   if (!a || !q) return null;
   return { balance: BALANCE_LINE, cards: [
     { slug: 'aws', name: 'AWS', summary: `You are ${oneOf(a.seatCap)} in the AWS cohort. You will turn four Amazon Leadership Principles into workshops and events that help your community, with Venn coaches behind you.` },
-    { slug: 'quadron', name: 'Quadron', summary: `You are ${oneOf(q.seatCap)} in the Quadron cohort. Dan Pratl, Quadron's founder and a great mentor, wants to talk with you about how Quadron can help and about the rollout.`, action: { label: 'Email Dan', href: danMailto(ctx.danEmail ?? DAN_EMAIL) } },
+    { slug: 'quadron', name: 'Quadron', summary: `You are ${oneOf(q.seatCap)} in the Quadron cohort. Dan Pratl, Quadron's founder and a great mentor, wants to talk with you about how Quadron can help and about the rollout.`, action: { label: 'Write my email to Dan', href: danCompose(ctx.danEmail ?? DAN_EMAIL) } },
   ] };
 }

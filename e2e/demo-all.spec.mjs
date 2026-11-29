@@ -251,8 +251,8 @@ for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true],
     if (outcome !== 'cohort-aws') {
       assert.ok(dan, 'Email Dan action present');
       const u = new URL(dan);
-      assert.equal(u.protocol, 'mailto:');
-      assert.match(decodeURIComponent(u.pathname), /^[^\s@]+@[^\s@]+$/);
+      assert.equal(u.origin + u.pathname, 'https://mail.google.com/mail/', 'Dan button opens Gmail compose (#386)');
+      assert.match(u.searchParams.get('to') ?? '', /^[^\s@]+@[^\s@]+$/);
       assert.match(u.searchParams.get('cc') ?? '', /^[^\s@]+@[^\s@]+$/);
     }
     await page.evaluate(() => document.querySelector('[data-linkedin]').addEventListener('click', (e) => e.preventDefault()));
@@ -288,6 +288,7 @@ for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true],
     await cur(page).locator('[data-compose]').waitFor();
     const href = await cur(page).locator('[data-compose]').getAttribute('href');
     const g = new URL(href);
+    if (outcome === 'cohort-quadron') assert.equal(g.searchParams.get('to'), new URL(dan).searchParams.get('to'), 'Quadron email goes to Dan (#386)');
     assert.equal(g.origin + g.pathname, 'https://mail.google.com/mail/');
     assert.equal(g.searchParams.get('view'), 'cm');
     assert.match(g.searchParams.get('to') ?? '', /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
