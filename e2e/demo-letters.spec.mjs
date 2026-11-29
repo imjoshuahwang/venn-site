@@ -7,11 +7,12 @@ import * as pw from 'playwright';
 import { localServerEnv } from '../scripts/qa/portal.mjs';
 import { stopServer } from '../scripts/qa/dev-server.mjs';
 
-const BASE = 'http://127.0.0.1:8039';
+const PORT = process.env.PORT || '8039';
+const BASE = process.env.BASE || `http://127.0.0.1:${PORT}`;
 let server, browser;
 before(async () => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/SUPABASE|TURNSTILE|RESEND/.test(k)));
-  server = spawn('npx', ['astro', 'dev', '--host', '127.0.0.1', '--port', '8039'], { env: localServerEnv('http://127.0.0.1:1', 'x', {}, env), stdio: 'ignore', detached: true });
+  server = spawn('npx', ['astro', 'dev', '--host', '127.0.0.1', '--port', new URL(BASE).port], { env: localServerEnv('http://127.0.0.1:1', 'x', {}, env), stdio: 'ignore', detached: true });
   for (let i = 0; i < 120; i++) {
     if (await fetch(`${BASE}/demo`).then((r) => r.ok, () => false)) break;
     await new Promise((r) => setTimeout(r, 500));
@@ -31,6 +32,7 @@ async function walk(outcome) {
   await page.goto(`${BASE}/demo`);
   await page.getByLabel('Already onboarded').check();
   await page.locator(`button[value="${outcome}"]`).click();
+  await page.frameLocator('iframe[title="Email"]').locator('a[href*="/portal/set-password?token="]').first().click();
   await page.waitForURL(/\/portal\/set-password/);
   await page.goto(`${BASE}/portal`);
   await page.locator('[data-ceremony][data-ready]').waitFor({ state: 'attached' });
@@ -60,12 +62,12 @@ const dims = async (page, size) => {
 
 for (const [outcome, names, texts] of [
   ['cohort-aws', ['AWS'], [/one of ten students/, /Bias for Action/, /contact@joinvenn\.org/]],
-  ['cohort-quadron', ['Quadron'], [/one of 20 students/, /Dan Pratl wants to talk to you/, /Email Dan/]],
+  ['cohort-quadron', ['Quadron'], [/one of 20 students/, /Who is Dan/, /Ava Labs/, /Dan Pratl wants to talk to you/, /Email Dan/]],
   ['cohort-both', ['AWS', 'Quadron'], [/one of ten students/, /one of 20 students/, /Email Dan/]],
 ]) {
   test(`${outcome}: letters, share card sizes, LinkedIn intent`, async () => {
     const { ctx, page, errors, external } = await walk(outcome);
-    const seen = (await readLetters(page, 4 * names.length)).join('\n');
+    const seen = (await readLetters(page, names.reduce((n, x) => n + (x === 'Quadron' ? 5 : 4), 0))).join('\n');
     for (const t of texts) assert.match(seen, t);
     await page.screenshot({ path: `/tmp/322-${outcome}-share.png` });
     assert.match(await current(page).innerText(), new RegExp(`names ${names.join(' and ')}`));

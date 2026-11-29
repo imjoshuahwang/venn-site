@@ -57,11 +57,11 @@ test('quadron letter is mostly about Dan: mentor, wants to help, fresh rollout, 
 });
 test('Email Dan points at the env address, with the fallback only when unset', () => {
   const href = lettersFor('quadron', { seatCap: 20, danEmail: 'dan@invented.test' })!.at(-1)!.action!.href;
-  assert.match(href, /^mailto:dan@invented\.test\?subject=/);
+  assert.match(href, /^mailto:dan@invented\.test\?cc=/);
   assert.equal(resolveDanEmail('real@invented.test'), 'real@invented.test');
   assert.equal(resolveDanEmail(''), 'dan@example.com');
   assert.equal(resolveDanEmail(undefined), 'dan@example.com');
-  assert.match(danMailto('a@b.test'), /^mailto:a@b\.test\?subject=/);
+  assert.match(danMailto('a@b.test'), /^mailto:a@b\.test\?cc=/);
 });
 test('dual letters: AWS left, Quadron right, both seat counts from the rows, the balance line, Dan on the Quadron card', () => {
   const d = dualLetters([{ slug: 'quadron', name: 'Quadron', seatCap: 20 }, { slug: 'aws', name: 'AWS', seatCap: 10 }], { danEmail: 'dan@invented.test' })!;
