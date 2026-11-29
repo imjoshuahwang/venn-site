@@ -322,7 +322,7 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
       if (err) err.textContent = 'We could not save that. Please try once more.';
       return;
     }
-    location.assign(cfg.after ?? (cfg.outcome === 'peer' ? '/portal/result' : '/portal'));
+    location.assign(cfg.after ?? (cfg.outcome === 'peer' ? '/portal/result' : cfg.outcome === 'cohort' ? '/portal/email' : '/portal'));
   });
   root.dataset.ready = '';
 </script>

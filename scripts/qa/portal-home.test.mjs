@@ -45,7 +45,7 @@ test('none state names the email, offers a different sign-in and the contact add
 test('post-reveal home: partner name as text (no logo until #241), next step link, the result card replays without writes', () => {
   const s = read('src/pages/portal/index.astro');
   assert.match(s, /lead=\{ceremony\.status === 'ok' && ceremony\.result\.cohortName/); // partner name is the slide lead, plain text
-  assert.match(s, /href="\/portal\/next-steps"/);
+  assert.match(s, /'\/portal\/next-steps'/);
   assert.match(s, /result-card" href=\{resultCardHref/);
   assert.doesNotMatch(s, /<img/);
   const c = read('src/components/portal/Ceremony.astro');

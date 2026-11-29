@@ -1,0 +1,16 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import '../../components/portal/results/outcome.css';
+import AcceptEmail from '../../components/portal/AcceptEmail.astro';
+import { getCeremonyData } from '../../lib/portal/ceremony-data';
+import { fixture } from '../../lib/portal/ceremony-data';
+
+export const prerender = false;
+// Dev only: ?stub=cohort renders with no session, like the home page.
+const stub = import.meta.env.DEV ? Astro.url.searchParams.get('stub') : null;
+const ceremony = stub ? fixture(stub, true) : await getCeremonyData(Astro).catch(() => null);
+if (ceremony?.status !== 'ok' || ceremony.result.outcome !== 'cohort') return Astro.redirect('/portal', 303);
+---
+<Portal title="Your email to Venn">
+  <AcceptEmail name={ceremony.result.firstName ?? ''} />
+</Portal>

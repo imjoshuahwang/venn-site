@@ -41,8 +41,8 @@ test('a rejected ceremony read becomes an error state, not a throw', async () =>
   assert.equal(h.ceremony.status, 'error');
 });
 
-test('result card replays the slideshow and sends accepted students on to logistics', () => {
-  assert.equal(resultCardHref({ outcome: 'cohort' }), '/portal?replay=1&next=logistics');
+test('result card replays the slideshow and sends accepted students on to the email', () => {
+  assert.equal(resultCardHref({ outcome: 'cohort' }), '/portal?replay=1&next=email');
   assert.equal(resultCardHref({ outcome: 'peer' }), '/portal?replay=1');
   assert.equal(resultCardHref(null), null);
 });
