@@ -8,7 +8,7 @@ export const stats = [
 
 export const steps = [
   ['You bring a program and a goal', 'Get your product used by 50 clubs. Run an AI-skills challenge. Hire next summer’s interns. Hit a CSR target of students reached. One sentence is enough to start.'],
-  ['We match it to accepted orgs', 'Venn picks the clubs, nonprofits, chapters and student startups whose members fit your program, from a network that accepts about 30% of applicants.'],
+  ['We match it to accepted orgs', 'Venn picks the clubs, nonprofits, chapters and student startups whose members fit your program, from a network that accepted 27 of 450+ applicants.'],
   ['We run everything with the orgs', 'Contracts, communication, scheduling and working with minors. You never vet or manage a student group yourself.'],
   ['The orgs do the work in public', 'They use your product, put your name on their events and projects, and publish what they did.'],
   ['You get reach and proof', 'A count of students reached per org, the events held and the work published, in a written report at Season end.'],
