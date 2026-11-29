@@ -77,7 +77,7 @@ test('peer page renders applicant text as text and keeps tokens', () => {
   assert.doesNotMatch(s, /set:html|innerHTML/);
   assert.doesNotMatch(s, /confetti/i);
   assert.match(s, /class="btn"/); // the shared deck button carries the 44px tap target
-  assert.match(read('src/components/portal/slides/Slide.astro'), /prefers-reduced-motion|min-height: 44px/);
+  assert.match(read('src/components/portal/slides/Slide.astro'), /prefers-reduced-motion|min-height: var\(--btn-h\)/);
   assert.match(read('src/components/portal/slides/SlideDeck.astro'), /prefers-reduced-motion/);
   assert.match(read('src/styles/base.css'), /\.btn, \.pill \{[^}]*min-height: 44px/);
   assert.match(s, /<Slide title=/);

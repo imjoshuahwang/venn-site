@@ -1,0 +1,27 @@
+/* Layout, type, button and rhythm tokens (#374). Imported by both layouts before base.css.
+   Type sizes are px at 390 / 1440 viewport, interpolated with clamp(). */
+:root {
+  --sp-96: 96px;
+
+  --fs-body: clamp(16px, 15.4px + .15vw, 18px);
+  --fs-lead: clamp(18px, 16.6px + .36vw, 22px);
+  --fs-h3: clamp(20px, 18px + .5vw, 26px);
+  --fs-h2: clamp(28px, 22.1px + 1.52vw, 44px);
+  --fs-h1: clamp(36px, 22.6px + 3.43vw, 72px);
+  --lh-body: 1.5; --lh-lead: 1.4; --lh-h: 1.1; --lh-h1: 1.05;
+  --measure: 65ch; --measure-narrow: 45ch;
+
+  --tap-min: 44px;
+  --btn-h: 48px; --btn-px: 24px;
+  --btn-h-sm: 44px; --btn-px-sm: 16px;
+  --btn-gap: var(--sp-12);
+
+  --gutter: var(--sp-16);
+  --wrap: 1120px; --wrap-narrow: 720px;
+
+  --section-y: clamp(64px, 48px + 4vw, 112px);
+  --block-gap: clamp(32px, 24px + 2vw, 56px);
+  --stack-gap: var(--sp-16);
+}
+@media (min-width: 840px) { :root { --gutter: var(--sp-32); } }
+@media (min-width: 1200px) { :root { --gutter: 40px; } }
