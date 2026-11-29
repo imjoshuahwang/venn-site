@@ -20,8 +20,9 @@ const text = kind === 'peer' ? `${line} Venn matched me with another founder.` :
   .share-state { font-size: var(--fs-15); }
   .share-manual { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12); flex: 1 1 100%; }
   .share-manual[hidden] { display: none; }
-  .share-manual a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+  .share-manual a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--btn-h); border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-decoration: none; }
   .share-manual input { flex: 1 1 200px; min-height: 44px; padding: 0 var(--sp-12); font: inherit; font-size: var(--fs-17); border: 1px solid var(--line); border-radius: var(--r-12); background: var(--white); color: var(--ink); box-sizing: border-box; }
+  .share .pill, .share-manual a { width: 100%; }
   button.pill:disabled { opacity: 0.5; cursor: default; }
   button.pill { border: 0; cursor: pointer; font-family: inherit; }
 </style>
