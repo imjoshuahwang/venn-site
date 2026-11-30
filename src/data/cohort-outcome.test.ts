@@ -33,7 +33,7 @@ test('a cohorts list of one follows that cohort, not the cohort column', () => {
 });
 
 test('non-accepted outcomes and unknown cohorts resolve to none', () => {
-  for (const outcome of ['peer', 'network_waitlist', 'track_waitlist', 'not_this_season']) {
+  for (const outcome of ['network_waitlist', 'track_waitlist', 'not_this_season']) {
     assert.equal(resolveCohortOutcome({ outcome, cohort: null }).kind, 'none');
   }
   const o = resolveCohortOutcome({ outcome: 'cohort', cohort: { slug: 'other', name: 'X' } });

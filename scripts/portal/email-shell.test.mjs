@@ -8,7 +8,7 @@ const dir = new URL('../../supabase/templates/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.html'));
 
 test('templates exist and every one has a preheader entry', () => {
-  assert.ok(files.length >= 16);
+  assert.ok(files.length >= 7);
   for (const f of files) assert.ok(PREHEADERS[f.replace('.preview', '').replace('.html', '')], f);
 });
 

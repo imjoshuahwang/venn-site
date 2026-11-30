@@ -1,10 +1,6 @@
 // Next steps for the non-cohort outcomes (#323). Plain, honest, no promises Venn cannot keep.
 type Step = { title: string; lead: string; points: string[] };
 export const OTHER_STEPS: Record<string, { slides: Step[]; last: { title: string; lead: string } }> = {
-  peer: {
-    slides: [{ title: 'Meet your match.', lead: 'The fastest way to make this season count is a first conversation.', points: ['Say yes on your result page if you have not yet.', 'Once you both accept, your intro unlocks right in the portal.', 'Plan one small thing to build or try together this month.'] }],
-    last: { title: 'That is all you need.', lead: 'Come back whenever you like, your match will be here.' },
-  },
   network_waitlist: {
     slides: [{ title: 'Keep building.', lead: 'Waitlisted Applicants hear about new Programs first, so keep your work moving in the meantime.', points: ['Ship one small thing and keep the link handy.', 'Tell a friend who should apply too.', 'Watch your inbox, we write when a Program opens.'] }],
     last: { title: 'We will be in touch.', lead: 'Nothing else is needed from you right now.' },

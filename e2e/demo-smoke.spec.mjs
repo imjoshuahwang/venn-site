@@ -11,7 +11,7 @@ const BASE = 'http://127.0.0.1:8030';
 let server, browser;
 const CASES = [
   ['cohort-aws', /Accepted into AWS/], ['cohort-quadron', /Accepted into Quadron/], ['cohort-both', /Accepted into AWS and Quadron/],
-  ['peer', /Your match/], ['network_waitlist', /Network waitlist/], ['track_waitlist', /Track waitlist/], ['not_this_season', /Thank you for applying/],
+  ['network_waitlist', /Network waitlist/], ['track_waitlist', /Track waitlist/], ['not_this_season', /Thank you for applying/],
 ];
 
 before(async () => {
@@ -52,9 +52,9 @@ for (const [outcome, heading] of CASES) {
 }
 
 test('any password creates the account, minor toggle is honoured, sessions are isolated', async () => {
-  const a = await run('peer', 'adult');
+  const a = await run('cohort-aws', 'adult');
   const b = await run('not_this_season', 'minor');
-  await a.page.getByRole('heading', { name: /Your match/ }).first().waitFor();
+  await a.page.getByRole('heading', { name: /Accepted into AWS/ }).first().waitFor();
   await b.page.getByRole('heading', { name: /Thank you for applying/ }).first().waitFor();
   await b.page.goto(`${BASE}/portal/set-password`);
   await b.page.locator('input[type="password"]').first().fill('whatever-123');
@@ -65,4 +65,12 @@ test('any password creates the account, minor toggle is honoured, sessions are i
   assert.doesNotMatch(b.page.url(), /login/);
   assert.deepEqual([...a.errors, ...b.errors], []);
   assert.deepEqual([...a.external, ...b.external], []);
+});
+
+test('/demo lists exactly AWS, Quadron, both and the non-accepted outcomes (#404)', async () => {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await page.goto(`${BASE}/demo`);
+  const values = await page.locator('button[name="outcome"], button[value]').evaluateAll((bs) => bs.map((b) => b.value).filter(Boolean));
+  assert.deepEqual(values, ['cohort-aws', 'cohort-quadron', 'cohort-both', 'network_waitlist', 'track_waitlist', 'not_this_season']);
+  await page.context().close();
 });

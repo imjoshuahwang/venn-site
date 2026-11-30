@@ -1,9 +1,9 @@
 ---
 // Share pill (#173): draws the 9:16 card on tap, shares it as a PNG file, else copies the public link.
-interface Props { name?: string | null; label?: string | null; kind?: 'cohort' | 'peer' }
+interface Props { name?: string | null; label?: string | null; kind?: 'cohort' }
 const { name = '', label = '', kind = 'cohort' } = Astro.props;
 const line = 'Venn cohort seats are rare.';
-const text = kind === 'peer' ? `${line} Venn matched me with another founder.` : `${line} I got one.`;
+const text = `${line} I got one.`;
 ---
 <div class="share" data-share data-name={name ?? ''} data-label={label ?? ''} data-text={text}>
   <p class="share-line">{line}</p>

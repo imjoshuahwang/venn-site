@@ -1,4 +1,4 @@
-// #323: non-cohort outcomes (peer, network_waitlist, track_waitlist, not_this_season) click through result, home, next steps at 390x844.
+// #323: non-cohort outcomes (network_waitlist, track_waitlist, not_this_season) click through result, home, next steps at 390x844.
 // Own dev server on port 8035 with no secrets; demo needs none. Zero console errors, no supabase.co request.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,23 +38,17 @@ async function start(outcome) {
 const cur = (page) => page.locator('[data-slide][data-pos="current"]');
 const advance = async (page) => { await cur(page).locator('[data-next]').first().click(); await page.waitForTimeout(450); };
 
-for (const outcome of ['network_waitlist', 'track_waitlist', 'not_this_season', 'peer']) {
+for (const outcome of ['network_waitlist', 'track_waitlist', 'not_this_season']) {
   test(`${outcome}: result, home, next steps`, async () => {
     const { page, errors, external } = await start(outcome);
     await page.goto(`${BASE}/portal/result`);
     await cur(page).waitFor();
-    if (outcome === 'peer') {
-      await cur(page).getByRole('button', { name: 'Would you be down to meet them?' }).waitFor({ timeout: 15000 });
-      await cur(page).getByRole('button', { name: 'Would you be down to meet them?' }).click();
-      await cur(page).getByText("Sounds good. We've accepted your match. We'll see if they accept, and then we'll connect you.").waitFor();
-    } else {
+    await advance(page);
+    await cur(page).locator('.letter').waitFor();
+    if (outcome === 'not_this_season') {
       await advance(page);
-      await cur(page).locator('.letter').waitFor();
-      if (outcome === 'not_this_season') {
-        await advance(page);
-        await advance(page);
-        await cur(page).locator('[data-optin]').waitFor();
-      }
+      await advance(page);
+      await cur(page).locator('[data-optin]').waitFor();
     }
     await page.goto(`${BASE}/portal`);
     // A result nobody has opened from home yet is still sealed (the reveal); once opened, home shows the results card.

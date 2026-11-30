@@ -79,17 +79,6 @@ for (const [outcome, answer, partners] of [['cohort-aws', /You are in the .* Fal
   });
 }
 
-test('peer: celebrates, then hands off to the result page', async () => {
-  const { ctx, page, errors, external } = await open('peer');
-  await openSeal(page);
-  await page.locator('[data-celebrate][data-state="running"]').waitFor({ timeout: 3000 });
-  await current(page).getByRole('button', { name: 'See my match' }).click();
-  await page.waitForURL(/\/portal\/result/);
-  assert.deepEqual(errors, []);
-  assert.deepEqual(external, []);
-  await ctx.close();
-});
-
 test('reduced motion skips the confetti', async () => {
   const { ctx, page, errors } = await open('cohort-aws', 'reduce');
   await openSeal(page);

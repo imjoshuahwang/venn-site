@@ -1,6 +1,6 @@
 export const CONTACT = 'contact@joinvenn.org';
 
-export type Outcome = 'cohort' | 'peer' | 'network_waitlist' | 'track_waitlist' | 'not_this_season';
+export type Outcome = 'cohort' | 'network_waitlist' | 'track_waitlist' | 'not_this_season';
 export type ResultPage = 'waitlist' | 'not_this_season';
 
 export const COPY = {

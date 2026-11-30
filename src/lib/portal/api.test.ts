@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { giveConsent, getMyPeer, getMyResult, markViewed, peerDown, signMou, finishCeremony, savePhone } from './api.ts';
+import { giveConsent, getMyResult, markViewed, signMou, finishCeremony, savePhone } from './api.ts';
 
 // Stub client: records rpc calls; no network.
 function stub(rpcResult: { data: unknown; error: unknown }, row: unknown = null) {
@@ -26,19 +26,7 @@ test('markViewed and finishCeremony map args', async () => {
   assert.deepEqual(calls, [{ fn: 'mark_viewed', args: { p_result_id: 7 } }, { fn: 'finish_ceremony', args: { p_result_id: 7 } }]);
 });
 
-test('getMyPeer unwraps first row, null when empty, season default', async () => {
-  const card = { match_id: 1, partner_name: 'Bo', partner_email: null };
-  const a = stub({ data: [card], error: null });
-  assert.deepEqual((await getMyPeer(a.sb)).data, card);
-  assert.deepEqual(a.calls[0], { fn: 'get_my_peer', args: { p_season: 'fall-2026' } });
-  const b = stub({ data: [], error: null });
-  assert.deepEqual(await getMyPeer(b.sb, 'x'), { data: null, error: null });
-});
-
-test('peerDown and signMou map args and errors', async () => {
-  const a = stub({ data: [{ match_id: 3 }], error: null });
-  assert.equal((await peerDown(a.sb, 3)).data?.match_id, 3);
-  assert.deepEqual(a.calls[0], { fn: 'peer_down', args: { p_match_id: 3 } });
+test('signMou maps args and errors', async () => {
   const b = stub({ data: null, error: { message: 'already signed', code: '23505' } });
   const r = await signMou(b.sb, 5, 'Maya Lee', true);
   assert.deepEqual(b.calls[0], { fn: 'sign_mou', args: { p_result_id: 5, p_typed_name: 'Maya Lee', p_agreed: true } });

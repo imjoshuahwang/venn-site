@@ -29,7 +29,6 @@ export function reachOk(box, vp, thumbOnly) {
 export const JOURNEYS = {
   aws: { to: CONTACT, cc: null },
   quadron: { to: 'dan@quadron.work', cc: CONTACT },
-  peer: { partner: 'Pax' },
   nts: {},
 };
 
@@ -144,16 +143,13 @@ export async function walk({ slug, sb, browser, outDir, makeLink, device = 'phon
     await audit('result', slug === 'aws' || slug === 'quadron' ? '[data-reveal-play]' : null);
     await shot('result');
     const body = await text();
-    check(slug === 'peer' ? 'result page has no error state' : 'result page shows the test letter, no error state', (slug === 'peer' || body.includes(`Test letter for ${slug}`)) && !(await p.locator('[role=alert]:visible').count()), '');
+    check('result page shows the test letter, no error state', body.includes(`Test letter for ${slug}`) && !(await p.locator('[role=alert]:visible').count()), '');
 
     const J = JOURNEYS[slug];
     if (slug === 'aws' || slug === 'quadron') {
       check('reveal Play button present', (await p.locator('[data-reveal-play]').count()) > 0, '', true);
-    } else if (slug === 'peer') {
-      check(`partner ${J.partner} shown`, (await p.locator('[data-peer]').count()) > 0 && body.includes(J.partner), '');
-      check('share button present', (await p.locator('[data-share-btn]').count()) > 0, '');
     } else {
-      check('not-this-season page is kind, no cohort or peer UI', !(await p.locator('[data-cohort],[data-peer]').count()), '');
+      check('not-this-season page is kind, no cohort UI', !(await p.locator('[data-cohort]').count()), '');
     }
 
     // Fresh device, password just set: sign-in must leave /portal/login with an HttpOnly session. A concurrent run on the same slug

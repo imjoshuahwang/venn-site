@@ -47,7 +47,6 @@ export async function handleCallbackPost(form: FormData, supabase: SupabaseClien
 export const CONTINUE_OUTCOMES: { when: (type: string, next: string) => boolean; label: string }[] = [
   { when: (_t, n) => n.startsWith('/portal/set-password'), label: 'Set your password' },
   { when: (_t, n) => n.startsWith('/portal/result'), label: 'See your result' },
-  { when: (_t, n) => n.startsWith('/portal/match'), label: 'See your match' },
 ];
 export const continueLabel = (type: string, next: string) => CONTINUE_OUTCOMES.find((o) => o.when(type, next))?.label ?? 'Open your portal';
 

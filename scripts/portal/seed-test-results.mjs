@@ -9,8 +9,6 @@ const BOX = 'imjoshuahwang';
 export const TEST_APPLICANTS = [
   { slug: 'aws', name: 'Ava Test Aws', outcome: 'cohort', cohort: 'aws' },
   { slug: 'quadron', name: 'Quinn Test Quadron', outcome: 'cohort', cohort: 'quadron' },
-  { slug: 'peer', name: 'Pia Test Peer', outcome: 'peer', partner: 'peer2' },
-  { slug: 'peer2', name: 'Pax Test Peer', outcome: 'peer', partner: 'peer' },
   { slug: 'nts', name: 'Nia Test Season', outcome: 'not_this_season' },
   { slug: 'nwl', name: 'Wren Test Waitlist', outcome: 'network_waitlist' },
 ].map((a) => ({ ...a, email: `${BOX}+${a.slug}@gmail.com` }));
@@ -21,7 +19,7 @@ export const testLetter = (slug) => `Test letter for ${slug}.`;
 export const approvedRow = (a, applicationId, cohortId) => ({
   application_id: applicationId, season: SEASON, outcome: a.outcome, cohort_id: cohortId ?? null, status: 'approved',
   approved_at: new Date().toISOString(), letter: testLetter(a.slug),
-  why_matched: a.outcome === 'peer' ? 'Test peer pair.' : null, emailed_at: null,
+  why_matched: null, emailed_at: null,
 });
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -42,8 +40,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     else rid[a.slug] = ok(await sb.from('results').insert(approvedRow(a, app.id, cohorts[a.cohort])).select('id').single(), `result ${a.slug}`).id;
     rid[a.slug] ??= have.id;
   }
-  const [x, y] = [rid.peer, rid.peer2];
-  const pair = ok(await sb.from('peer_matches').select('id').eq('result_a', x).maybeSingle(), 'find pair');
-  if (!pair) ok(await sb.from('peer_matches').insert({ season: SEASON, result_a: x, result_b: y, why_matched: 'Test peer pair.' }), 'pair');
   console.log(`seeded ${TEST_APPLICANTS.length} test applicants (${Object.entries(rid).map(([k, v]) => `${k}=${v}`).join(' ')})`);
 }

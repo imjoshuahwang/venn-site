@@ -16,8 +16,3 @@ for (const f of ['invite.html', 'recovery.html', 'magic-link.html', 'status-upda
     assert.match(h, /background:#111;color:#fff/);
   });
 }
-
-test('Peer card never renders contact, phone or coming soon in any state', () => {
-  const s = readFileSync(new URL('../../src/components/portal/results/Peer.astro', import.meta.url), 'utf8');
-  assert.doesNotMatch(s, /phone|whatsapp|coming soon|data-email|data-name|mailto:|view\.contact|\.contact\b/i);
-});

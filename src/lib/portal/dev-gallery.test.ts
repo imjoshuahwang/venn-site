@@ -48,7 +48,7 @@ test('every gallery href points to a route that exists', () => {
 
 test('every email in the gallery has a renderer', () => {
   const src = readFileSync(join(devDir, 'email/[name].ts'), 'utf8');
-  for (const e of EMAILS) assert.ok(e.startsWith('match-') || src.includes(`'${e}'`) || src.includes(` ${e}:`), e);
+  for (const e of EMAILS) assert.ok(src.includes(`'${e}'`) || src.includes(` ${e}:`), e);
 });
 
 test('astro.config injects every dev file as a route', async () => {

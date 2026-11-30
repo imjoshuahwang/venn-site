@@ -7,11 +7,6 @@ export const PREHEADERS = {
   recovery: 'Choose a new password for your Venn portal.',
   'status-update': 'Your answer from Venn is waiting in your portal.',
   'results-ready': 'Your Venn result is waiting in your portal.',
-  'match-request': 'Someone from Venn would like to connect with you.',
-  'match-reminder': 'A quick nudge about a connection request.',
-  'match-intro': 'You both said yes. Here is the introduction.',
-  'match-declined': 'An update on your match.',
-  'match-expired': 'An update on your request.',
   'results-not-this-season': 'A quick note about your application.',
 };
 

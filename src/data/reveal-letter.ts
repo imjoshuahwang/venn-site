@@ -33,9 +33,6 @@ export function revealLetter(o: { outcome: string; firstName?: string | null; co
       ] };
   }
   const base = { greeting, logos: [venn] };
-  if (o.outcome === 'peer') return { ...base, tone: 'calm', headline: 'You have been matched with another peer.', paragraphs: [
-    'We had far more strong applicants than seats this season, and rather than leave you on your own we matched you with one other builder whose work fits yours.',
-    'Next, meet them on the following page and say yes if you would like an introduction.'] };
   if (o.outcome === 'network_waitlist' || o.outcome === 'track_waitlist') return { ...base, tone: 'calm', headline: 'You are on the waitlist.', paragraphs: [
     'Your application was strong enough that we are holding your place instead of letting it go, and runners-up are the first people we write to when a seat opens.',
     'Next, nothing is needed from you, and we will write the moment something changes.'] };

@@ -20,14 +20,6 @@ const RESULT_SPECS = [
   { slug: 'home', outcome: 'cohort', cohort: 'test-cohort', ceremony_done_at: DONE },
   { slug: 'cohort-full', outcome: 'cohort', cohort: 'test-cohort-full' },
   { slug: 'cohort-full-b', outcome: 'cohort', cohort: 'test-cohort-full' },
-  { slug: 'peer-a', outcome: 'peer' },
-  { slug: 'peer-b', outcome: 'peer' },
-  { slug: 'peer-one-a', outcome: 'peer' },
-  { slug: 'peer-one-b', outcome: 'peer' },
-  { slug: 'peer-both-a', outcome: 'peer' },
-  { slug: 'peer-both-b', outcome: 'peer' },
-  { slug: 'match', outcome: 'peer', ceremony_done_at: DONE },
-  { slug: 'match-peer', outcome: 'peer', ceremony_done_at: DONE },
   { slug: 'network', outcome: 'network_waitlist' },
   { slug: 'track', outcome: 'track_waitlist' },
   { slug: 'nts', outcome: 'not_this_season' },
@@ -66,19 +58,12 @@ export function buildPlan() {
     ceremony_done_at: s.ceremony_done_at ?? null,
     why_matched: s.minor ? 'Under 18: parent co-sign pending.' : null,
   }));
-  const pairs = [
-    { a: 'peer-a', b: 'peer-b', a_down: false, b_down: false },
-    { a: 'peer-one-a', b: 'peer-one-b', a_down: true, b_down: false },
-    { a: 'peer-both-a', b: 'peer-both-b', a_down: true, b_down: true },
-  ].map((p) => ({ ...p, why_matched: 'Test peer pair.' }));
-  // One approved match: `match` asked for `match-peer`, who sits in the match pool (test row).
-  const matches = [{ requester: 'match', peer: 'match-peer', status: 'approved', fit: { together: ['Both build in public'], common: ['Same season'] } }];
   const parent = {
     user: 'minor', parent_email: emailFor('parent-minor'),
     token_hash: hashToken(PARENT_TOKEN), signed_at: null,
   };
   const teamMembers = MEMBERS.map((m) => ({ lead: 'lead', slug: m, email: emailFor(m) }));
-  return { cohorts, results, pairs, matches, parent, teamMembers };
+  return { cohorts, results, parent, teamMembers };
 }
 
 const PROD_REF = 'wirjadichvbmrqzamwtp';

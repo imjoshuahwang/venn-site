@@ -7,7 +7,7 @@ import resultsReady from '../../supabase/templates/results-ready.html?raw';
 export const prerender = false;
 
 const labels: Record<string, string> = {
-  'cohort-aws': 'AWS cohort', 'cohort-quadron': 'Quadron cohort', 'cohort-both': 'AWS + Quadron', peer: 'Peer match',
+  'cohort-aws': 'AWS cohort', 'cohort-quadron': 'Quadron cohort', 'cohort-both': 'AWS + Quadron',
   network_waitlist: 'Network waitlist', track_waitlist: 'Track waitlist', not_this_season: 'Not this season',
 };
 if (Astro.request.method === 'POST') {
