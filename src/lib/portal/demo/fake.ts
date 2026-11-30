@@ -1,5 +1,5 @@
 // In-memory fake Supabase client for demo mode. Pure data, no network, no imports beyond types.
-export const OUTCOMES = ['cohort-aws', 'cohort-quadron', 'cohort-both', 'peer', 'network_waitlist', 'track_waitlist', 'not_this_season'] as const;
+export const OUTCOMES = ['cohort-aws', 'cohort-quadron', 'cohort-both', 'network_waitlist', 'track_waitlist', 'not_this_season'] as const;
 export type DemoOutcome = (typeof OUTCOMES)[number];
 
 /** The fixture recipient of the acceptance email and the token its button carries (#336). */
@@ -10,7 +10,6 @@ type Row = Record<string, any>;
 export type DemoState = {
   id: string; user: { id: string; email: string }; minor: boolean; season: string;
   result: Row; cohort: Row | null; mou: Row | null; guiding: Row[]; team: Row[]; nextMember: number;
-  peer: { match_id: number; i_am_down: boolean; they_are_down: boolean };
   onboarding: { started: boolean; profile_done: boolean; contact_done: boolean; mou_done: boolean; name: string; org: string };
   consent: { done: boolean; answers: Record<string, boolean> };
   minorMou: { minor_signed: boolean; parent_signed: boolean; parent_link_signed: boolean; parent_name: string | null; confirmed: boolean };
@@ -23,7 +22,6 @@ const now = () => new Date().toISOString();
 export const newDemoId = (): string => `demo-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
 
 const LETTERS: Record<string, string> = {
-  peer: 'Dear Maya,\n\nWe had far more applicants than seats this season, and we could not fit everyone into a cohort. We did not want you to build alone, so we matched you with one other builder whose work fits yours. Say hello when you are ready.\n\nWarmly,\nThe Venn team',
   network_waitlist: 'Dear Maya,\n\nYour application was strong, and the Network is open to waitlisted Applicants first. You are on the list, and we will write as each Program opens. Thank you for your patience.\n\nWarmly,\nThe Venn team',
   track_waitlist: 'Dear Maya,\n\nYou were one of our closest calls. If a Cohort seat goes unclaimed after 5 days, runners-up like you get the first look, and we will write the moment one opens.\n\nWarmly,\nThe Venn team',
   not_this_season: 'Dear Maya,\n\nWe read your application closely, and we are sorry to say it is a no for this season. That says more about how few seats we have than about your work. We would be glad to see you apply again.\n\nWarmly,\nThe Venn team',
@@ -47,7 +45,7 @@ export function seedDemo(outcome: DemoOutcome, opts: { minor: boolean; onboarded
   const result = { id: 1, outcome: o, first_name: 'Maya', submitted: 'A tutoring app that pairs refugee teens with local mentors', org_name: 'Lincoln High Robotics', status: 'approved', approved_at: now(), cohort_id: cohort ? cohort.id : null, ...(cohorts ? { cohorts } : {}), why_matched: 'You build for teachers and ship.', ...(isCohort ? { goals: DEMO_GOALS } : {}), letter: isCohort ? 'Dear Maya,\n\nWe picked you for this cohort. The Venn team' : LETTER(o), season: 'fall-2026', viewed_at: null, ceremony_done_at: null };
   return {
     id, user: { id: `demo-user-${id}`, email: demoEmail(outcome) }, minor: opts.minor, season: 'fall-2026', result, cohort, mou: null, guiding: [],
-    team: [], nextMember: 1, peer: { match_id: 1, i_am_down: false, they_are_down: false },
+    team: [], nextMember: 1,
     onboarding: { started: !!opts.onboarded, profile_done: !!opts.onboarded, contact_done: !!opts.onboarded, mou_done: !!opts.onboarded, name: 'Maya Okafor', org: 'Lincoln High Robotics' },
     consent: { done: !!opts.onboarded, answers: {} }, minorMou: { minor_signed: false, parent_signed: false, parent_link_signed: false, parent_name: null, confirmed: false },
     phoneCode: null, parentTokens: new Map(), events: new Set(),
@@ -63,11 +61,6 @@ export const deleteDemoSession = (id: string): boolean => store().delete(id);
 const ok = (data: unknown = null) => ({ data, error: null });
 const err = (message: string) => ({ data: null, error: { message } });
 
-function peerRow(s: DemoState) {
-  const both = s.peer.i_am_down && s.peer.they_are_down;
-  return { match_id: s.peer.match_id, partner_name: 'Maya', partner_org: 'Lincoln High', partner_project: 'A tutoring app for refugee teens', why_matched: 'You both build for teachers and want a partner who ships.', i_am_down: s.peer.i_am_down, they_are_down: s.peer.they_are_down, partner_email: both ? 'maya.demo@example.com' : null, partner_state: 'Ohio', partner_country: 'US' };
-}
-
 function teamRows(s: DemoState) {
   const lead = { member_id: null, email: s.user.email, state: '', is_me: true, lead_is_me: true };
   return [lead, ...s.team];
@@ -75,9 +68,6 @@ function teamRows(s: DemoState) {
 
 function rpc(s: DemoState, name: string, a: Record<string, any> = {}) {
   switch (name) {
-    case 'get_my_peer': return ok(s.result.outcome === 'peer' ? [peerRow(s)] : []);
-    case 'peer_pass': s.peer.i_am_down = false; s.peer.they_are_down = false; return ok();
-    case 'peer_down': s.peer.i_am_down = true; s.peer.they_are_down = true; return ok([peerRow(s)]);
     case 'mark_viewed': s.result.viewed_at ??= now(); return ok(s.result.viewed_at);
     case 'finish_ceremony': s.result.ceremony_done_at ??= now(); return ok(s.result.ceremony_done_at);
     case 'update_my_account': return ok();
@@ -118,8 +108,7 @@ function rpc(s: DemoState, name: string, a: Record<string, any> = {}) {
     case 'parent_consent_context': return ok([{ first_name: s.onboarding.name.split(' ')[0], cohort_name: s.cohort?.name ?? 'Venn Fall Cohort 2026' }]);
     case 'portal_rate_hit': return ok(0);
     case 'portal_link_live': return ok(true);
-    case 'match_mail_target': return ok(null);
-    case 'portal_consume_link': case 'match_mail_done': case 'record_step': case 'submit_share': case 'referral_status': return ok();
+    case 'portal_consume_link': case 'record_step': case 'submit_share': case 'referral_status': return ok();
     default: return err(`demo: unknown rpc ${name}`);
   }
 }

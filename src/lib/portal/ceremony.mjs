@@ -5,7 +5,7 @@ const BEATS = {
   reduced: [['crossfade', 0, 200]],
 };
 
-export const revealKind = (outcome, reduced) => (reduced ? 'reduced' : outcome === 'cohort' || outcome === 'peer' ? 'big' : 'small');
+export const revealKind = (outcome, reduced) => (reduced ? 'reduced' : outcome === 'cohort' ? 'big' : 'small');
 export const timeline = (kind) => BEATS[kind].map(([name, start, end]) => ({ name, start, end }));
 // Card lift: scale 1 -> 1.04 over the lift beat. Big reveals hold it until the seal beat ends, then settle.
 export const LIFT_SCALE = 1.04;

@@ -1,6 +1,6 @@
 // Demo mode (#318): an in-memory stand-in for Supabase, DEV only. Nothing here touches the network.
 // API:
-//   OUTCOMES                          the 6 demo outcomes: cohort-aws, cohort-quadron, peer, network_waitlist, track_waitlist, not_this_season
+//   OUTCOMES                          the demo outcomes: cohort-aws, cohort-quadron, cohort-both, network_waitlist, track_waitlist, not_this_season
 //   newDemoId()                       fresh session id (store it in the venn_demo cookie)
 //   createDemoSession(id, outcome, {minor})  seed and store a session; getDemoSession(id); deleteDemoSession(id)
 //   seedDemo(outcome, {minor}, id?)   the pure seed (no storing); cohort fixtures carry seat_cap 20

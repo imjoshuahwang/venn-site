@@ -10,7 +10,6 @@ import { initialScreen } from '../../lib/portal/ceremony.mjs';
 import { getConsentState } from '../../lib/portal/api';
 import { loadHome, resultCardHref } from '../../lib/portal/home';
 import { CONSENT_VERSION } from '../../data/consent';
-import { getMyMatch } from '../../lib/portal/match-rpc';
 
 import { showDemoChrome, resultsCta } from '../../lib/portal/account';
 import { onboardingRedirect } from '../../lib/portal/onboarding';
@@ -36,8 +35,6 @@ const email = stub ? STUB_EMAIL : Astro.locals.user?.email ?? '';
 const inDemo = showDemoChrome({ dev: import.meta.env.DEV, demoSession: import.meta.env.DEV && Astro.cookies.has('venn_demo') });
 const none = ceremony.status === 'none' && !consentFailed;
 const failed = ceremony.status === 'error' || consentFailed;
-// The match page is offered once a match is approved or past it; a failing lookup just hides the link.
-const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatch(Astro.locals.supabase).then((m) => !!m?.status && ['approved', 'revealed', 'requested', 'accepted'].includes(m.status), () => false);
 ---
 <Portal title="Your Venn home">
   {inCeremony ? <Ceremony result={replay ? { ...ceremony.result, viewedAt: ceremony.result.viewedAt ?? ceremony.result.doneAt } : ceremony.result} setup={setup} replay={replay} /> : failed ? (
@@ -52,7 +49,6 @@ const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatc
         {ceremony.status === 'ok' && <a class="result-card" href={resultCardHref(ceremony.result)} data-result-card><strong>Your Fall 2026 result</strong><span class="result-open">Open</span></a>}
         <div class="actions" data-home>
           <a class="btn" href="/portal/result">{resultsCta(ceremony.status === 'ok' && !!ceremony.result.viewedAt)}</a>
-          {hasMatchLink && <a class="btn btn-ghost" href="/portal/match" data-match-link>Your match</a>}
           <a class="btn btn-ghost" href={ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? '/portal/email' : '/portal/next-steps'} data-next-step>{ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? 'Next: email Venn' : 'Next: what to do from here'}</a>
           {inDemo && <a class="btn btn-ghost" href="/demo" data-demo-back>Back to demo</a>}
         </div>

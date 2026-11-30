@@ -1,14 +1,14 @@
 // The one adapter between the ceremony and Supabase. RPCs from #116 are called by name; PORTAL_STUB swaps in fixtures.
-export type Outcome = 'cohort' | 'peer' | 'network_waitlist' | 'track_waitlist' | 'not_this_season';
+export type Outcome = 'cohort' | 'network_waitlist' | 'track_waitlist' | 'not_this_season';
 export type CeremonyResult = { id: number; outcome: Outcome; letter: string; viewedAt: string | null; doneAt: string | null; cohortName?: string | null; firstName?: string | null; goals?: unknown; submitted?: string | null; orgName?: string | null; cohorts?: { slug: string; name: string; seatCap?: number | null }[] };
 export type CeremonyData = { status: 'ok'; result: CeremonyResult } | { status: 'none' } | { status: 'error' };
 
 import { getMyResult, markViewed, finishCeremony } from './api.ts';
 
 const env = (k: string): string | undefined => import.meta.env?.[k] ?? process.env[k];
-const STUBS = ['cohort', 'peer', 'network_waitlist', 'track_waitlist', 'not_this_season', 'none', 'error'];
+const STUBS = ['cohort', 'network_waitlist', 'track_waitlist', 'not_this_season', 'none', 'error'];
 
-/** Stub mode: PORTAL_STUB=cohort|peer|network_waitlist|track_waitlist|not_this_season|none|error. Local dev only; never on any deploy. */
+/** Stub mode: PORTAL_STUB=cohort|network_waitlist|track_waitlist|not_this_season|none|error. Local dev only; never on any deploy. */
 export function stubMode(opts: { dev?: boolean } = { dev: !!import.meta.env?.DEV }): string | null {
   const s = env('PORTAL_STUB');
   return opts.dev && s && STUBS.includes(s) ? s : null;
@@ -16,7 +16,6 @@ export function stubMode(opts: { dev?: boolean } = { dev: !!import.meta.env?.DEV
 
 const LETTERS: Record<Outcome, string> = {
   cohort: "You are in.\n\nYou are one of the students we picked for a Fall '26 cohort, because the way you described what you want to build is exactly what a small group of ambitious people needs around the table.\n\nWe will email your cohort details soon, and until then there is nothing you need to do except be excited.",
-  peer: "You are in.\n\nWe matched you with a peer for Fall '26, because the two of you want to build toward the same kind of thing and would sharpen each other.\n\nWe will introduce you to each other soon, and you will hear from us before then.",
   network_waitlist: "You are on our waitlist.\n\nWe loved your application and the Fall '26 seats filled before we could reach everyone we wanted to.\n\nYou are in the Venn network now, and we will write to you the moment a seat opens.",
   track_waitlist: "You are on our waitlist.\n\nYour track is full for Fall '26, and we would rather hold your place than lose you.\n\nWe will write to you the moment a seat opens up.",
   not_this_season: "Not this season.\n\nWe could not offer you a Fall '26 seat, and we know that is not what you hoped to read.\n\nWe would love to see you apply again, and you can write to contact@joinvenn.org any time you want to talk it through.",

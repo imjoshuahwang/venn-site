@@ -1,7 +1,7 @@
 ---
 // The sealed reveal (#321) on SlideDeck: seal -> weighted pause -> open -> full-screen celebration -> "Am I in?" answered on the first slide.
 // Cohort results then get one `data-letter-slot` slide per cohort (#322 fills the slot; the current letter text sits there for now).
-// Peer hands off to /portal/result after the celebration (#323 owns that page). Props: result, replay (setup is accepted and ignored).
+// Props: result, replay (setup is accepted and ignored).
 import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
 import { splitLetter } from '../../lib/portal/ceremony.mjs';
@@ -20,7 +20,7 @@ const toDan = isCohort && result.cohorts?.length === 1 && result.cohorts[0].slug
 const cohorts: { slug: string; name: string; seatCap?: number | null }[] = isCohort ? (result.cohorts?.length ? result.cohorts : [{ slug: 'cohort', name: result.cohortName ?? 'Your cohort' }]) : [];
 const steps = revealSteps({ outcome: result.outcome, firstName: result.firstName, cohorts });
 const dual = isCohort ? dualLetters(cohorts, { danEmail: DAN_EMAIL }) : null;
-const answerCta = isCohort ? 'Continue' : result.outcome === 'peer' ? 'See my match' : 'Go to my portal';
+const answerCta = isCohort ? 'Continue' : 'Go to my portal';
 // The letters' own email buttons are gone: every email now comes from the guided writer after the share (#403).
 const letters = cohorts.map((c) => ({ c, slides: lettersFor(c.slug, { seatCap: c.seatCap, danEmail: DAN_EMAIL })?.filter((l) => !l.action) ?? null }));
 const recipients = recipientsFor(cohorts.map((c) => c.slug));
@@ -331,7 +331,7 @@ const config = JSON.stringify({ danTo: DAN_EMAIL, firstName: result.firstName ??
   const celebrated = new Set<number>();
   deck.addEventListener('deck:change', (e) => {
     const { index } = (e as CustomEvent).detail;
-    if (!cfg.celebrateAt.includes(index) || celebrated.has(index) || !['cohort', 'peer'].includes(cfg.outcome)) return;
+    if (!cfg.celebrateAt.includes(index) || celebrated.has(index) || !cfg.outcome === 'cohort') return;
     celebrated.add(index);
     canvas.dataset.state = reduced ? 'skipped' : 'running';
     const stop = runCelebration(canvas, celebrationPlan({ reduced, accent: ACCENT[cfg.accents[Math.min(index - 1, cfg.accents.length - 1)]], width: innerWidth }));
@@ -386,7 +386,7 @@ const config = JSON.stringify({ danTo: DAN_EMAIL, firstName: result.firstName ??
       if (err) err.textContent = 'We could not save that. Please try once more.';
       return;
     }
-    location.assign(cfg.after ?? (cfg.outcome === 'peer' ? '/portal/result' : '/portal'));
+    location.assign(cfg.after ?? '/portal');
   });
   root.dataset.ready = '';
 </script>
