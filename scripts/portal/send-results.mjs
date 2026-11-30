@@ -64,10 +64,20 @@ export function pickRows(rows, to, test = false) {
   });
 }
 
+// AWS is parked (#409): only Quadron people are mailed. The single switch: set to false to un-park AWS.
+export const PARK_AWS = true;
+// A cohort-aws row (outcome 'cohort', only the aws cohort) is parked: never claimed, never mailed, emailed_at stays null so it is still pending
+// when AWS un-parks. A row that also carries the quadron cohort (cohort-both) is mailed; the one results mail names no partner.
+export function isParked(row, parkAws = PARK_AWS) {
+  if (!parkAws || row.outcome !== 'cohort') return false;
+  const slugs = (row.cohorts ?? [row.cohort]).map((c) => c?.slug).filter(Boolean);
+  return slugs.includes('aws') && !slugs.includes('quadron');
+}
+
 // The peer match path is gone (#404): a legacy outcome='peer' row is never emailed.
 export async function fetchPending(sb) {
   const { data, error } = await sb.from('results')
-    .select('id, outcome, applications!inner(name, email, is_test)')
+    .select('id, outcome, cohort:cohorts(slug), applications!inner(name, email, is_test)')
     .eq('status', 'approved').neq('outcome', 'peer').eq('season', SEASON).is('emailed_at', null).order('id').limit(5000);
   if (error) throw new Error(error.message);
   return data;
@@ -97,8 +107,9 @@ export async function makeNtsLink(sb, id) {
 
 const NO_KEY = 'STUDENT_RESEND_API_KEY is not set: nothing sent';
 
-export async function sendOne({ sb, row, template, ntsTemplate = readFileSync(NTS_TEMPLATE, 'utf8'), from, resendKey, allowlist, fetchImpl = fetch, idemSuffix = '', onId = () => {}, sleep = (ms) => new Promise((x) => setTimeout(x, ms)) }) {
+export async function sendOne({ sb, row, template, ntsTemplate = readFileSync(NTS_TEMPLATE, 'utf8'), from, resendKey, allowlist, fetchImpl = fetch, idemSuffix = '', onId = () => {}, parkAws = PARK_AWS, sleep = (ms) => new Promise((x) => setTimeout(x, ms)) }) {
   if (!resendKey) throw new Error(NO_KEY);
+  if (isParked(row, parkAws)) return 'parked';
   const email = row.applications.email.trim();
   if (!sendAllowed(email, allowlist)) return 'not_allowlisted';
   // Claim first: a crash after this point can skip a student, never double send. A failed send releases the claim.
@@ -126,9 +137,10 @@ export async function sendOne({ sb, row, template, ntsTemplate = readFileSync(NT
   }
 }
 
-export async function run({ args, sb, template, from, resendKey, allowlist, log = console.log, fetchImpl, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
-  const rows = pickRows(await fetchPending(sb), args.to, args.test);
-  log(`${rows.length} ${args.test ? 'TEST ' : ''}result(s) approved and not yet emailed${args.to ? ` (restricted to ${args.to.length} address(es))` : ''}.`);
+export async function run({ args, sb, template, from, resendKey, allowlist, log = console.log, fetchImpl, parkAws = PARK_AWS, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  const picked = pickRows(await fetchPending(sb), args.to, args.test);
+  const rows = picked.filter((r) => !isParked(r, parkAws));
+  log(`${rows.length} ${args.test ? 'TEST ' : ''}result(s) approved and not yet emailed${args.to ? ` (restricted to ${args.to.length} address(es))` : ''}${picked.length > rows.length ? `, ${picked.length - rows.length} parked (AWS) and left pending` : ''}.`);
   if (!rows.length) return { sent: 0, failed: 0 };
   if (args.send && !resendKey) throw new Error(NO_KEY);
   if (!args.send) {
@@ -141,7 +153,7 @@ export async function run({ args, sb, template, from, resendKey, allowlist, log 
   for (const row of rows) {
     try {
       let id; // a --test rerun gets a fresh key so Resend does not replay an earlier test send; real sends keep one key per result
-      const res = await sendOne({ sb, row, template, from, resendKey, allowlist, fetchImpl, idemSuffix: args.test ? `-t${Date.now()}` : '', sleep, onId: (v) => { id = v; } });
+      const res = await sendOne({ sb, row, template, from, resendKey, allowlist, fetchImpl, idemSuffix: args.test ? `-t${Date.now()}` : '', parkAws, sleep, onId: (v) => { id = v; } });
       if (res === 'not_allowlisted') { refused++; log(`refused result ${row.id} reason=not_allowlisted`); continue; }
       if (res === 'sent') sent++;
       log(`sent  result ${row.id} resend_id=${id}`); }
