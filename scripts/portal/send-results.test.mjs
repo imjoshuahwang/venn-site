@@ -34,7 +34,7 @@ test('email is human: one pill, one link, first name, no postal address', () => 
 
 function fakeSb({ claimed }) {
   const calls = [];
-  const chain = (t, op) => ({ eq() { return this; }, is() { return this; }, select: async () => ({ data: claimed ? [{ id: 1 }] : [], error: null }), then: (f) => f({ error: null }) });
+  const chain = (t, op) => ({ eq() { return this; }, neq() { return this; }, is() { return this; }, select: async () => ({ data: claimed ? [{ id: 1 }] : [], error: null }), then: (f) => f({ error: null }) });
   return { calls, from: (t) => ({ update: (v) => { calls.push([t, v]); return chain(t, 'update'); }, insert: async (v) => { calls.push([t, 'insert']); return { error: null }; } }),
     auth: { admin: { generateLink: async () => ({ data: { user: { id: 'u' }, properties: { hashed_token: 'tok' } }, error: null }) } } };
 }
@@ -71,7 +71,7 @@ test('missing student key: nothing sent, fetch never called, claim never taken',
   let n = 0;
   const fetchImpl = async () => { n++; return { ok: true }; };
   await assert.rejects(sendOne({ allowlist: '*', sb, row: row(1, 'a@x.com'), template, from: FROM, resendKey: undefined, fetchImpl }), /STUDENT_RESEND_API_KEY/);
-  await assert.rejects(run({ allowlist: '*', args: { send: true, to: null, test: false }, sb: { ...sb, from: () => ({ select: () => ({ eq() { return this; }, is() { return this; }, order() { return this; }, limit: async () => ({ data: [row(1, 'a@x.com')], error: null }) }) }) }, template, from: FROM, resendKey: '', log() {}, fetchImpl }), /STUDENT_RESEND_API_KEY/);
+  await assert.rejects(run({ allowlist: '*', args: { send: true, to: null, test: false }, sb: { ...sb, from: () => ({ select: () => ({ eq() { return this; }, neq() { return this; }, is() { return this; }, order() { return this; }, limit: async () => ({ data: [row(1, 'a@x.com')], error: null }) }) }) }, template, from: FROM, resendKey: '', log() {}, fetchImpl }), /STUDENT_RESEND_API_KEY/);
   assert.equal(n, 0);
   assert.equal(sb.calls.length, 0);
 });
@@ -81,7 +81,7 @@ test('logs carry row id and resend_id but no applicant email', async () => {
   const pending = [row(5, 'ada.secret@example.com')];
   const lines = [];
   const base = sb.from;
-  const sbq = { ...sb, from: (t) => { const f = base(t); return { ...f, select: () => ({ eq() { return this; }, is() { return this; }, order() { return this; }, limit: async () => ({ data: pending, error: null }) }) }; } };
+  const sbq = { ...sb, from: (t) => { const f = base(t); return { ...f, select: () => ({ eq() { return this; }, neq() { return this; }, is() { return this; }, order() { return this; }, limit: async () => ({ data: pending, error: null }) }) }; } };
   const fetchImpl = async () => ({ ok: true, json: async () => ({ id: 're_abc' }) });
   await run({ allowlist: '*', args: { send: false, to: null, test: false }, sb: sbq, template, from: FROM, resendKey: 'k', log: (m) => lines.push(m) });
   await run({ allowlist: '*', args: { send: true, to: null, test: false }, sb: sbq, template, from: FROM, resendKey: 'k', log: (m) => lines.push(m), fetchImpl, sleep: async () => {} });
@@ -123,7 +123,7 @@ test('SEND_ALLOWLIST unset or not matching refuses before any claim, fetch or lo
   assert.equal(await sendOne({ sb, row: row(1, 'refuse-check@example.com'), template, from: FROM, resendKey: 'k', fetchImpl }), 'not_allowlisted');
   assert.equal(await sendOne({ sb, row: row(1, 'refuse-check@example.com'), template, from: FROM, resendKey: 'k', allowlist: 'imjoshuahwang+*@gmail.com', fetchImpl }), 'not_allowlisted');
   assert.equal(n, 0);
-  const sbq = { from: () => ({ select: () => ({ eq() { return this; }, is() { return this; }, order() { return this; }, limit: async () => ({ data: [row(1, 'refuse-check@example.com')], error: null }) }) }) };
+  const sbq = { from: () => ({ select: () => ({ eq() { return this; }, neq() { return this; }, is() { return this; }, order() { return this; }, limit: async () => ({ data: [row(1, 'refuse-check@example.com')], error: null }) }) }) };
   const r = await run({ args: { send: true, to: null, test: false }, sb: sbq, template, from: FROM, resendKey: 'k', allowlist: 'imjoshuahwang+*@gmail.com', log: (m) => lines.push(m), fetchImpl, sleep: async () => {} });
   assert.deepEqual(r, { sent: 0, failed: 0, refused: 1 });
   assert.ok(lines.some((l) => l.includes('not_allowlisted')));

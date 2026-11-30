@@ -64,10 +64,11 @@ export function pickRows(rows, to, test = false) {
   });
 }
 
+// The peer match path is gone (#404): a legacy outcome='peer' row is never emailed.
 export async function fetchPending(sb) {
   const { data, error } = await sb.from('results')
     .select('id, outcome, applications!inner(name, email, is_test)')
-    .eq('status', 'approved').eq('season', SEASON).is('emailed_at', null).order('id').limit(5000);
+    .eq('status', 'approved').neq('outcome', 'peer').eq('season', SEASON).is('emailed_at', null).order('id').limit(5000);
   if (error) throw new Error(error.message);
   return data;
 }
