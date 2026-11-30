@@ -104,7 +104,6 @@ test('Continue label follows the outcome, not one fixed string', async () => {
   assert.match(await page('token_hash=a&type=recovery&next=/portal/set-password'), />Set your password</);
   assert.match(await page('token_hash=a&type=magiclink&next=/portal'), />Open your portal</);
   assert.match(await page('token_hash=a&type=magiclink&next=/portal/result'), />See your result</);
-  assert.match(await page('token_hash=a&type=magiclink&next=/portal/match'), />See your match</);
   for (const t of ['invite', 'recovery']) assert.ok(!(await page(`token_hash=a&type=${t}&next=/portal/set-password`)).includes('your result'));
 });
 test('outcomes are data: a registered outcome supplies its own label (for #279)', async () => {

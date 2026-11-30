@@ -9,8 +9,6 @@ const BOX = 'imjoshuahwang';
 export const TEST_APPLICANTS = [
   { slug: 'aws', name: 'Ava Test Aws', outcome: 'cohort', cohort: 'aws' },
   { slug: 'quadron', name: 'Quinn Test Quadron', outcome: 'cohort', cohort: 'quadron' },
-  { slug: 'peer', name: 'Pia Test Peer', outcome: 'peer', partner: 'peer2' },
-  { slug: 'peer2', name: 'Pax Test Peer', outcome: 'peer', partner: 'peer' },
   { slug: 'nts', name: 'Nia Test Season', outcome: 'not_this_season' },
   { slug: 'nwl', name: 'Wren Test Waitlist', outcome: 'network_waitlist' },
 ].map((a) => ({ ...a, email: `${BOX}+${a.slug}@gmail.com` }));
@@ -21,7 +19,7 @@ export const testLetter = (slug) => `Test letter for ${slug}.`;
 export const approvedRow = (a, applicationId, cohortId) => ({
   application_id: applicationId, season: SEASON, outcome: a.outcome, cohort_id: cohortId ?? null, status: 'approved',
   approved_at: new Date().toISOString(), letter: testLetter(a.slug),
-  why_matched: a.outcome === 'peer' ? 'Test peer pair.' : null, emailed_at: null,
+  why_matched: null, emailed_at: null,
 });
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

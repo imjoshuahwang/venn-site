@@ -4,14 +4,11 @@ Secrets are read by name with `Deno.env.get`. Set values in the Supabase dashboa
 
 | Secret | Used by |
 | --- | --- |
-| MATCH_SWEEP_SECRET | match-sweep: caller must present it |
-| MATCH_TOKEN_SECRET | match-sweep: signs the intro and next-step links |
 | RESEND_WEBHOOK_SECRET | resend-webhook: verifies Resend's signature |
 | WEBHOOK_SECRET | send-confirmation: verifies the database webhook |
 | RS_UNSUB_SECRET | unsubscribe: HMAC key for unsubscribe tokens |
-| MATCH_ALERT_TO | resend-webhook: where match bounce alerts go |
 | SEND_ALLOWLIST | resend-webhook: addresses alerts may be sent to |
-| STUDENT_RESEND_API_KEY | resend-webhook and match mail: Resend key |
+| STUDENT_RESEND_API_KEY | resend-webhook: Resend key |
 | SUPABASE_SERVICE_ROLE_KEY | all functions that write as the service role |
 
 ## Rotating

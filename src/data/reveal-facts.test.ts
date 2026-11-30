@@ -33,14 +33,14 @@ test('slideshow is gone', () => {
   assert.equal(fs.existsSync(new URL('../components/portal/results/CohortSlides.astro', import.meta.url)), false);
 });
 
-test('only the cohort outcome gets the reveal; waitlist, not_this_season and peer render directly', () => {
+test('only the cohort outcome gets the reveal; waitlist and not_this_season render directly', () => {
   const src = fs.readFileSync(new URL('../pages/portal/result.astro', import.meta.url), 'utf8');
   assert.equal(src.match(/<CohortReveal/g)?.length, 1);
-  const cohortBranch = src.slice(src.indexOf("result?.outcome === 'cohort' ? <>"), src.indexOf("result?.outcome === 'peer' ? <Peer"));
+  const cohortBranch = src.slice(src.indexOf("result?.outcome === 'cohort' ? <>"), src.indexOf("page === 'waitlist'"));
   assert.match(cohortBranch, /<CohortReveal/);
-  const rest = src.slice(src.indexOf("result?.outcome === 'peer' ? <Peer"));
+  const rest = src.slice(src.indexOf("page === 'waitlist'"));
   assert.doesNotMatch(rest, /CohortReveal/);
-  for (const f of ['Waitlist', 'NotThisSeason', 'Peer']) {
+  for (const f of ['Waitlist', 'NotThisSeason']) {
     assert.doesNotMatch(fs.readFileSync(new URL(`../components/portal/results/${f}.astro`, import.meta.url), 'utf8'), /data-reveal|STOOD_OUT|stood out/i);
   }
 });

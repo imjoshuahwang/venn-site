@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { revealLetter, revealSteps, VENN_LOGO } from './reveal-letter.ts';
 
 const cohort = (slug: string, seatCap: number | null) => ({ slug, name: `${slug} Fall Cohort 2026`, seatCap });
-const all = ['cohort', 'peer', 'network_waitlist', 'track_waitlist', 'not_this_season'] as const;
+const all = ['cohort', 'network_waitlist', 'track_waitlist', 'not_this_season'] as const;
 const text = (l: ReturnType<typeof revealLetter>) => [l.greeting, l.headline, ...l.paragraphs].join('\n');
 
 test('every letter greets a known first name and never says Dear applicant', () => {
@@ -48,7 +48,6 @@ test('cohort-both: AWS is celebrated first, then Quadron as a second celebration
 });
 test('single cohort and other outcomes stay one step', () => {
   assert.equal(revealSteps({ outcome: 'cohort', firstName: 'Maya', cohorts: [cohort('aws', 10)] }).length, 1);
-  assert.equal(revealSteps({ outcome: 'peer', firstName: 'Maya' }).length, 1);
 });
 
 test('seat count says which cohort and ties to the one season total (#379)', () => {

@@ -5,7 +5,7 @@ import { seedDemo, createDemoSession, demoClientFor, getDemoSession, OUTCOMES, n
 const sb = (id: string) => demoClientFor(id) as any;
 
 test('seedDemo builds all seven outcomes, cohort fixtures carry seat_cap 10 (AWS) or 20 (Quadron)', () => {
-  assert.deepEqual([...OUTCOMES], ['cohort-aws', 'cohort-quadron', 'cohort-both', 'peer', 'network_waitlist', 'track_waitlist', 'not_this_season']);
+  assert.deepEqual([...OUTCOMES], ['cohort-aws', 'cohort-quadron', 'cohort-both', 'network_waitlist', 'track_waitlist', 'not_this_season']);
   for (const o of OUTCOMES) {
     const s = seedDemo(o, { minor: false });
     if (o.startsWith('cohort')) { assert.equal(s.result.outcome, 'cohort'); assert.equal(s.cohort?.seat_cap, o === 'cohort-quadron' ? 20 : 10); }
@@ -46,24 +46,6 @@ test('state persists within a session and is isolated between sessions', async (
   assert.equal(sigB.data, null);
 });
 
-test('peer flow: down reveals email only once both are down', async () => {
-  const id = newDemoId(); createDemoSession(id, 'peer', { minor: false });
-  const before = (await sb(id).rpc('get_my_peer', { p_season: 'fall-2026' })).data[0];
-  assert.equal(before.i_am_down, false); assert.equal(before.partner_email, null);
-  const after = (await sb(id).rpc('peer_down', { p_match_id: before.match_id })).data[0];
-  assert.equal(after.i_am_down, true); assert.equal(after.they_are_down, true); assert.ok(after.partner_email);
-  assert.equal((await sb(id).rpc('get_my_peer')).data[0].partner_email, after.partner_email);
-});
-
-test('peer flow: accept then decline returns no contact', async () => {
-  const id = newDemoId(); createDemoSession(id, 'peer', { minor: false });
-  const m = (await sb(id).rpc('get_my_peer', { p_season: 'fall-2026' })).data[0].match_id;
-  assert.ok((await sb(id).rpc('peer_down', { p_match_id: m })).data[0].partner_email);
-  await sb(id).rpc('peer_pass', { p_match_id: m });
-  const after = (await sb(id).rpc('get_my_peer')).data[0];
-  assert.equal(after.i_am_down, false); assert.equal(after.partner_email, null);
-});
-
 test('onboarding, consent, team, phone, guiding, minor and parent RPCs', async () => {
   const id = newDemoId(); createDemoSession(id, 'cohort-aws', { minor: true });
   const c = sb(id);
@@ -97,13 +79,12 @@ test('onboarding, consent, team, phone, guiding, minor and parent RPCs', async (
   assert.ok((await c.rpc('parent_consent_context', { p_token: tok })).data[0].first_name);
 });
 
-test('generic RPCs: rate limit, links, funnel, viewed, ceremony, match mail, refer', async () => {
+test('generic RPCs: rate limit, links, funnel, viewed, ceremony, refer', async () => {
   const id = newDemoId(); createDemoSession(id, 'cohort-aws', { minor: false });
   const c = sb(id);
   assert.equal((await c.rpc('portal_rate_hit', { p_key: 'k', p_window_seconds: 60 })).data, 0);
   assert.equal((await c.rpc('portal_link_live', { p_token_hash: 'h' })).data, true);
-  for (const n of ['portal_consume_link', 'portal_event', 'match_mail_done', 'record_step', 'submit_share']) assert.equal((await c.rpc(n, {})).error, null);
-  assert.equal((await c.rpc('match_mail_target', {})).data, null);
+  for (const n of ['portal_consume_link', 'portal_event', 'record_step', 'submit_share']) assert.equal((await c.rpc(n, {})).error, null);
   assert.equal((await c.rpc('referral_status', { code: 'x' })).error, null);
   await c.rpc('mark_viewed', { p_result_id: 1 }); await c.rpc('finish_ceremony', { p_result_id: 1 });
   const r = (await c.from('results').select('*').limit(1).maybeSingle()).data;

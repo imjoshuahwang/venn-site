@@ -25,7 +25,7 @@ test('one spot count: the intro says 27 across all cohorts, matching the share c
 });
 
 test('copy rules: no em dashes, no email, no phone', () => {
-  for (const outcome of ['cohort', 'peer', 'waitlist', 'decline']) {
+  for (const outcome of ['cohort', 'waitlist', 'decline']) {
     const p = introPlan({ outcome, speed: 'full', reduced: false });
     const all = [...p.paragraphs, p.closing ?? ''].join(' ');
     assert.doesNotMatch(all, /[—–]|@|\d{3}[-. ]\d{3}/, outcome);
@@ -33,7 +33,7 @@ test('copy rules: no em dashes, no email, no phone', () => {
 });
 
 test('only accepted outcomes hear "But you stood out"', () => {
-  for (const outcome of ['peer', 'waitlist', 'decline', 'other']) {
+  for (const outcome of ['waitlist', 'decline', 'other']) {
     const p = introPlan({ outcome, speed: 'full', reduced: false });
     assert.equal(p.closing, null, outcome);
     assert.equal(p.kind, 'neutral');

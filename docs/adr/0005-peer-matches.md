@@ -1,6 +1,6 @@
 # 0005: Peer match data layer
 
-Date: 2026-11-27. Status: accepted.
+Date: 2026-11-27. Status: accepted. Update (#404): the peer path was dropped for this round, so no student reaches it.
 
 A student Venn already matched can ask another approved student for an intro (#245, contract #239). The data lives in four tables, `match_pool` (students offered as peers, with capacity and opt-out), `matches`, `match_events` (append-only funnel log) and `match_blocks` (pairs never matched again after a report), all behind RLS and security-definer functions.
 

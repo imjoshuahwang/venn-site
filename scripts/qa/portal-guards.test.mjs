@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { isPublicPortalPath, safeNext } from '../../src/lib/portal/host.ts';
 
 test('public portal paths', () => {
-  for (const p of ['/portal/login', '/portal/set-password', '/portal/reset', '/portal/auth/callback', '/portal/logout', '/portal/dev/result', '/portal/dev/peer-down', '/portal/dev/mou', '/portal/dev/guiding']) {
+  for (const p of ['/portal/login', '/portal/set-password', '/portal/reset', '/portal/auth/callback', '/portal/logout', '/portal/dev/result', '/portal/dev/mou', '/portal/dev/guiding']) {
     assert.ok(isPublicPortalPath(p), p);
   }
   assert.ok(!isPublicPortalPath('/portal'));

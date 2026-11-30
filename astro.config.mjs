@@ -11,7 +11,6 @@ export const DEV_ROUTES = [
   ['/portal/dev/result', './src/dev/portal/result.astro'],
   ['/portal/dev/guiding', './src/dev/portal/guiding.ts'],
   ['/portal/dev/mou', './src/dev/portal/mou.ts'],
-  ['/portal/dev/peer-down', './src/dev/portal/peer-down.ts'],
   ['/portal/dev/email/[name]', './src/dev/portal/email/[name].ts'],
 ];
 const demoRoute = { name: 'demo-route', hooks: { 'astro:config:setup': ({ command, injectRoute }) => {

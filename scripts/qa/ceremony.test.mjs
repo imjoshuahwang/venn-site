@@ -6,8 +6,8 @@ import {
 
 const beats = (k) => timeline(k).map((b) => [b.name, b.start, b.end]);
 
-test('Cohort and Peer follow the Beauty bar beats exactly', () => {
-  for (const o of ['cohort', 'peer']) assert.equal(revealKind(o, false), 'big');
+test('Cohort follows the Beauty bar beats exactly', () => {
+  assert.equal(revealKind('cohort', false), 'big');
   assert.deepEqual(beats('big'), [
     ['lift', 0, 400], ['bloom', 400, 1600], ['seal', 1600, 2200], ['type', 2200, 4400], ['confetti', 4400, 5000],
   ]);
