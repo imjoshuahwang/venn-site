@@ -155,3 +155,59 @@ test('a not_this_season row gets the warm no and only a token hash is stored', a
   assert.match(upd[1].next_token_hash, /^[0-9a-f]{64}$/);
   assert.ok(!sb.calls.some(([t]) => t === 'portal_links'));
 });
+
+// AWS is parked (#409): only Quadron people are mailed. A cohort-aws row is skipped and left pending (never claimed), a cohort-both row gets the one
+// partner-neutral results mail, quadron and non-accepted rows are unchanged. PARK_AWS is the single switch.
+import { PARK_AWS, SUBJECT } from './send-results.mjs';
+const aws = { slug: 'aws' }, quadron = { slug: 'quadron' };
+const cohortRow = (id, outcome, ...cohorts) => ({ ...row(id, `p${id}@x.com`), outcome, cohort: cohorts[0] ?? null, ...(cohorts.length > 1 ? { cohorts } : {}) });
+const sentBodies = () => { const bodies = []; return { bodies, fetchImpl: async (_u, o) => { bodies.push(JSON.parse(o.body)); return { ok: true, json: async () => ({ id: 'i' }) }; } }; };
+
+test('AWS is parked by default', () => assert.equal(PARK_AWS, true));
+
+test('park on: a cohort-aws row is skipped, never claimed, never mailed, left pending', async () => {
+  const sb = fakeSb({ claimed: true }); const { bodies, fetchImpl } = sentBodies();
+  const r = await sendOne({ allowlist: '*', sb, row: cohortRow(1, 'cohort', aws), template, from: FROM, resendKey: 'k', fetchImpl, parkAws: true });
+  assert.equal(r, 'parked');
+  assert.equal(bodies.length, 0);
+  assert.equal(sb.calls.length, 0); // no claim, so emailed_at stays null
+});
+
+test('park on: a cohort-both row gets the one results mail, no AWS in it', async () => {
+  const sb = fakeSb({ claimed: true }); const { bodies, fetchImpl } = sentBodies();
+  const r = await sendOne({ allowlist: '*', sb, row: cohortRow(2, 'cohort', aws, quadron), template, from: FROM, resendKey: 'k', fetchImpl, parkAws: true });
+  assert.equal(r, 'sent');
+  assert.equal(bodies[0].subject, SUBJECT);
+  assert.doesNotMatch(bodies[0].html + bodies[0].text, /aws|amazon/i);
+});
+
+test('park on: a cohort-quadron row is sent as before', async () => {
+  const sb = fakeSb({ claimed: true }); const { bodies, fetchImpl } = sentBodies();
+  const r = await sendOne({ allowlist: '*', sb, row: cohortRow(3, 'cohort', quadron), template, from: FROM, resendKey: 'k', fetchImpl, parkAws: true });
+  assert.equal(r, 'sent');
+  assert.equal(bodies[0].subject, SUBJECT);
+});
+
+test('park on: non-accepted outcomes are unchanged', async () => {
+  for (const [id, outcome] of [[4, 'network_waitlist'], [5, 'track_waitlist'], [6, 'not_this_season']]) {
+    const sb = fakeSb({ claimed: true }); const { bodies, fetchImpl } = sentBodies();
+    const r = await sendOne({ allowlist: '*', sb, row: cohortRow(id, outcome), template, ntsTemplate, from: FROM, resendKey: 'k', fetchImpl, parkAws: true });
+    assert.equal(r, 'sent');
+    assert.equal(bodies[0].subject, outcome === 'not_this_season' ? NTS_SUBJECT : SUBJECT);
+  }
+});
+
+test('park off: one flip un-parks a cohort-aws row', async () => {
+  const sb = fakeSb({ claimed: true }); const { bodies, fetchImpl } = sentBodies();
+  assert.equal(await sendOne({ allowlist: '*', sb, row: cohortRow(1, 'cohort', aws), template, from: FROM, resendKey: 'k', fetchImpl, parkAws: false }), 'sent');
+  assert.equal(bodies.length, 1);
+});
+
+test('run with park on: aws rows are left out of the send and logged as parked', async () => {
+  const pending = [cohortRow(1, 'cohort', aws), cohortRow(2, 'cohort', quadron), cohortRow(3, 'cohort', aws, quadron)];
+  const sbq = { ...fakeSb({ claimed: true }), from: () => ({ select: () => ({ eq() { return this; }, neq() { return this; }, is() { return this; }, order() { return this; }, limit: async () => ({ data: pending, error: null }) }), update: () => ({ eq() { return this; }, is() { return this; }, select: async () => ({ data: [{ id: 1 }], error: null }) }), insert: async () => ({ error: null }) }) };
+  const { bodies, fetchImpl } = sentBodies(); const lines = [];
+  const r = await run({ allowlist: '*', args: { send: true, to: null, test: false }, sb: sbq, template, from: FROM, resendKey: 'k', log: (m) => lines.push(m), fetchImpl, sleep: async () => {}, parkAws: true });
+  assert.equal(r.sent, 2); assert.equal(bodies.length, 2);
+  assert.match(lines.join('\n'), /1 parked/);
+});
