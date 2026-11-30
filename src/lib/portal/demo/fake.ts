@@ -12,8 +12,7 @@ export type DemoState = {
   result: Row; cohort: Row | null; mou: Row | null; guiding: Row[]; team: Row[]; nextMember: number;
   onboarding: { started: boolean; profile_done: boolean; contact_done: boolean; mou_done: boolean; name: string; org: string };
   consent: { done: boolean; answers: Record<string, boolean> };
-  minorMou: { minor_signed: boolean; parent_signed: boolean; parent_link_signed: boolean; parent_name: string | null; confirmed: boolean };
-  phoneCode: string | null; parentTokens: Map<string, 'ok' | 'used'>; events: Set<string>;
+  phoneCode: string | null; events: Set<string>;
 };
 
 const g = globalThis as { __vennDemo?: Map<string, DemoState> };
@@ -47,8 +46,8 @@ export function seedDemo(outcome: DemoOutcome, opts: { minor: boolean; onboarded
     id, user: { id: `demo-user-${id}`, email: demoEmail(outcome) }, minor: opts.minor, season: 'fall-2026', result, cohort, mou: null, guiding: [],
     team: [], nextMember: 1,
     onboarding: { started: !!opts.onboarded, profile_done: !!opts.onboarded, contact_done: !!opts.onboarded, mou_done: !!opts.onboarded, name: 'Maya Okafor', org: 'Lincoln High Robotics' },
-    consent: { done: !!opts.onboarded, answers: {} }, minorMou: { minor_signed: false, parent_signed: false, parent_link_signed: false, parent_name: null, confirmed: false },
-    phoneCode: null, parentTokens: new Map(), events: new Set(),
+    consent: { done: !!opts.onboarded, answers: {} },
+    phoneCode: null, events: new Set(),
   };
 }
 
@@ -97,15 +96,6 @@ function rpc(s: DemoState, name: string, a: Record<string, any> = {}) {
       }
       return ok(s.guiding.filter((r) => r.result_id === a.p_result_id).map(({ question, answer }) => ({ question, answer })));
     }
-    case 'minor_mou_state': return ok({ minor: s.minor, ...s.minorMou });
-    case 'minor_mou_sign':
-      if (a.p_role === 'parent') { s.minorMou.parent_signed = true; s.minorMou.parent_name = a.p_parent_name ?? null; } else s.minorMou.minor_signed = true;
-      return ok();
-    case 'minor_mou_confirm': s.minorMou.confirmed = true; s.onboarding.mou_done = true; return ok();
-    case 'request_parent_consent': { const t = `demo-parent-${s.parentTokens.size + 1}`; s.parentTokens.set(t, 'ok'); return ok(t); }
-    case 'parent_consent_state': return ok(s.parentTokens.get(a.p_token) ?? 'unknown');
-    case 'sign_parent_consent': if (s.parentTokens.has(a.p_token)) { s.parentTokens.set(a.p_token, 'used'); s.minorMou.parent_link_signed = true; } return ok();
-    case 'parent_consent_context': return ok([{ first_name: s.onboarding.name.split(' ')[0], cohort_name: s.cohort?.name ?? 'Venn Fall Cohort 2026' }]);
     case 'portal_rate_hit': return ok(0);
     case 'portal_link_live': return ok(true);
     case 'portal_consume_link': case 'record_step': case 'submit_share': case 'referral_status': return ok();

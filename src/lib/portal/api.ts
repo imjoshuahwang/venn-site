@@ -54,15 +54,6 @@ export async function signMou(sb: SupabaseClient, resultId: number, typedName: s
   return wrap<MouSignature>(await sb.rpc('sign_mou', { p_result_id: resultId, p_typed_name: typedName, p_agreed: agreed }));
 }
 
-/** minor_mou_state: minor flag and whether the parent-confirmed MOU is done. */
-export type MinorMouState = { minor: boolean; confirmed: boolean };
-export async function getMinorMouState(sb: SupabaseClient): Promise<Api<MinorMouState>> {
-  return wrap<MinorMouState>(await sb.rpc('minor_mou_state'));
-}
-
-/** True while a minor still has to finish the parent-confirmed MOU (the typed-name MOU stays closed to them). */
-export const mouClosed = (s: MinorMouState): boolean => s.minor && !s.confirmed;
-
 export type ConsentState = { done: boolean; application: boolean; minor: boolean; answers: Record<string, boolean> };
 export async function getConsentState(sb: SupabaseClient, version: string): Promise<Api<ConsentState>> {
   return wrap<ConsentState>(await sb.rpc("consent_state", { p_version: version }));

@@ -58,13 +58,10 @@ export type ConsentPage = {
 export const CONSENT_SECTIONS: ConsentPage[] = [
   {
     id: 'age',
-    title: 'Your age and your parents',
-    summary: 'If you are under 18, a parent or guardian has to say yes too, and Venn sends them a link to do it.',
+    title: 'Your age',
+    summary: 'You agree for yourself at any age, and a parent or guardian can ask us to delete your information any time.',
     body: [
-      'Venn is open to students of many ages, and a lot of them are under 18. If you are under 18, you need the permission of a parent or legal guardian to take part, and a yes from you alone is not enough.',
-      'After you finish these pages we will ask for a parent or guardian email address. We send that person a link to the same terms you are reading now, and your next steps stay on hold until they agree. The link expires after a while, and if it does you can ask us to send a new one.',
-      'Use the email of a real adult who looks after you. Please do not use your own second address or a friend\'s, because that would defeat the point of the rule, and it counts as breaking these terms.',
-      'If you are 18 or older, you agree for yourself and there is no parent step.',
+      'Venn is open to students of many ages, and a lot of them are under 18. Whatever your age, you read these terms and agree to them yourself, and your Venn account is yours.',
       'A parent or guardian can ask us at any time to stop using their child\'s information or to delete it, by writing to contact@joinvenn.org.',
     ],
   },
@@ -144,7 +141,7 @@ export const CONSENT_SECTIONS: ConsentPage[] = [
       'Venn gives you the portal and the program as they are, and we work hard to keep them running and accurate. We cannot promise they will always work, always be available or be free of mistakes.',
       'You are responsible for what you build and publish, for following the law and your school\'s rules, and for your own decisions. Venn is not responsible for what partner companies or other students say or do, for projects you make, or for losses that come from relying on the program, including missed opportunities.',
       'To the fullest extent the law allows, Venn is liable only for direct harm that it causes by breaking these terms, and not for indirect or lost-opportunity losses. Nothing here takes away rights the law says you always keep, and nothing limits liability that the law does not allow to be limited.',
-      'If you are under 18, your parent or guardian agrees to these terms for you as well. The version you accept is recorded with your answers.',
+      'The version you accept is recorded with your answers.',
     ],
   },
   {
@@ -152,7 +149,7 @@ export const CONSENT_SECTIONS: ConsentPage[] = [
     title: 'Before you say yes',
     summary: 'Say yes only if you have read the pages and understood them. You can go back to any page first.',
     body: [
-      'By tapping the button below you confirm that you read these pages, that you understood them, and that you agree to them. If you are under 18, you also confirm that you will ask a parent or guardian to agree as the next step.',
+      'By tapping the button below you confirm that you read these pages, that you understood them, and that you agree to them.',
       'If anything is unclear, go back, or write to contact@joinvenn.org before you decide.',
     ],
   },
@@ -168,20 +165,10 @@ const group = (id: string, title: string, summary: string, cta: string, ids: str
 // The screens a student taps through: the sections above folded into four, full text kept behind "Read the full text".
 // The confirm section is the fine print of the last screen (CONSENT_CONFIRM), so the yes button sits right under it.
 export const CONSENT_PAGES: ConsentScreen[] = [
-  group('age', 'Your age and your parents', 'If you are under 18, a parent or guardian has to say yes too, and Venn sends them a link to do it.', 'I understand', ['age']),
+  group('age', 'Your age', 'You agree for yourself at any age, and a parent or guardian can ask us to delete your information any time.', 'I understand', ['age']),
   group('partners', 'Rules for partners and logos', 'Partner companies are not sponsors, you never use their logos, and all contact with them goes through Venn.', 'I will follow these rules', ['aligned', 'logos', 'conduct']),
   group('data', 'Your data and your name', 'We keep what you tell us, only the people who need it see it, we never sell it, and you can ask us to delete it any time.', 'Continue', ['data'], ['highlights', 'full_name_photo']),
   group('promises', 'What Venn does and does not promise', 'Venn refers the top 10% of a cohort to the partner, guarantees no funding, job or result, and is a small team that cannot cover every risk.', 'I understand', ['referral', 'guarantees', 'liability']),
 ];
 
 export const CONSENT_CONFIRM: ConsentPage = CONSENT_SECTIONS.find((p) => p.id === 'confirm')!;
-
-/** Under-18 terms box: three short lines. The full text stays one tap away. */
-export const MINOR_TERMS_BULLETS = [
-  'A parent or guardian has to say yes too, and your next steps wait until they do.',
-  'Partner companies are not sponsors, and all contact with them goes through Venn.',
-  'We never sell your information, and you or a parent can ask us to delete it any time.',
-];
-
-/** What the parent gets when the student sends a link instead of passing the screen over. */
-export const PARENT_SEES = 'They get one email with a link to read these same terms and sign on their own phone. We use their email for nothing else.';

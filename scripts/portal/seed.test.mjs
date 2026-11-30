@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { SEEDED_USERS, buildPlan, resolveTarget, PARENT_TOKEN } from './users.mjs';
+import { SEEDED_USERS, buildPlan, resolveTarget } from './users.mjs';
 
 const EMAIL = /^contact\+portal-[a-z0-9-]+@joinvenn\.org$/;
 const plan = buildPlan();
 
 test('every email matches the test pattern and is unique', () => {
-  const all = [...SEEDED_USERS.map((u) => u.email), plan.parent.parent_email];
+  const all = SEEDED_USERS.map((u) => u.email);
   for (const e of all) assert.match(e, EMAIL);
   assert.equal(new Set(all).size, all.length);
 });
@@ -27,11 +27,9 @@ test('plan covers every outcome and variant', () => {
     assert.ok(r.letter && r.letter.length > 0, r.slug);
     if (r.slug !== 'draft') assert.equal(r.status, 'approved');
   }
-  assert.equal(plan.parent.signed_at, null);
   assert.equal(plan.teamMembers.length, 2);
   assert.ok(plan.teamMembers.every((m) => m.lead === 'lead'));
   for (const u of SEEDED_USERS) assert.ok(u.slug && u.outcome && u.landing, u.slug);
-  assert.ok(PARENT_TOKEN);
 });
 
 test('target guard refuses before any write', () => {

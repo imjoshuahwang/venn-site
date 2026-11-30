@@ -251,7 +251,7 @@ const config = JSON.stringify({ danTo: DAN_EMAIL, firstName: result.firstName ??
     const r = await fetch('/portal/api/ceremony', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, id: cfg.id }) });
     if (!r.ok) throw new Error(action);
   };
-  const c = createCeremony({ result: { id: cfg.id, outcome: cfg.outcome, viewedAt: cfg.viewedAt, doneAt: cfg.doneAt }, setup: { consent: true, parent: true, phone: true }, reduced, api: { markViewed: () => post('viewed'), finishCeremony: () => post('finish') } });
+  const c = createCeremony({ result: { id: cfg.id, outcome: cfg.outcome, viewedAt: cfg.viewedAt, doneAt: cfg.doneAt }, setup: { consent: true, phone: true }, reduced, api: { markViewed: () => post('viewed'), finishCeremony: () => post('finish') } });
 
 
   // Dark intro (#359): plays before the sealed card, then the mail arrives. ?intro=fast|full|off beats PUBLIC_REVEAL_INTRO.

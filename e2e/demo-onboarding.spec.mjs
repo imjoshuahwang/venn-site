@@ -1,4 +1,4 @@
-// Onboarding as slides (#320): /demo -> account, profile, (minor: MOU + parent co-sign), consent -> the reveal entry at 390x844.
+// Onboarding as slides (#320): /demo -> account, profile, MOU, consent -> the reveal entry at 390x844.
 // Own dev server on port 8033 with no env at all. Enter advances, Back retraces, no console errors, no request to supabase.co.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,13 +24,6 @@ before(async () => {
 after(async () => { await browser?.close(); stopServer(server); });
 
 const title = (page) => page.locator(`${CUR} h1`);
-async function sign(page) {
-  const box = await page.locator(`${CUR} canvas`).boundingBox();
-  await page.mouse.move(box.x + 20, box.y + 60);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 160, box.y + 120, { steps: 8 });
-  await page.mouse.up();
-}
 const fill = async (page, name, value) => { await page.locator(`${CUR} [name="${name}"]`).fill(value); await page.keyboard.press('Enter'); };
 
 async function start(age) {
@@ -82,25 +75,9 @@ test('18+ path: account, profile, consent, then the reveal entry', async () => {
   await page.context().close();
 });
 
-test('minor path: MOU, parent co-sign, consent, then the reveal entry', async () => {
+test('minor path: signs the MOU alone like an adult, then consent and the reveal entry', async () => {
   const { page, errors, external } = await start('minor');
-  await page.waitForURL(/\/portal\/mou\/minor/);
-  await page.keyboard.press('Enter'); // terms read
-  await sign(page);
-  await page.keyboard.press('Enter');
-  await title(page).filter({ hasText: 'parent or guardian' }).waitFor();
-  // #387: the parent signs on the emailed link, never on the student's device.
-  await page.locator(`${CUR} [name=parent_email]`).fill('ada.okafor@example.com');
-  await page.locator(`${CUR} [data-next]`).click();
-  await page.locator(`${CUR} [data-mode-ready]`).waitFor({ state: 'visible' });
-  const parent = await page.context().newPage();
-  await parent.goto(`${BASE}/portal/parent/demo-parent-1`);
-  await parent.getByRole('button', { name: 'I agree' }).click();
-  await parent.getByText('you are all set').waitFor();
-  await parent.close();
-  await page.locator(`${CUR} [data-next]`).click();
-  await page.waitForURL((u) => !/\/mou\/minor/.test(u.pathname));
-  if (/\/portal\/ceremony/.test(page.url())) await consent(page);
+  await consent(page);
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
   await page.context().close();

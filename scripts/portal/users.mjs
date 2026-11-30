@@ -1,11 +1,9 @@
 // Seeded portal test users and the pure plan builder (#118). No network, no env reads except via arguments.
-// The phone harness (#122/#123) imports SEEDED_USERS, PARENT_TOKEN and TEST_PASSWORD_DEFAULT from here.
+// The phone harness (#122/#123) imports SEEDED_USERS and TEST_PASSWORD_DEFAULT from here.
 import { createHash } from 'node:crypto';
 
 export const SEASON = 'fall-2026';
 export const TEST_PASSWORD_DEFAULT = 'portal-test-local-only-1';
-// Raw parent co-sign token for the minor; parent_consents.token_hash stores sha256 hex of this. Local/preview only.
-export const PARENT_TOKEN = 'portal-seed-parent-token-local-only';
 export const hashToken = (t) => createHash('sha256').update(t).digest('hex');
 export const emailFor = (slug) => `contact+portal-${slug}@joinvenn.org`;
 
@@ -56,14 +54,10 @@ export function buildPlan() {
     approved_at: (s.status ?? 'approved') === 'approved' ? DAY : null,
     letter: `Test letter for ${s.slug}.`,
     ceremony_done_at: s.ceremony_done_at ?? null,
-    why_matched: s.minor ? 'Under 18: parent co-sign pending.' : null,
+    why_matched: null,
   }));
-  const parent = {
-    user: 'minor', parent_email: emailFor('parent-minor'),
-    token_hash: hashToken(PARENT_TOKEN), signed_at: null,
-  };
   const teamMembers = MEMBERS.map((m) => ({ lead: 'lead', slug: m, email: emailFor(m) }));
-  return { cohorts, results, parent, teamMembers };
+  return { cohorts, results, teamMembers };
 }
 
 const PROD_REF = 'wirjadichvbmrqzamwtp';

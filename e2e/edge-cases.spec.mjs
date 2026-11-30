@@ -61,8 +61,6 @@ after(async () => {
   stopServer(server);
   for (const u of created) {
     await admin.from('consents').delete().eq('user_id', u.id);
-    await admin.from('minor_mou').delete().eq('user_id', u.id);
-    await admin.from('parent_consents').delete().eq('user_id', u.id);
     await admin.from('results').delete().eq('application_id', u.appId);
     await admin.from('applications').delete().eq('id', u.appId);
     await admin.auth.admin.deleteUser(u.id);
@@ -78,12 +76,6 @@ const path = (page) => new URL(page.url()).pathname;
 const newPage = async () => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); return { ctx, page: await ctx.newPage() }; };
 const consentCount = async (id) => (await admin.from('consents').select('clause', { count: 'exact', head: true }).eq('user_id', id)).count;
 const readAll = async (page) => { while (await page.locator(`${CUR} [data-next]:not(:text("Yes, I understand"))`).count()) await page.locator(`${CUR} [data-next]`).click(); };
-const draw = async (page, sel) => {
-  const b = await page.locator(sel).boundingBox();
-  await page.mouse.move(b.x + 20, b.y + 40); await page.mouse.down();
-  for (let i = 1; i <= 12; i++) await page.mouse.move(b.x + 20 + i * 10, b.y + 40 + (i % 2) * 40);
-  await page.mouse.up();
-};
 
 test('no result yet: portal pages show a pending state, not a crash or a blank page', async () => {
   const u = await makeUser('nores', 'college', { result: false });
@@ -124,23 +116,17 @@ test('double submit of consent writes one set of rows, not two', async () => {
   await ctx.close();
 });
 
-test('double submit of the minor MOU signature leaves one MOU row', async () => {
+test('double submit of the MOU by a minor never writes two signatures', async () => {
   const u = await makeUser('dbl-mou', 'high_school');
   const { ctx, page } = await newPage();
   await login(page, u.email);
-  await page.goto(`${BASE}/portal/mou/minor`);
-  await page.locator(`${CUR} .bullets`).waitFor({ state: 'visible' });
-  await page.locator(`${CUR} [data-next]`).click();
-  await page.locator('[data-pad=minor]').waitFor({ state: 'visible' });
-  await draw(page, '[data-pad=minor]');
-  await page.locator(`${CUR} [data-next]`).dblclick();
-  await page.locator('[name=parent_email]').waitFor({ state: 'visible' });
-  const png = await page.evaluate(() => document.querySelector('[data-pad=minor]').toDataURL('image/png').split(',')[1]);
-  const sign = () => page.evaluate((p) => fetch('/portal/mou/minor/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'sign', role: 'minor', png: p }) }).then((r) => r.status), png);
-  await Promise.all([sign(), sign()]);
-  const rows = (await admin.from('minor_mou').select('user_id,minor_sig').eq('user_id', u.id)).data;
-  assert.equal(rows.length, 1);
-  assert.ok(rows[0].minor_sig);
+  await page.goto(`${BASE}/portal/mou/agree`);
+  const resultId = (await admin.from('results').select('id').eq('application_id', u.appId).maybeSingle()).data?.id;
+  const sign = () => page.evaluate((id) => fetch('/portal/mou', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ resultId: id, name: 'Ada Tester', agreed: true }) }).then((r) => r.status), resultId);
+  const codes = await Promise.all([sign(), sign()]);
+  assert.ok(codes.every((c) => c < 500), `no server error: ${codes}`);
+  const rows = (await admin.from('mou_signatures').select('result_id').eq('result_id', resultId)).data;
+  assert.ok(rows.length <= 1, 'never two signatures for one result');
   await ctx.close();
 });
 
@@ -203,12 +189,12 @@ test('expired or cleared session sends portal pages to login without an error', 
   await ctx.close();
 });
 
-test('minor MOU page and API without a session: page goes to login, API says 401', async () => {
+test('MOU page and API without a session: page goes to login, API says 401', async () => {
   const { ctx, page } = await newPage();
-  await page.goto(`${BASE}/portal/mou/minor`);
+  await page.goto(`${BASE}/portal/mou/agree`);
   assert.equal(path(page), '/portal/login');
   // The middleware turns the unauthenticated API call away at the door (302 to login); the handler's own 401 is the backstop behind it.
-  const res = await page.request.post(`${BASE}/portal/mou/minor/api`, { data: { action: 'confirm' }, headers: { origin: BASE }, maxRedirects: 0 });
+  const res = await page.request.post(`${BASE}/portal/mou`, { data: { resultId: 1, name: 'Ada Tester', agreed: true }, headers: { origin: BASE }, maxRedirects: 0 });
   assert.ok([302, 401].includes(res.status()), `status ${res.status()}`);
   if (res.status() === 302) assert.match(res.headers().location, /\/portal\/login/);
   await ctx.close();

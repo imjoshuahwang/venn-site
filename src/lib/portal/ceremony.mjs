@@ -23,11 +23,11 @@ export function cardFrames(kind) {
 
 export const totalMs = (kind) => BEATS[kind].at(-1)[2];
 
-// Slots for flows that are not on main yet (#127 consent, #128 parent, #132 Text Josh). Each is skippable.
+// Slots for flows that are not on main yet (#127 consent, #132 Text Josh). Each is skippable.
 export function setupSteps(done) {
   const slot = (id) => ({ id, skippable: true });
   return {
-    before: ['consent', 'parent'].filter((id) => !done[id]).map(slot),
+    before: ['consent'].filter((id) => !done[id]).map(slot),
     after: done.phone ? [] : [slot('phone')],
   };
 }

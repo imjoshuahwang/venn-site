@@ -1,7 +1,7 @@
 ---
 // "Text Josh" stub (#132): phone with country code, one WhatsApp toggle, and a pill that opens a prefilled sms:/wa.me link.
 // The href is built client-side so QA can assert it without opening it. `code` is the minted VENN-XXXX from save_phone;
-// The pill is hidden until the link is usable, so there is never a dead grey button; the home page does not render this for an under-18 until the parent signs (#128).
+// The pill is hidden until the link is usable, so there is never a dead grey button.
 // No verification, no opt-in recording.
 interface Props { firstName: string; code?: string; phone?: string; josh: string }
 const { firstName, code = '', phone = '', josh } = Astro.props;

@@ -20,5 +20,5 @@ const { data: state, error } = stub ? { data: consentFixture(stub), error: null 
 <Portal title="Consent">
   {error || !state ? <p role="alert">We could not load this page. Reload to try again.</p>
     : !state.application ? <p>We could not find an application for this email.</p>
-    : <ConsentForm answers={state.answers} minor={state.minor} />}
+    : <ConsentForm answers={state.answers} />}
 </Portal>

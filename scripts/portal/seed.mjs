@@ -10,7 +10,6 @@ const plan = buildPlan();
 
 if (flag('--dry-run')) {
   for (const u of SEEDED_USERS) console.log(`${u.email}  outcome=${u.outcome}  status=${u.status}  landing=${u.landing}`);
-  console.log(`parent co-sign (pending): ${plan.parent.parent_email}`);
   process.exit(0);
 }
 if (!flag('--yes')) { console.error('refusing without --yes (or use --dry-run)'); process.exit(2); }
@@ -87,18 +86,12 @@ for (const m of plan.teamMembers) {
   if (!have) ok(await sb.from('team_members').insert({ lead_result_id: resId[m.lead], email_key: key }), `member ${m.slug}`);
 }
 
-ok(await sb.from('parent_consents').upsert({
-  user_id: ids.get(emailFor(plan.parent.user)), parent_email: plan.parent.parent_email,
-  token_hash: plan.parent.token_hash, expires_at: '2036-01-01T00:00:00Z', signed_at: null,
-}, { onConflict: 'token_hash' }), 'parent_consents');
-
 const n = async (table, f) => { const q = sb.from(table).select('*', { count: 'exact', head: true }); const r = await (f ? f(q) : q); if (r.error) throw new Error(r.error.message); return r.count; };
 const summary = {
   auth_users: SEEDED_USERS.filter((u) => ids.has(u.email)).length,
   applications: await n('applications', (q) => q.like('email', 'contact+portal-%')),
   results: await n('results', (q) => q.in('application_id', Object.values(appId))),
   team_members: await n('team_members', (q) => q.in('lead_result_id', Object.values(resId))),
-  parent_consents: await n('parent_consents', (q) => q.like('parent_email', 'contact+portal-%')),
 };
 for (const u of SEEDED_USERS) console.log(`${u.email}  ${u.outcome}  ${u.landing}`);
 console.log('SUMMARY ' + JSON.stringify(summary));

@@ -136,7 +136,7 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
 
   const shot128 = (page, name) => page.screenshot({ path: `${SHOTS128}${name}-${slug}.png`, fullPage: true, scale: 'css' });
 
-  test(`high school applicant goes to cosign (${slug})`, async () => {
+  test(`high school applicant lands on /portal after consent (${slug})`, async () => {
     const u = await makeUser(`hs-${slug}`, 'high_school');
     const ctx = await browser.newContext(ctxOpts());
     const page = await ctx.newPage();
@@ -144,8 +144,8 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await readAll(page);
     await page.click('[data-slide][data-pos="current"] [data-next]');
     await page.waitForURL(`${BASE}/portal`);
-    await page.waitForSelector('[data-home]'); // #225 removed the home parent form; co-sign is the /portal/parent link, covered below
-    await shot(page, 'cosign');
+    await page.waitForSelector('[data-home]');
+    await shot(page, 'minor-home');
     await ctx.close();
   });
 
@@ -195,80 +195,6 @@ for (const [slug, preset] of Object.entries(VIEWPORTS)) {
     await page.click('[data-retry]');
     await page.waitForURL('**/portal/ceremony');
     assert.equal(await page.getByRole('heading', { name: /We could not load this page/ }).count(), 0);
-    await ctx.close();
-  });
-  test(`parent co-sign clears the home wait, a reused link is calm, an adult never sees it (${slug})`, async () => {
-    const u = await makeUser(`parent-${slug}`, 'high_school');
-    const ctx = await browser.newContext(ctxOpts());
-    const page = await ctx.newPage();
-    await login(page, u.email);
-    await readAll(page);
-    await page.click('[data-slide][data-pos="current"] [data-next]');
-    await page.waitForURL(`${BASE}/portal`);
-    await page.goto(`${BASE}/portal`);
-    await page.waitForSelector('[data-home]');
-    await shot128(page, 'parent-waiting');
-    await checkLayout(page, 'parent-waiting');
-    // Mint the link the form would email, so the e2e never sends mail.
-    const { data: token, error } = await admin.rpc('request_parent_consent', { p_user_id: u.id, p_parent_email: `contact+portal-e2e-${run}-p-${slug}@joinvenn.org` });
-    assert.ifError(error);
-    const parent = await browser.newContext(ctxOpts());
-    const pp = await parent.newPage();
-    await pp.goto(`${BASE}/portal/parent/${token}`);
-    await pp.getByRole('button', { name: 'I agree' }).waitFor();
-    await shot128(pp, 'parent-link');
-    await checkLayout(pp, 'parent-link');
-    await pp.getByRole('button', { name: 'I agree' }).click();
-    await pp.getByText('you are all set').waitFor();
-    await pp.goto(`${BASE}/portal/parent/${token}`);
-    await pp.getByText('you are all set').waitFor();
-    await shot128(pp, 'parent-reused');
-    await parent.close();
-    await page.goto(`${BASE}/portal`);
-    await page.waitForSelector('[data-home]');
-    await shot128(page, 'parent-signed');
-    await ctx.close();
-  });
-
-  test(`an expired parent link is calm and a resend works (${slug})`, async () => {
-    const u = await makeUser(`exp-${slug}`, 'high_school');
-    const ctx = await browser.newContext(ctxOpts());
-    const page = await ctx.newPage();
-    await login(page, u.email);
-    await readAll(page);
-    await page.click('[data-slide][data-pos="current"] [data-next]');
-    await page.waitForURL(`${BASE}/portal`);
-    const to = `contact+portal-e2e-${run}-x-${slug}@joinvenn.org`;
-    const first = (await admin.rpc('request_parent_consent', { p_user_id: u.id, p_parent_email: to })).data;
-    await admin.from('parent_consents').update({ expires_at: new Date(Date.now() - 60000).toISOString() }).eq('user_id', u.id);
-    const parent = await browser.newContext(ctxOpts());
-    const pp = await parent.newPage();
-    await pp.goto(`${BASE}/portal/parent/${first}`);
-    await pp.getByText('This link has expired').waitFor();
-    assert.equal(await pp.getByRole('button', { name: 'I agree' }).count(), 0);
-    await shot128(pp, 'parent-expired');
-    await checkLayout(pp, 'parent-expired');
-    // Resend goes through the RPC, not the form, so no mail is attempted.
-    const second = (await admin.rpc('request_parent_consent', { p_user_id: u.id, p_parent_email: to })).data;
-    await pp.goto(`${BASE}/portal/parent/${second}`);
-    await pp.getByRole('button', { name: 'I agree' }).waitFor();
-    await pp.goto(`${BASE}/portal/parent/${first}`);
-    await pp.getByText('This link has expired').waitFor();
-    await parent.close();
-    await ctx.close();
-  });
-
-  test(`an adult never sees the parent route (${slug})`, async () => {
-    const u = await makeUser(`noparent-${slug}`, 'college');
-    const ctx = await browser.newContext(ctxOpts());
-    const page = await ctx.newPage();
-    await login(page, u.email);
-    await readAll(page);
-    await page.click('[data-slide][data-pos="current"] [data-next]');
-    await page.waitForURL(`${BASE}/portal`);
-    assert.equal(await page.locator('form.parent-request').count(), 0);
-    const res = await page.request.post(`${BASE}/portal/parent-request`, { form: { parent_email: 'p@example.org' }, headers: { origin: BASE } });
-    assert.equal(res.status(), 403);
     await ctx.close();
   });
 }

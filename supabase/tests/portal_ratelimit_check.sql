@@ -26,7 +26,7 @@ begin
   if not has_function_privilege('service_role', 'public.portal_rate_hit(text,int)', 'execute') or not has_function_privilege('service_role', 'public.portal_consume_link(text)', 'execute') then
     raise exception 'service_role lost the RPCs';
   end if;
-  if exists (select 1 from pg_proc where proname in ('portal_rate_hit', 'portal_consume_link', 'portal_link_live', 'parent_consent_context')
+  if exists (select 1 from pg_proc where proname in ('portal_rate_hit', 'portal_consume_link', 'portal_link_live')
              and not exists (select 1 from unnest(proconfig) c where c = 'search_path=""')) then
     raise exception 'search_path not empty';
   end if;
