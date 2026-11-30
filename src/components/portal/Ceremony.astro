@@ -11,6 +11,8 @@ import { revealSteps } from '../../data/reveal-letter';
 import ProudIdeas from './ProudIdeas.astro';
 import { BOOM_LINE } from '../../lib/portal/share-boom';
 import { SHARE_TEXT, cohortLine, intentUrl } from '../../lib/portal/letter-share';
+import { questionsFor, recipientsFor, doneLines } from '../../lib/portal/guided-email';
+import { PILLARS } from '../../data/program-guide';
 const { result, replay = false, after } = Astro.props;
 const { body } = splitLetter(result.letter);
 const isCohort = result.outcome === 'cohort';
@@ -19,10 +21,13 @@ const cohorts: { slug: string; name: string; seatCap?: number | null }[] = isCoh
 const steps = revealSteps({ outcome: result.outcome, firstName: result.firstName, cohorts });
 const dual = isCohort ? dualLetters(cohorts, { danEmail: DAN_EMAIL }) : null;
 const answerCta = isCohort ? 'Continue' : result.outcome === 'peer' ? 'See my match' : 'Go to my portal';
-const letters = cohorts.map((c) => ({ c, slides: lettersFor(c.slug, { seatCap: c.seatCap, danEmail: DAN_EMAIL }) }));
+// The letters' own email buttons are gone: every email now comes from the guided writer after the share (#403).
+const letters = cohorts.map((c) => ({ c, slides: lettersFor(c.slug, { seatCap: c.seatCap, danEmail: DAN_EMAIL })?.filter((l) => !l.action) ?? null }));
+const recipients = recipientsFor(cohorts.map((c) => c.slug));
+const WHO = { venn: 'the Venn team', dan: 'Dan' } as const;
 const shareNames = cohorts.map((c) => c.name.replace(/ Fall Cohort 2026$/, ''));
 const introEnv = import.meta.env.PUBLIC_REVEAL_INTRO ?? null;
-const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: result.id, outcome: result.outcome, viewedAt: result.viewedAt, doneAt: result.doneAt, replay, accents: cohorts.map((c) => c.slug), celebrateAt: steps.map((_, i) => i + 1) });
+const config = JSON.stringify({ danTo: DAN_EMAIL, firstName: result.firstName ?? '', introEnv, after: after ?? null, shareNames, id: result.id, outcome: result.outcome, viewedAt: result.viewedAt, doneAt: result.doneAt, replay, accents: cohorts.map((c) => c.slug), celebrateAt: steps.map((_, i) => i + 1) });
 ---
 <div data-ceremony data-config={config} data-outcome={result.outcome}>
   <SlideDeck label="Your result">
@@ -43,7 +48,7 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
       </Slide>
     ))}
     {dual && (
-      <Slide title="Two letters for you." lead={dual.balance} cta="Read my letters" data-dual data-letter>
+      <Slide title="Two letters for you." lead={dual.balance} cta="Continue" data-dual data-letter>
         <div class="dual" data-dual-letters>
           {dual.cards.map((c) => (
             <article class="dual-card" data-dual-card data-cohort={c.slug}>
@@ -56,15 +61,14 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
       </Slide>
     )}
     {letters.map(({ c, slides }) => slides ? slides.map((l, li) => (
-      <Slide title={l.title} lead={l.lead} cta={l.cta} ghost={Boolean(l.action)} data-letter>
+      <Slide title={l.title} lead={l.lead} cta="Continue" data-letter>
         <img slot="top" class="clip" src={`/illustrations/${(c.slug === 'quadron' ? ['spark', 'chat', 'flag', 'envelope'] : ['spark', 'sprout', 'flag', 'envelope'])[li] ?? 'spark'}.svg`} alt="" width="84" height="84" aria-hidden="true" />
         <div data-letter-slot data-cohort={c.slug}>
           {l.images && <div class="letter-images">{l.images.map((i) => <img src={i.src} alt={i.alt} width={i.width} height={i.height} loading="lazy" />)}</div>}
           {l.paragraphs.map((p) => <p>{p}</p>)}
           {l.list && <ul class="principles">{l.list.map((x) => <li><strong>{x.head}</strong> {x.text}</li>)}</ul>}
         </div>
-        {l.action && <a class="btn" data-letter-action href={l.action.href} target={l.action.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.action.label}</a>}
-      </Slide>
+              </Slide>
     )) : (
       <Slide title={c.name} cta="Continue"><div data-letter-slot data-cohort={c.slug}>{body.map((p) => <p>{p}</p>)}</div></Slide>
     ))}
@@ -82,6 +86,35 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
           <p class="share-note">Attach the card you downloaded to your post.</p>
           <button type="button" class="linklike" data-card-dl="wide">Download wide version</button>
         </div>
+      </Slide>
+    )}
+    {recipients.map((r) => (
+      <>
+        {questionsFor(r).map((x, i) => (
+          <Slide title={x.q} lead={x.hint} cta="Next" data-gq={r}>
+            <p class="step" slot="top">{`Email to ${WHO[r]}, step ${i + 1} of 5`}</p>
+            {x.pillar ? (
+              <div class="pillars" role="radiogroup" aria-label={x.q}>
+                {PILLARS.map((p) => (
+                  <label class="pillar"><input type="radio" name={`${r}-${x.id}`} value={p.label} /><span><b>{p.label}</b>{p.line}</span></label>
+                ))}
+              </div>
+            ) : (
+              <textarea name={`${r}-${x.id}`} rows="6" maxlength="1500" aria-label={x.q} placeholder={`Example: ${x.example}`} data-q={x.q}></textarea>
+            )}
+          </Slide>
+        ))}
+        <Slide title={`Send your email to ${WHO[r]}.`} lead="Your answers are already in it. Read it over, then send it." cta="I sent it" data-greview={r}>
+          <div class="actions">
+            <a class="btn" data-compose target="_blank" rel="noopener">Open it in Gmail</a>
+            <a class="btn btn-ghost" data-mailto>No Gmail? Open my mail app</a>
+          </div>
+        </Slide>
+      </>
+    ))}
+    {recipients.length > 0 && (
+      <Slide title="Congratulations, you're done." cta="Go to my portal" data-gdone>
+        {doneLines(recipients).map((l) => <p>{l}</p>)}
       </Slide>
     )}
   </SlideDeck>
@@ -184,6 +217,17 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
   [data-ceremony] .letter-images { display: grid; gap: var(--sp-12); justify-items: start; margin: 0 0 var(--sp-12); }
   [data-ceremony] .letter-images img:first-child { width: min(100%, 360px); }
   [data-ceremony] .letter-images img { width: 100%; height: auto; max-width: 100%; border-radius: var(--r-20); object-fit: cover; box-shadow: inset 0 0 0 1px var(--line); }
+  [data-ceremony] .step { margin: 0; font-size: var(--fs-13); font-weight: var(--fw-600); color: var(--muted); }
+  [data-ceremony] .actions { display: grid; gap: var(--sp-12); width: 100%; }
+  [data-ceremony] .actions a:not([href]) { opacity: .4; pointer-events: none; }
+  [data-ceremony] [data-gdone] p { margin: 0 0 var(--sp-12); font-size: var(--fs-17); }
+  [data-ceremony] [data-gq] textarea { width: 100%; border: 1px solid var(--line); border-radius: var(--r-12); padding: var(--sp-12); font: inherit; }
+  [data-ceremony] .pillars { display: grid; gap: var(--sp-8); width: 100%; }
+  [data-ceremony] .pillar { position: relative; display: block; padding: var(--sp-12) var(--sp-16); border-radius: var(--r-12); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; font-size: var(--fs-15); color: var(--muted); }
+  [data-ceremony] .pillar b { display: block; color: var(--ink); font-size: var(--fs-17); }
+  [data-ceremony] .pillar input { position: absolute; opacity: 0; pointer-events: none; }
+  [data-ceremony] .pillar:has(input:checked) { box-shadow: inset 0 0 0 2px var(--ink); background: var(--panel); }
+  [data-ceremony] .pillar:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
   [data-ceremony] [data-letter-slot] p { margin: 0 0 var(--sp-12); font-size: var(--fs-17); }
 </style>
 <script>
@@ -193,6 +237,8 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
   import { reducedMotion } from '../../lib/portal/motion';
   import { renderLetterCard } from '../../lib/portal/letter-share';
   import { introPlan, introSpeed } from '../../lib/portal/stood-out.mjs';
+  import { composeUrl, mailtoUrl, ccFromEnv, COMPOSE_TO } from '../../lib/portal/compose';
+  import { hasAnswer } from '../../lib/portal/guided-email';
 
   const root = document.querySelector<HTMLElement>('[data-ceremony]')!;
   const cfg = JSON.parse(root.dataset.config!) as { introEnv: string | null; id: number; outcome: string; viewedAt: string | null; doneAt: string | null; replay: boolean; after?: string; accents: string[]; shareNames: string[]; celebrateAt: number[] };
@@ -311,6 +357,24 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
   document.addEventListener('visibilitychange', back);
   addEventListener('focus', back);
 
+  // Guided email (#403): the compose links are built from the answers; with no answer they have no href, so a blank email never opens.
+  const refreshEmails = () => {
+    deck.querySelectorAll<HTMLElement>('[data-greview]').forEach((rev) => {
+      const who = rev.dataset.greview!;
+      const answers = [...deck.querySelectorAll<HTMLElement>(`[data-gq="${who}"]`)].map((s) => ({
+        q: s.querySelector<HTMLTextAreaElement>('textarea')?.dataset.q ?? s.querySelector('[role="radiogroup"]')?.getAttribute('aria-label') ?? '',
+        a: s.querySelector<HTMLTextAreaElement>('textarea')?.value ?? s.querySelector<HTMLInputElement>('input:checked')?.value ?? '',
+      }));
+      const o = { name: (cfg as any).firstName, to: who === 'dan' ? (cfg as any).danTo : COMPOSE_TO, greet: who === 'dan' ? 'Dan' : 'Venn', cc: ccFromEnv(), answers };
+      const ok = hasAnswer(answers.map((x) => x.a));
+      const g = rev.querySelector<HTMLAnchorElement>('[data-compose]')!, m = rev.querySelector<HTMLAnchorElement>('[data-mailto]')!;
+      if (ok) { g.href = composeUrl(o); m.href = mailtoUrl(o); } else { g.removeAttribute('href'); m.removeAttribute('href'); }
+    });
+  };
+  deck.addEventListener('input', refreshEmails);
+  deck.addEventListener('change', refreshEmails);
+  refreshEmails();
+
   let finishing = false;
   deck.addEventListener('deck:finish', async () => {
     if (finishing) return;
@@ -322,7 +386,7 @@ const config = JSON.stringify({ introEnv, after: after ?? null, shareNames, id: 
       if (err) err.textContent = 'We could not save that. Please try once more.';
       return;
     }
-    location.assign(cfg.after ?? (cfg.outcome === 'peer' ? '/portal/result' : cfg.outcome === 'cohort' ? '/portal/email' : '/portal'));
+    location.assign(cfg.after ?? (cfg.outcome === 'peer' ? '/portal/result' : '/portal'));
   });
   root.dataset.ready = '';
 </script>

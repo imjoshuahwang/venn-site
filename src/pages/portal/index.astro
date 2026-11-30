@@ -40,7 +40,7 @@ const failed = ceremony.status === 'error' || consentFailed;
 const hasMatchLink = !stub && !inCeremony && !failed && !none && await getMyMatch(Astro.locals.supabase).then((m) => !!m?.status && ['approved', 'revealed', 'requested', 'accepted'].includes(m.status), () => false);
 ---
 <Portal title="Your Venn home">
-  {inCeremony ? <Ceremony after={Astro.url.searchParams.get('next') === 'email' && ceremony.status === 'ok' && ceremony.result.outcome === 'cohort' ? '/portal/email' : undefined} result={replay ? { ...ceremony.result, viewedAt: ceremony.result.viewedAt ?? ceremony.result.doneAt } : ceremony.result} setup={setup} replay={replay} /> : failed ? (
+  {inCeremony ? <Ceremony result={replay ? { ...ceremony.result, viewedAt: ceremony.result.viewedAt ?? ceremony.result.doneAt } : ceremony.result} setup={setup} replay={replay} /> : failed ? (
     <SlideDeck label="Home"><Slide title="We could not load this page." lead="That one is on us. Give it another go in a moment." cta=""><form method="get" action="/portal"><button class="btn" type="submit" data-retry>Try again</button></form></Slide></SlideDeck>
   ) : none ? (
     <SlideDeck label="Home"><Slide title="We could not find a result for you." lead={`Nothing turned up for ${email}. If you applied with another address, sign in with that one.`} cta="">

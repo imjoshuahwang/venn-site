@@ -172,7 +172,21 @@ async function finish(outcome, page, shot) {
   // The peer reveal hands off to the results page; waiting for it stops the check below racing the navigation off /portal.
   if (outcome === 'peer') await page.waitForURL(/\/portal\/result/);
   // Accepted students land on the email step (#355); home is one goto away.
-  if (cohort) { await page.waitForURL(/\/portal\/email/); await page.goto(`${BASE}/portal`); }
+  // Accepted students now write the guided email (#403): five questions per recipient, the compose, then done and back to /portal.
+  if (cohort) {
+    const who = outcome === 'cohort-quadron' ? ['dan'] : outcome === 'cohort-aws' ? ['venn'] : ['venn', 'dan'];
+    for (const w of who) {
+      for (let i = 0; i < 5; i++) {
+        if (await cur(page).locator('.pillar').count()) await cur(page).locator('.pillar').first().click();
+        else await cur(page).locator('textarea').fill(ANSWERS[i]);
+        await cur(page).locator('[data-next]').first().click();
+      }
+      await cur(page).locator('[data-compose]').waitFor();
+      await cur(page).locator('[data-next]').first().click();
+    }
+    assert.match(await cur(page).innerText(), /Congratulations, you.re done/);
+    await cur(page).locator('[data-next]').first().click();
+  }
   await page.waitForURL(/\/portal(\/result)?(\?.*)?$/);
   await cur(page).waitFor();
   // A reveal ends on the home or straight on the results page, depending on the outcome.
@@ -184,6 +198,9 @@ async function finish(outcome, page, shot) {
   if (cohort) {
     await page.getByRole('link', { name: 'Back to your home' }).first().waitFor();
     await shot(page, 'result');
+    // A blank email never opens (#403): every Gmail compose on the result page carries a body.
+    const gmail = page.locator('a[href^="https://mail.google.com/mail/"]');
+    for (let i = 0; i < await gmail.count(); i++) assert.ok(((new URL(await gmail.nth(i).getAttribute('href'))).searchParams.get('body') ?? '').trim().length > 20, 'compose body is not blank');
   } else if (outcome === 'peer') {
     await cur(page).getByRole('button', { name: 'Would you be down to meet them?' }).waitFor({ timeout: 15000 });
     await shot(page, 'match');
@@ -242,11 +259,8 @@ for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true],
   test(`${outcome}${minor ? ' (minor)' : ''}: round 3 reveal, result card, email, Gmail compose`, { timeout: 150000 }, async () => {
     const { ctx, page, errors, external, shot } = await journey(outcome, minor);
     const seen = [];
-    let dan = null;
     for (let i = 0; i < 40 && !(await cur(page).locator('[data-card-dl]').count()); i++) {
       seen.push(await cur(page).innerText());
-      const a = cur(page).locator('[data-letter-action]');
-      if (await a.count()) { const h = await a.first().getAttribute('href'); if (/dan|quadron/i.test(await a.first().innerText() + h)) dan = h; }
       await shot(page, `r3-${await slug(page)}`);
       await cur(page).locator('[data-next]').first().click();
     }
@@ -255,54 +269,29 @@ for (const [outcome, minor] of [['cohort-aws', false], ['cohort-quadron', true],
       assert.match(all, /here are some ideas on what we can do together/i);
       assert.match(all, /Ship the homework helper/);
     } else assert.doesNotMatch(all, /Ship the homework helper/);
-    if (outcome !== 'cohort-aws') {
-      assert.ok(dan, 'Email Dan action present');
-      const u = new URL(dan);
-      assert.equal(u.origin + u.pathname, 'https://mail.google.com/mail/', 'Dan button opens Gmail compose (#386)');
-      assert.match(u.searchParams.get('to') ?? '', /^[^\s@]+@[^\s@]+$/);
-      assert.match(u.searchParams.get('cc') ?? '', /^[^\s@]+@[^\s@]+$/);
-    }
     await page.evaluate(() => document.querySelector('[data-linkedin]').addEventListener('click', (e) => e.preventDefault()));
     await cur(page).locator('[data-next]').first().click();
-    // Right after the result, accepted students land on the email step; home (with the result card) is one click away.
-    await page.waitForURL(/\/portal\/email/);
-    await cur(page).waitFor();
-    await shot(page, 'r3-email-entry');
-    await page.goto(`${BASE}/portal`);
-    await cur(page).waitFor();
-    // The green result card replays the slideshow, which ends on the email step.
-    const card = page.locator('[data-result-card]');
-    await card.waitFor();
-    assert.match(await card.innerText(), /Your Fall 2026 result\s*Open/);
-    assert.match(await card.getAttribute('href'), /replay=1&next=email/);
-    await shot(page, 'r3-home-card');
-    await card.click();
-    for (let i = 0; i < 60 && !/\/portal\/email/.test(page.url()); i++) {
-      await page.waitForTimeout(300);
-      const open = cur(page).getByRole('button', { name: 'Open' });
-      if (await open.count()) await open.click();
-      else await cur(page).locator('[data-next]').first().click().catch(() => {});
-    }
-    await page.waitForURL(/\/portal\/email/);
-    assert.equal(await page.locator('[data-accept-email] [data-q]').count(), 7, 'seven short questions');
-    assert.equal(await page.locator('[data-accept-email] textarea').count(), 6, 'six written answers and one topic pick');
-    for (let i = 0; i < 7; i++) {
-      if (i === 3) await cur(page).locator('.pillar', { hasText: ANSWERS[i] }).click();
-      else await cur(page).locator('textarea').fill(ANSWERS[i]);
-      await shot(page, `r3-email-${i + 1}`);
+    // Guided email (#403): five questions, then the compose per recipient, then done and back to the portal.
+    const who = outcome === 'cohort-quadron' ? ['dan'] : outcome === 'cohort-aws' ? ['venn'] : ['venn', 'dan'];
+    for (const w of who) {
+      for (let i = 0; i < 5; i++) {
+        if (await cur(page).locator('.pillar').count()) await cur(page).locator('.pillar').first().click();
+        else await cur(page).locator('textarea').fill(ANSWERS[i]);
+        await cur(page).locator('[data-next]').first().click();
+      }
+      const g = new URL(await cur(page).locator('[data-compose]').getAttribute('href'));
+      assert.equal(g.origin + g.pathname, 'https://mail.google.com/mail/');
+      assert.match(g.searchParams.get('to') ?? '', /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+      assert.match(g.searchParams.get('cc') ?? '', /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+      assert.match(g.searchParams.get('su') ?? '', /Maya/);
+      assert.ok((g.searchParams.get('body') ?? '').includes(ANSWERS[0]));
+      if (w === 'dan') assert.notEqual(g.searchParams.get('to'), 'contact@joinvenn.org');
       await cur(page).locator('[data-next]').first().click();
     }
-    await cur(page).locator('[data-compose]').waitFor();
-    const href = await cur(page).locator('[data-compose]').getAttribute('href');
-    const g = new URL(href);
-    if (outcome === 'cohort-quadron') assert.equal(g.searchParams.get('to'), new URL(dan).searchParams.get('to'), 'Quadron email goes to Dan (#386)');
-    assert.equal(g.origin + g.pathname, 'https://mail.google.com/mail/');
-    assert.equal(g.searchParams.get('view'), 'cm');
-    assert.match(g.searchParams.get('to') ?? '', /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
-    assert.match(g.searchParams.get('cc') ?? '', /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
-    assert.match(g.searchParams.get('su') ?? '', /Maya/);
-    const body = g.searchParams.get('body') ?? '';
-    for (const a of ANSWERS) assert.ok(body.includes(a), `body has "${a}"`);
+    assert.match(await cur(page).innerText(), /Congratulations, you.re done/);
+    await cur(page).locator('[data-next]').first().click();
+    await page.waitForURL(/\/portal(\?.*)?$/);
+    await cur(page).waitFor();
     await shot(page, 'r3-compose');
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
