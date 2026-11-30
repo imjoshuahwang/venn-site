@@ -6,7 +6,7 @@ import { MOU_TEXT, goalLine } from '../../../data/mou';
 import { getMyResult, signMou } from '../../../lib/portal/api';
 import { getOnboarding, nextOnboardingPath } from '../../../lib/portal/onboarding';
 
-// The 18+ MOU (#336): read, then one click to agree. No signature;.
+// The 18+ MOU (#336): read, then one click to agree. No signature.
 export const prerender = false;
 const sb = Astro.locals.supabase;
 const s = await getOnboarding(sb);
