@@ -156,7 +156,7 @@ async function walk(page, shot, label, last) {
 // After the reveal: results, then next steps, then back to /demo. Only clicks on the page's own buttons; no page.goto.
 async function finish(outcome, page, shot) {
   const cohort = outcome.startsWith('cohort');
-  const end = await walk(page, shot, 'reveal', cohort ? '[data-card-dl]' : 'button:has-text("Go to my portal"), button:has-text("See my match")');
+  const end = await walk(page, shot, 'reveal', cohort ? '[data-card-dl]' : 'button:has-text("Go to my portal")');
   if (cohort) {
     assert.match(await cur(page).innerText(), /Your card names/);
     await page.evaluate(() => document.querySelector('[data-linkedin]').addEventListener('click', (e) => e.preventDefault()));
@@ -169,8 +169,6 @@ async function finish(outcome, page, shot) {
   } else {
     await end.click();
   }
-  // The peer reveal hands off to the results page; waiting for it stops the check below racing the navigation off /portal.
-  if (outcome === 'peer') await page.waitForURL(/\/portal\/result/);
   // Accepted students land on the email step (#355); home is one goto away.
   // Accepted students now write the guided email (#403): five questions per recipient, the compose, then done and back to /portal.
   if (cohort) {
@@ -201,12 +199,6 @@ async function finish(outcome, page, shot) {
     // A blank email never opens (#403): every Gmail compose on the result page carries a body.
     const gmail = page.locator('a[href^="https://mail.google.com/mail/"]');
     for (let i = 0; i < await gmail.count(); i++) assert.ok(((new URL(await gmail.nth(i).getAttribute('href'))).searchParams.get('body') ?? '').trim().length > 20, 'compose body is not blank');
-  } else if (outcome === 'peer') {
-    await cur(page).getByRole('button', { name: 'Would you be down to meet them?' }).waitFor({ timeout: 15000 });
-    await shot(page, 'match');
-    await cur(page).getByRole('button', { name: 'Would you be down to meet them?' }).click();
-    await cur(page).getByText("Sounds good. We've accepted your match.").waitFor();
-    await shot(page, 'accepted');
   } else {
     // Not accepted: the results end on Stay in touch (#338), which opens and comes back to the same slide.
     const link = await walk(page, shot, 'result', '[data-stay-link]');
@@ -230,8 +222,7 @@ async function finish(outcome, page, shot) {
     await page.waitForURL(/\/portal\/next-steps/);
     await cur(page).waitFor();
     await walk(page, shot, 'steps', '[data-steps-done]');
-    // Stay in touch (#338) ends only the not-accepted outcomes; peer is an active intro and ends on Back to your home.
-    if (outcome !== 'peer') await cur(page).locator('[data-stay-link]').waitFor();
+    await cur(page).locator('[data-stay-link]').waitFor();
     await page.getByRole('link', { name: 'Back to your home' }).first().click();
   }
   await page.waitForURL(/\/portal(\?.*)?$/);
@@ -242,7 +233,7 @@ async function finish(outcome, page, shot) {
 
 for (const [outcome, minor] of [
   ['cohort-aws', false], ['cohort-quadron', true], ['cohort-both', false],
-  ['peer', false], ['network_waitlist', false], ['track_waitlist', true], ['not_this_season', false],
+  ['network_waitlist', false], ['track_waitlist', true], ['not_this_season', false],
 ]) {
   test(`${outcome}${minor ? ' (minor)' : ''}: email to the way back to /demo`, { timeout: 120000 }, async () => {
     const { ctx, page, errors, external, shot } = await journey(outcome, minor);

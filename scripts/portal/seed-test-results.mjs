@@ -40,8 +40,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     else rid[a.slug] = ok(await sb.from('results').insert(approvedRow(a, app.id, cohorts[a.cohort])).select('id').single(), `result ${a.slug}`).id;
     rid[a.slug] ??= have.id;
   }
-  const [x, y] = [rid.peer, rid.peer2];
-  const pair = ok(await sb.from('peer_matches').select('id').eq('result_a', x).maybeSingle(), 'find pair');
-  if (!pair) ok(await sb.from('peer_matches').insert({ season: SEASON, result_a: x, result_b: y, why_matched: 'Test peer pair.' }), 'pair');
   console.log(`seeded ${TEST_APPLICANTS.length} test applicants (${Object.entries(rid).map(([k, v]) => `${k}=${v}`).join(' ')})`);
 }

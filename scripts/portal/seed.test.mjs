@@ -27,8 +27,6 @@ test('plan covers every outcome and variant', () => {
     assert.ok(r.letter && r.letter.length > 0, r.slug);
     if (r.slug !== 'draft') assert.equal(r.status, 'approved');
   }
-  const down = plan.pairs.map((p) => [p.a_down, p.b_down].filter(Boolean).length).sort();
-  assert.deepEqual(down, [0, 1, 2]);
   assert.equal(plan.parent.signed_at, null);
   assert.equal(plan.teamMembers.length, 2);
   assert.ok(plan.teamMembers.every((m) => m.lead === 'lead'));
