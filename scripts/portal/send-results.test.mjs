@@ -130,7 +130,7 @@ test('SEND_ALLOWLIST unset or not matching refuses before any claim, fetch or lo
   assert.ok(!lines.join().includes('example.com'));
 });
 
-import { renderNts, nextLink, makeNtsLink, NTS_SUBJECT } from './send-results.mjs';
+import { renderNts, nextLink, makeNtsLink, NTS_SUBJECT, dedupe } from './send-results.mjs';
 const ntsTemplate = readFileSync(new URL('../../supabase/templates/results-not-this-season.html', import.meta.url), 'utf8');
 
 test('warm no: short, human, one link to the no-account page, no sign-in or dates', () => {
@@ -188,12 +188,13 @@ test('park on: a cohort-quadron row is sent as before', async () => {
   assert.equal(bodies[0].subject, SUBJECT);
 });
 
-test('park on: non-accepted outcomes are unchanged', async () => {
-  for (const [id, outcome] of [[4, 'network_waitlist'], [5, 'track_waitlist'], [6, 'not_this_season']]) {
+test('every non-accepted outcome gets the warm no (#412)', async () => {
+  for (const [id, outcome] of [[4, 'network_waitlist'], [5, 'track_waitlist'], [6, 'not_this_season'], [7, 'peer']]) {
     const sb = fakeSb({ claimed: true }); const { bodies, fetchImpl } = sentBodies();
     const r = await sendOne({ allowlist: '*', sb, row: cohortRow(id, outcome), template, ntsTemplate, from: FROM, resendKey: 'k', fetchImpl, parkAws: true });
     assert.equal(r, 'sent');
-    assert.equal(bodies[0].subject, outcome === 'not_this_season' ? NTS_SUBJECT : SUBJECT);
+    assert.equal(bodies[0].subject, NTS_SUBJECT);
+    assert.match(bodies[0].text, /4\.3%/);
   }
 });
 
@@ -210,4 +211,10 @@ test('run with park on: aws rows are left out of the send and logged as parked',
   const r = await run({ allowlist: '*', args: { send: true, to: null, test: false }, sb: sbq, template, from: FROM, resendKey: 'k', log: (m) => lines.push(m), fetchImpl, sleep: async () => {}, parkAws: true });
   assert.equal(r.sent, 2); assert.equal(bodies.length, 2);
   assert.match(lines.join('\n'), /1 parked/);
+});
+
+test('dedupe: one mail per address, never a no to an accepted address (#412)', () => {
+  const rows = [cohortRow(1, 'not_this_season'), cohortRow(2, 'peer'), cohortRow(3, 'peer')];
+  rows[0].applications.email = 'In@x.com'; rows[1].applications.email = 'in@x.com '; rows[2].applications.email = 'acc@x.com';
+  assert.deepEqual(dedupe(rows, new Set(['acc@x.com'])).map((r) => r.id), [1]);
 });

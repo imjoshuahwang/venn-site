@@ -42,7 +42,7 @@ export const nextLink = (token) => `${SITE}/next/${token}`;
 // The warm no: three short human lines and one link to the no-account page. No sign-in, no password.
 export function renderNts(template, { name, link }) {
   const html = template.replaceAll('{{ .Name }}', esc(firstName(name))).replaceAll('{{ .Link }}', esc(link));
-  const text = `Hi ${firstName(name)},\n\nThanks for applying to Venn. We got way more applications than we had spots for, so we couldn't fit you in this time.\n\nWe'd still like to keep you in mind. Tap this link and we'll consider you for the next cohort.\n\n${link}\n\nJosh`;
+  const text = `Hi ${firstName(name)},\n\nThanks for applying to Venn. We took 4.3% of applicants this round, so it was really competitive, and we couldn't fit you in this time.\n\nWe'd love to see you apply again. Tap this link and we'll consider you for the next cohort.\n\n${link}\n\nJosh`;
   return { html, text };
 }
 
@@ -74,13 +74,35 @@ export function isParked(row, parkAws = PARK_AWS) {
   return slugs.includes('aws') && !slugs.includes('quadron');
 }
 
-// The peer match path is gone (#404): a legacy outcome='peer' row is never emailed.
+// Every outcome but cohort gets the one warm no (#412): legacy peer and both waitlists included.
+export const NO_OUTCOMES = ['not_this_season', 'peer', 'network_waitlist', 'track_waitlist'];
+export const isNo = (row) => NO_OUTCOMES.includes(row.outcome);
+
+// One mail per address (#412): an address with a cohort result anywhere this season never gets the no, and an address with
+// several pending no rows gets only the first.
+export function dedupe(rows, acceptedEmails) {
+  const seen = new Set();
+  return rows.filter((r) => {
+    const e = r.applications.email.trim().toLowerCase();
+    if (isNo(r) && acceptedEmails.has(e)) return false;
+    if (seen.has(e)) return false;
+    seen.add(e);
+    return true;
+  });
+}
+
 export async function fetchPending(sb) {
   const { data, error } = await sb.from('results')
     .select('id, outcome, cohort:cohorts(slug), applications!inner(name, email, is_test)')
-    .eq('status', 'approved').neq('outcome', 'peer').eq('season', SEASON).is('emailed_at', null).order('id').limit(5000);
+    .eq('status', 'approved').eq('season', SEASON).is('emailed_at', null).order('id').limit(5000);
   if (error) throw new Error(error.message);
   return data;
+}
+
+export async function fetchAcceptedEmails(sb) {
+  const { data, error } = await sb.from('results').select('applications!inner(email)').eq('outcome', 'cohort').eq('season', SEASON).limit(5000);
+  if (error) throw new Error(error.message);
+  return new Set(data.map((r) => r.applications.email.trim().toLowerCase()));
 }
 
 // An invite creates the account; if one already exists the same link works as a recovery. Either way the token is single use.
@@ -117,7 +139,7 @@ export async function sendOne({ sb, row, template, ntsTemplate = readFileSync(NT
   if (claim.error) throw new Error(claim.error.message);
   if (!claim.data.length) return 'already';
   try {
-    const nts = row.outcome === 'not_this_season';
+    const nts = isNo(row);
     const { html, text } = nts ? renderNts(ntsTemplate, { name: row.applications.name, link: await makeNtsLink(sb, row.id) })
       : render(template, { name: row.applications.name, link: await makeLink(sb, email) });
     const post = () => fetchImpl('https://api.resend.com/emails', {
@@ -139,13 +161,18 @@ export async function sendOne({ sb, row, template, ntsTemplate = readFileSync(NT
 
 export async function run({ args, sb, template, from, resendKey, allowlist, log = console.log, fetchImpl, parkAws = PARK_AWS, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const picked = pickRows(await fetchPending(sb), args.to, args.test);
-  const rows = picked.filter((r) => !isParked(r, parkAws));
+  const rows = dedupe(picked.filter((r) => !isParked(r, parkAws)), await fetchAcceptedEmails(sb));
   log(`${rows.length} ${args.test ? 'TEST ' : ''}result(s) approved and not yet emailed${args.to ? ` (restricted to ${args.to.length} address(es))` : ''}${picked.length > rows.length ? `, ${picked.length - rows.length} parked (AWS) and left pending` : ''}.`);
   if (!rows.length) return { sent: 0, failed: 0 };
   if (args.send && !resendKey) throw new Error(NO_KEY);
   if (!args.send) {
-    const r = rows[0];
-    log(`--- sample for result ${r.id} (link is a placeholder)\nSubject: ${SUBJECT}\nFrom: ${from}\n${render(template, { name: r.applications.name, link: linkFor('SAMPLE-SINGLE-USE', 'invite') }).text}`);
+    const by = {};
+    for (const r of rows) by[isNo(r) ? 'no' : 'portal'] = (by[isNo(r) ? 'no' : 'portal'] ?? 0) + 1;
+    log(`by mail: ${JSON.stringify(by)}`);
+    const r = rows.find(isNo) ?? rows[0];
+    const sample = isNo(r) ? renderNts('', { name: r.applications.name, link: nextLink('SAMPLE') }).text
+      : render(template, { name: r.applications.name, link: linkFor('SAMPLE-SINGLE-USE', 'invite') }).text;
+    log(`--- sample for result ${r.id} (link is a placeholder)\nSubject: ${isNo(r) ? NTS_SUBJECT : SUBJECT}\nFrom: ${from}\n${sample}`);
     log('dry run: nothing sent. Add --send to send.');
     return { sent: 0, failed: 0 };
   }
