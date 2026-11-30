@@ -6,11 +6,6 @@ export const devError = (stub: string | null | undefined) => (stub === 'error' ?
 
 export const consentFixture = (stub: string | null) => ({ answers: {}, minor: stub === 'minor', done: false, application: true });
 
-// MouMinor steps: minor (nothing signed), parent (minor signed), confirm (both signed).
-export const minorMouFixture = (stub: string | null) => ({
-  minor: true, confirmed: false, minor_signed: stub === 'parent' || stub === 'confirm', parent_signed: stub === 'confirm', parent_link_signed: false, parent_name: stub === 'confirm' ? 'Ana Okafor' : null,
-});
-
 // Team rows as get_my_team returns them: lead (empty), full (lead with 3), member (non-lead).
 export function teamFixture(stub: string | null) {
   const m = (id: number, email: string, state: string, lead = true) => ({ member_id: id, email, state, is_me: false, lead_is_me: lead });
@@ -19,7 +14,7 @@ export function teamFixture(stub: string | null) {
   return [{ member_id: null, email: STUB_EMAIL, state: '', is_me: true, lead_is_me: true }];
 }
 
-export const EMAILS = ['results-ready', 'results-not-this-season', 'invite', 'magic-link', 'recovery', 'status-update', 'confirmation', 'parent-consent'];
+export const EMAILS = ['results-ready', 'results-not-this-season', 'invite', 'magic-link', 'recovery', 'status-update', 'confirmation'];
 
 const cb = '/portal/auth/callback?token_hash=fixturetoken1234';
 // The index: one label per screen state. Every href must resolve to a route (dev-gallery.test.ts).
@@ -32,9 +27,6 @@ export const GALLERY: [string, string][] = [
   ['Set password', '/portal/set-password?stub=1'], ['Set password error', '/portal/set-password?stub=error'],
   ['Onboarding name', '/portal/onboarding/profile?stub=1'], ['Onboarding name error', '/portal/onboarding/profile?stub=error'],
   ['Onboarding contact', '/portal/onboarding/contact?stub=1'], ['Onboarding contact error', '/portal/onboarding/contact?stub=error'],
-  ['Onboarding MOU', '/portal/mou/minor?stub=1'],
-  ['Minor MOU: student signs', '/portal/mou/minor?stub=minor'], ['Minor MOU: parent signs', '/portal/mou/minor?stub=parent'], ['Minor MOU: confirm', '/portal/mou/minor?stub=confirm'],
-  ['Parent co-sign', '/portal/dev/parent?state=ok'], ['Parent co-sign used', '/portal/dev/parent?state=used'], ['Parent co-sign expired', '/portal/dev/parent?state=expired'],
   ['Consent', '/portal/consent?stub=adult'], ['Consent under 18', '/portal/consent?stub=minor'], ['Ceremony consent', '/portal/ceremony?stub=adult'],
   ['Home ceremony: cohort', '/portal?stub=cohort'], ['Home ceremony: waitlist', '/portal?stub=network_waitlist'], ['Home ceremony: track waitlist', '/portal?stub=track_waitlist'], ['Home ceremony: not this season', '/portal?stub=not_this_season'],
   ['Home after reveal', '/portal?stub=cohort&done=1'], ['Home after reveal: waitlist', '/portal?stub=network_waitlist&done=1'], ['Home no result', '/portal?stub=none'], ['Home error', '/portal?stub=error'],

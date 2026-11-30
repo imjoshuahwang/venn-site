@@ -28,13 +28,6 @@ after(async () => { await browser?.close(); stopServer(server); });
 
 const cur = (page) => page.locator(CUR);
 const title = (page) => page.locator(`${CUR} h1`);
-async function sign(page) {
-  const box = await page.locator(`${CUR} canvas`).boundingBox();
-  await page.mouse.move(box.x + 20, box.y + 60);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 160, box.y + 120, { steps: 8 });
-  await page.mouse.up();
-}
 const fill = async (page, name, value) => { await page.locator(`${CUR} [name="${name}"]`).fill(value); await page.keyboard.press('Enter'); };
 
 function recorder(outcome) {
@@ -92,36 +85,14 @@ async function journey(outcome, minor) {
   await shot(page, 'profile-birthday');
   await fill(page, 'birthday', minor ? '2010-05-05' : '2005-05-05');
 
-  if (minor) {
-    await page.waitForURL(/\/portal\/mou\/minor/);
-    await shot(page, 'mou-terms');
-    await page.keyboard.press('Enter');
-    await sign(page);
-    await shot(page, 'mou-signed');
-    await page.keyboard.press('Enter');
-    await title(page).filter({ hasText: 'parent or guardian' }).waitFor();
-    await shot(page, 'mou-parent');
-    // #387: the student cannot sign for the parent. They send the link, the parent signs on it, then the student confirms.
-    await cur(page).locator('[name=parent_email]').fill('ada.okafor@example.com');
-    await cur(page).locator('[data-next]').click();
-    await cur(page).locator('[data-mode-ready]').waitFor({ state: 'visible' });
-    await shot(page, 'mou-parent-sent');
-    const parent = await ctx.newPage();
-    await parent.goto(`${BASE}/portal/parent/demo-parent-1`);
-    await parent.getByRole('button', { name: 'I agree' }).click();
-    await parent.getByText('you are all set').waitFor();
-    await parent.close();
-    await cur(page).locator('[data-next]').click();
-    await page.waitForURL((u) => !/\/mou\/minor/.test(u.pathname));
-  } else {
-    await page.waitForURL(/\/portal\/mou\/agree/);
-    assert.equal(await cur(page).locator('canvas').count(), 0, '18+ signs no signature');
-    await shot(page, 'mou-terms');
-    await cur(page).locator('[data-next]').click();
-    await title(page).filter({ hasText: 'Ready to agree' }).waitFor();
-    await shot(page, 'mou-agree');
-    await cur(page).getByRole('button', { name: 'I agree' }).click();
-  }
+  // Minors sign the MOU alone, on the same click-through page as adults.
+  await page.waitForURL(/\/portal\/mou\/agree/);
+  assert.equal(await cur(page).locator('canvas').count(), 0, 'no signature canvas for anyone');
+  await shot(page, 'mou-terms');
+  await cur(page).locator('[data-next]').click();
+  await title(page).filter({ hasText: 'Ready to agree' }).waitFor();
+  await shot(page, 'mou-agree');
+  await cur(page).getByRole('button', { name: 'I agree' }).click();
 
   await page.waitForURL(/\/portal\/ceremony/);
   while (!(await title(page).filter({ hasText: 'sound fair' }).count())) await page.keyboard.press('Enter');

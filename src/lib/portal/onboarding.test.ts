@@ -35,18 +35,19 @@ test('ageRoute: missing, malformed, future or impossible birthdays are rejected'
 
 const FULL = ['profile', 'contact', 'mou'] as const;
 const base: OnboardingState = { required: true, profileDone: false, contactDone: false, minor: false, mouDone: false };
-test('default order is profile, then a minor MOU; contact comes after the reveal', () => {
-  assert.equal(nextOnboardingPath({ required: true, profileDone: true, contactDone: false, minor: true, mouDone: false }), '/portal/mou/minor');
+test('default order is profile, then the MOU where the backend asks for it (minors sign like adults); contact comes after the reveal', () => {
+  assert.equal(nextOnboardingPath({ required: true, profileDone: true, contactDone: false, minor: true, mouDone: false, adultMou: true }), '/portal/mou/agree');
+  assert.equal(nextOnboardingPath({ required: true, profileDone: true, contactDone: false, minor: true, mouDone: false }), null);
   assert.equal(nextOnboardingPath({ required: true, profileDone: false, contactDone: false, minor: false, mouDone: false }), '/portal/onboarding/profile');
 });
-test('nextOnboardingPath walks profile, contact, then the MOU (signature for minors, agree for adults)', () => {
+test('nextOnboardingPath walks profile, contact, then the MOU (the same agree page for minors and adults)', () => {
   assert.equal(nextOnboardingPath(base, FULL), '/portal/onboarding/profile');
   assert.equal(nextOnboardingPath({ ...base, profileDone: true }, FULL), '/portal/onboarding/contact');
   assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true }, FULL), null); // prod: adults skip the MOU
   assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, adultMou: true }, FULL), '/portal/mou/agree');
   assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, adultMou: true, mouDone: true }, FULL), null);
-  assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, minor: true }, FULL), '/portal/mou/minor');
-  assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, minor: true, mouDone: true }, FULL), null);
+  assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, minor: true, adultMou: true }, FULL), '/portal/mou/agree');
+  assert.equal(nextOnboardingPath({ ...base, profileDone: true, contactDone: true, minor: true, mouDone: true, adultMou: true }, FULL), null);
 });
 test('nextOnboardingPath stays out of the way when onboarding is not required or state is unknown', () => {
   assert.equal(nextOnboardingPath({ ...base, required: false }, FULL), null);
@@ -75,8 +76,8 @@ test('consent copy names a trusted Venn team member and WhatsApp as the main cha
 });
 
 test('step order comes from the config array and can flip', () => {
-  const s: OnboardingState = { required: true, profileDone: true, contactDone: false, minor: true, mouDone: false };
+  const s: OnboardingState = { required: true, profileDone: true, contactDone: false, minor: true, mouDone: false, adultMou: true };
   assert.equal(nextOnboardingPath(s, ['profile', 'contact', 'mou']), '/portal/onboarding/contact');
-  assert.equal(nextOnboardingPath(s, ['profile', 'mou', 'contact']), '/portal/mou/minor');
+  assert.equal(nextOnboardingPath(s, ['profile', 'mou', 'contact']), '/portal/mou/agree');
   assert.equal(nextOnboardingPath({ ...s, mouDone: true }, ['profile', 'mou', 'contact']), '/portal/onboarding/contact');
 });

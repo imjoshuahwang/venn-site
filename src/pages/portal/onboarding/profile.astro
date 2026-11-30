@@ -35,7 +35,7 @@ const today = new Date().toISOString().slice(0, 10);
     <Slide title="And where do you live?" lead="A city and country is plenty. It helps us place you in a cohort that fits your time zone.">
       <input name="location" autocomplete="address-level2" enterkeyhint="next" maxlength="200" required value={v.location} aria-label="place you live" placeholder="City, country" />
     </Slide>
-    <Slide title="When were you born?" lead="We ask once so we know who needs a parent to sign alongside you. Nothing else uses it." cta="Save" error={error}>
+    <Slide title="When were you born?" lead="We ask once so we can set up your account for your age. Nothing else uses it." cta="Save" error={error}>
       <input name="birthday" type="date" autocomplete="bday" required min="1900-01-01" max={today} aria-label="birthday" />
     </Slide>
   </SlideDeck>

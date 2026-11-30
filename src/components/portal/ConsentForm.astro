@@ -3,13 +3,13 @@
 import { CONSENT_CLAUSES, CONSENT_CONFIRM, CONSENT_DRAFT, CONSENT_PAGES, CONSENT_VERSION } from '../../data/consent';
 import SlideDeck from './slides/SlideDeck.astro';
 import Slide from './slides/Slide.astro';
-interface Props { answers?: Record<string, boolean>; minor?: boolean }
-const { answers = {}, minor = false } = Astro.props;
+interface Props { answers?: Record<string, boolean> }
+const { answers = {} } = Astro.props;
 const clause = Object.fromEntries(CONSENT_CLAUSES.map((c) => [c.key, c]));
 const checked = (name: string) => (name in answers ? answers[name] : clause[name].default);
 ---
 <SlideDeck label="Consent">
-  <div data-consent data-version={CONSENT_VERSION} data-minor={minor ? '1' : '0'} data-draft={CONSENT_DRAFT ? '1' : '0'} hidden></div>
+  <div data-consent data-version={CONSENT_VERSION} data-draft={CONSENT_DRAFT ? '1' : '0'} hidden></div>
   {CONSENT_PAGES.map((p) => (
     <Slide title={p.title} lead={p.summary} cta={p.cta}>
       {(p.choices ?? []).map((n) => (
@@ -46,7 +46,7 @@ const checked = (name: string) => (name in answers ? answers[name] : clause[name
     // The single yes answers the three required clauses; the optional ones are the choices on the data page.
     const clauses = { coordinator_groups: true, data_use: true, retention: true, ...Object.fromEntries(boxes.map((b) => [b.name, b.checked])) };
     const res = await fetch('/portal/consent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ version: meta.dataset.version, clauses }) }).catch(() => null);
-    if (res && res.ok) { location.assign(meta.dataset.minor === '1' ? '/portal/cosign' : '/portal'); return; }
+    if (res && res.ok) { location.assign('/portal'); return; }
     btn.disabled = false;
     err.textContent = 'That did not save. Check your connection and try again.';
   });

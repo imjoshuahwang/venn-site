@@ -1,4 +1,4 @@
-export const STEPS = ['link_opened', 'password_set', 'profile_saved', 'org_confirmed', 'phone_saved', 'mou_signed', 'parent_signed',
+export const STEPS = ['link_opened', 'password_set', 'profile_saved', 'org_confirmed', 'phone_saved', 'mou_signed',
   'reveal_started', 'reveal_finished', 'share_tapped', 'share_done', 'linkedin_opened', 'next_steps_opened', 'mentor_compose_opened'] as const;
 export type Step = (typeof STEPS)[number];
 

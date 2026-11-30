@@ -7,7 +7,6 @@ export const DEV_ROUTES = [
   ['/demo', './src/demo/demo.astro'],
   ['/portal/dev', './src/dev/portal/index.astro'],
   ['/portal/dev/deck', './src/dev/portal/deck.astro'],
-  ['/portal/dev/parent', './src/dev/portal/parent.astro'],
   ['/portal/dev/result', './src/dev/portal/result.astro'],
   ['/portal/dev/guiding', './src/dev/portal/guiding.ts'],
   ['/portal/dev/mou', './src/dev/portal/mou.ts'],

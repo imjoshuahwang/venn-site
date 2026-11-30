@@ -139,13 +139,13 @@ test('adult: set-password, profile, contact, then /portal (390px)', async () => 
   await ctx.close();
 });
 
-test('under 18: ends on the MOU step (390px)', async () => {
+test('under 18: onboards exactly like an adult and ends on /portal (390px)', async () => {
   const u = { ...(await makeUser('minor', 'high_school')), tag: 'minor' };
   const ctx = await browser.newContext(ctxOpts()); const page = await ctx.newPage();
   await toProfile(page, u);
-  await profile(page, u, bday(18, 1), /^\/portal\/mou\/minor$/); // turns 18 tomorrow: the minor MOU step comes right after the profile
+  await profile(page, u, bday(18, 1)); // turns 18 tomorrow: still a minor, and the path is the same as an adult's
   await contact(page, u);
-  await page.waitForURL((u) => u.pathname === '/portal/mou/minor'); // contact is saved, and the minor still ends on the MOU step
+  await page.waitForURL((u) => /^\/portal(\/ceremony)?$/.test(u.pathname)); // minors sign alone, so no parent step stands in the way
   await ctx.close();
 });
 

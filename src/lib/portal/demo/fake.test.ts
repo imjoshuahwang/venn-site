@@ -46,7 +46,7 @@ test('state persists within a session and is isolated between sessions', async (
   assert.equal(sigB.data, null);
 });
 
-test('onboarding, consent, team, phone, guiding, minor and parent RPCs', async () => {
+test('onboarding, consent, team, phone, guiding RPCs', async () => {
   const id = newDemoId(); createDemoSession(id, 'cohort-aws', { minor: true });
   const c = sb(id);
   assert.equal((await c.rpc('get_onboarding')).data.minor, true);
@@ -67,16 +67,6 @@ test('onboarding, consent, team, phone, guiding, minor and parent RPCs', async (
   const res = (await c.from('results').select('*').limit(1).maybeSingle()).data;
   await c.rpc('save_guiding_answers', { p_result_id: res.id, p_answers: { goal: 'x' } });
   assert.deepEqual((await c.from('guiding_answers').select('question, answer').eq('result_id', res.id)).data, [{ question: 'goal', answer: 'x', result_id: res.id }]);
-  assert.equal((await c.rpc('minor_mou_state')).data.minor, true);
-  await c.rpc('minor_mou_sign', { p_role: 'minor', p_png: 'p', p_parent_name: null });
-  await c.rpc('minor_mou_sign', { p_role: 'parent', p_png: 'p', p_parent_name: 'Ana' });
-  await c.rpc('minor_mou_confirm');
-  const m = (await c.rpc('minor_mou_state')).data; assert.equal(m.confirmed, true); assert.equal(m.parent_name, 'Ana');
-  const tok = (await c.rpc('request_parent_consent', { p_user_id: 'u', p_parent_email: 'p@e.co' })).data;
-  assert.equal((await c.rpc('parent_consent_state', { p_token: tok })).data, 'ok');
-  await c.rpc('sign_parent_consent', { p_token: tok });
-  assert.equal((await c.rpc('parent_consent_state', { p_token: tok })).data, 'used');
-  assert.ok((await c.rpc('parent_consent_context', { p_token: tok })).data[0].first_name);
 });
 
 test('generic RPCs: rate limit, links, funnel, viewed, ceremony, refer', async () => {

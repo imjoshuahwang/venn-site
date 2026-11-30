@@ -320,17 +320,6 @@
     - tap [data-guiding] [data-save]
     - expect-visible [data-guiding] [data-status]
     - expect-content Saved\. You can change
-- name: parent-cosign-known-token
-  on: /portal/login
-  steps:
-    - reset-test-state
-    - goto /portal/parent/portal-seed-parent-token-local-only
-    - expect-visible button:has-text("I agree")
-    - tap button:has-text("I agree")
-    - expect-content has been signed
-    - goto /portal/parent/portal-seed-parent-token-local-only
-    - expect-content has been signed
-    - expect-absent button:has-text("I agree")
 - name: team-lead-invite-and-member-view
   on: /portal/login
   steps:
@@ -369,13 +358,6 @@
     - tap [data-yes]
     - expect-absent form.consent
     - expect-visible main
-- name: parent-token-reused-or-expired
-  on: /portal/login
-  steps:
-    - reset-test-state
-    - goto /portal/parent/portal-seed-parent-token-expired
-    - expect-content expired or is not valid
-    - expect-absent button:has-text("I agree")
 - name: team-remove-loses-access
   on: /portal/login
   steps:

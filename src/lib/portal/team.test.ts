@@ -7,9 +7,9 @@ const row = (o: object) => ({ member_id: 1, email: 'a@x.org', state: 'invited', 
 
 test('teamView: empty, seats left, full, state words', () => {
   assert.equal(teamView([]).members.length, 0);
-  const v = teamView([row({}), row({ member_id: 2, state: 'waiting on parent' })] as any);
+  const v = teamView([row({}), row({ member_id: 2, state: 'joined' })] as any);
   assert.equal(v.canAdd, true); assert.equal(v.canRemove, true);
-  assert.equal(v.members[1].label, 'waiting on parent');
+  assert.equal(v.members[1].label, 'joined');
   const full = teamView([1, 2, 3].map((n) => row({ member_id: n })) as any);
   assert.equal(full.canAdd, false); assert.equal(TEAM_MAX, 3);
   assert.equal(teamView([row({ lead_is_me: false })] as any).canAdd, false);

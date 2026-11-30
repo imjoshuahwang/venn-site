@@ -26,9 +26,9 @@ const home = stub ? { ceremony: fixture(stub, Astro.url.searchParams.get('done')
 const { ceremony, consentFailed } = home;
 const replay = ceremony.status === 'ok' && !!ceremony.result.doneAt && Astro.url.searchParams.get('replay') === '1';
 const inCeremony = replay || (ceremony.status === 'ok' && initialScreen(ceremony.result) === 'ceremony');
-// #127 consent, #128 parent, #132 phone are on their own pages: setup slots show only in stub mode unless ?setup=0.
+// #127 consent, #132 phone are on their own pages: setup slots show only in stub mode unless ?setup=0.
 const showSlots = !replay && !!stubMode() && Astro.url.searchParams.get('setup') !== '0';
-const setup = { consent: !showSlots, parent: !showSlots, phone: !showSlots };
+const setup = { consent: !showSlots, phone: !showSlots };
 if (home.redirectToConsent) return Astro.redirect('/portal/ceremony', 303);
 const email = stub ? STUB_EMAIL : Astro.locals.user?.email ?? '';
 // Demo (dev only, #336): the last screen of the journey offers the way back to /demo. Compiled out of builds.

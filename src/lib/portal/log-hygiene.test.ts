@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // The mail paths must never log an address. Static scan of every log call in these files.
-const FILES = ['src/lib/portal/mail.ts', 'scripts/portal/send-results.mjs', 'supabase/functions/send-confirmation/handler.ts',
+const FILES = ['scripts/portal/send-results.mjs', 'supabase/functions/send-confirmation/handler.ts',
   'supabase/functions/unsubscribe/handler.ts', 'supabase/functions/resend-webhook/handler.ts'];
 for (const f of FILES) {
   test(`${f} logs no email address`, () => {

@@ -28,13 +28,13 @@ test('reduced motion: only a 200ms crossfade, for every outcome', () => {
 });
 
 test('setup steps: done ones are skipped, text josh is last and only after the letter', () => {
-  const all = setupSteps({ consent: false, parent: false, phone: false });
-  assert.deepEqual(all.before.map((s) => s.id), ['consent', 'parent']);
+  const all = setupSteps({ consent: false, phone: false });
+  assert.deepEqual(all.before.map((s) => s.id), ['consent']);
   assert.deepEqual(all.after.map((s) => s.id), ['phone']);
-  const some = setupSteps({ consent: true, parent: true, phone: false });
+  const some = setupSteps({ consent: true, phone: false });
   assert.deepEqual(some.before, []);
   assert.deepEqual(some.after.map((s) => s.id), ['phone']);
-  const none = setupSteps({ consent: true, parent: true, phone: true });
+  const none = setupSteps({ consent: true, phone: true });
   assert.deepEqual([none.before, none.after], [[], []]);
 });
 
@@ -53,11 +53,11 @@ const mkApi = (fail = {}) => {
   };
 };
 const result = { id: 7, outcome: 'cohort', viewedAt: null, doneAt: null };
-const doneSetup = { consent: true, parent: true, phone: true };
+const doneSetup = { consent: true, phone: true };
 
 test('ceremony walks setup -> sealed -> revealing -> letter -> text josh -> home', async () => {
   const api = mkApi();
-  const c = createCeremony({ result, setup: { consent: false, parent: true, phone: false }, reduced: false, api });
+  const c = createCeremony({ result, setup: { consent: false, phone: false }, reduced: false, api });
   assert.equal(c.state.screen, 'setup:consent');
   c.next();
   assert.equal(c.state.screen, 'sealed');

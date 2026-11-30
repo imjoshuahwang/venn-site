@@ -24,7 +24,7 @@ begin
     values ('student', 'Bo Chan', 'bo@example.com', 'Beta HS', 'Tutoring app', '/apply') returning id into ab;
   insert into public.applications (role, name, email, working_on, source) values ('student', 'Cy Park', 'cy@example.com', 'x', '/apply') returning id into ac;
   insert into public.applications (role, name, email, working_on, source) values ('student', 'Di Roe', 'di@example.com', 'x', '/apply') returning id into ad;
-  -- adults, so the fail-closed minor guard on sign_mou does not apply to this fixture
+  -- adult fixture
   update public.applications set level = 'college', birthday = (public.onboarding_today() - interval '20 years')::date;
   insert into public.cohorts (slug, name, seat_cap) values ('q', 'Quadron', 2) returning id into coh;
   insert into public.results (application_id, outcome, cohort_id, status) values (aa, 'cohort', coh, 'approved') returning id into ra;

@@ -29,7 +29,7 @@ test('every section has a plain summary above full text, and the last section is
 
 test('copy covers every topic in #191', () => {
   const text = CONSENT_SECTIONS.map((p) => p.body.join(' ')).join('\n').toLowerCase();
-  for (const p of ['parent or legal guardian', 'aligned', 'does not mean sponsored', 'endorses', 'logo', 'never sell', 'only for your cohort', 'private dms', 'off-platform',
+  for (const p of ['aligned', 'does not mean sponsored', 'endorses', 'logo', 'never sell', 'only for your cohort', 'private dms', 'off-platform',
     'ai may help read', 'anonymized', 'contact@joinvenn.org', 'no automatic purge', 'top 10%', 'does not guarantee', 'cloud credits', 'mentorship', 'liable']) assert.ok(text.includes(p), p);
   assert.ok(CONSENT_CLAUSES.find((c) => c.key === 'highlights')!.text.toLowerCase().includes('first name, school and project results'));
 });

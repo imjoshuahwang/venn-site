@@ -15,7 +15,7 @@ test('the notice shows once: the first take returns the next step, the second re
 test('no cookie means no notice on a revisit', () => assert.equal(takeAccountNotice(jar({})), null));
 test('a hostile target falls back to the portal home', () => {
   for (const v of ['https://evil.example', '//evil.example', '/other', '', null]) assert.equal(noticeTarget(v), '/portal');
-  assert.equal(noticeTarget('/portal/mou/minor'), '/portal/mou/minor');
+  assert.equal(noticeTarget('/portal/mou/agree'), '/portal/mou/agree');
 });
 test('the copy names the portal link and the hub', () => {
   assert.match(NOTICE_LEAD, /joinvenn\.org\/portal/);

@@ -1,10 +1,9 @@
--- Minor integrity (#387): one is_minor(), a guarded update_my_account, parent signature only via the emailed link. LOCAL db only; rolls back.
+-- Minor integrity (#387, #413): one is_minor(), a guarded update_my_account, birthday locks, and a minor signs the MOU alone. LOCAL db only; rolls back.
 begin;
 do $$
 declare
   hs uuid := gen_random_uuid(); kid uuid := gen_random_uuid(); ad uuid := gen_random_uuid(); un uuid := gen_random_uuid();
-  coh bigint; rid bigint; ok boolean; b date; today date := public.onboarding_today();
-  png text := encode('\x89504e470d0a1a0a'::bytea || decode(repeat('00', 200), 'hex'), 'base64');
+  coh bigint; rid bigint; ok boolean; ob jsonb; b date; today date := public.onboarding_today();
 begin
   insert into auth.users (id, email, email_confirmed_at) values (hs, 'hs@example.com', now()), (kid, 'kid@example.com', now()),
     (ad, 'adult@example.com', now()), (un, 'unconfirmed@example.com', null);
@@ -27,11 +26,6 @@ begin
   -- one definition of minor: level or birthday, confirmed email only
   if not (public.is_minor(hs) and public.is_minor(kid)) then raise exception 'minor not detected'; end if;
   if public.is_minor(ad) or public.is_minor(un) or public.is_minor(gen_random_uuid()) then raise exception 'adult or unknown flagged minor'; end if;
-
-  set local role service_role;
-  perform public.request_parent_consent(kid, 'dad@example.com');
-  reset role;
-  delete from public.parent_consents where user_id = kid;
 
   -- update_my_account: same range as onboarding (12 to 25)
   perform set_config('request.jwt.claims', json_build_object('sub', ad, 'email', 'adult@example.com')::text, true);
@@ -62,41 +56,27 @@ begin
   if not ok then raise exception 'onboarding flipped a signed minor to adult'; end if;
   reset role;
 
-  -- the minor cannot sign the parent role on this page, and a minor signature alone does not confirm
-  perform set_config('request.jwt.claims', json_build_object('sub', hs, 'email', 'hs@example.com')::text, true);
-  set local role authenticated;
-  perform public.minor_mou_sign('minor', png);
-  begin perform public.minor_mou_sign('parent', png, 'Mom Lee'); ok := false; exception when insufficient_privilege then ok := true; end;
-  if not ok then raise exception 'minor signed as parent'; end if;
-  begin perform public.minor_mou_confirm(); ok := false; exception when others then ok := true; end;
-  if not ok then raise exception 'confirmed without the parent link'; end if;
-  reset role;
-  if (select parent_sig from public.minor_mou where user_id = hs) is not null then raise exception 'parent_sig stored'; end if;
-
   -- parent_consents-only lock path
   insert into public.parent_consents (user_id, parent_email, token_hash, expires_at, signed_at)
     values (hs, 'mom@example.com', 'h', now() + interval '1 day', now());
   if not public.birthday_locked(hs) then raise exception 'parent_consents does not lock'; end if;
   delete from public.parent_consents where user_id = hs;
-  -- sign_mou: an unconfirmed minor cannot sign the typed-name MOU, even as lead of an approved cohort result
+  -- #413: a minor with a cohort result signs the MOU alone, no parent step, and onboarding then asks for nothing more
   insert into public.cohorts (slug, name, seat_cap) values ('mi-c', 'MI', 10) returning id into coh;
   insert into public.results (application_id, outcome, cohort_id, status)
     values ((select id from public.applications where email = 'hs@example.com'), 'cohort', coh, 'approved') returning id into rid;
+  update public.applications set onboarding_started_at = now(), onboarding_profile_at = now(), onboarding_consent_at = now()
+    where email = 'hs@example.com';
   perform set_config('request.jwt.claims', json_build_object('sub', hs, 'email', 'hs@example.com')::text, true);
   set local role authenticated;
-  begin perform public.sign_mou(rid, 'Hal Student', true); ok := false; exception when insufficient_privilege then ok := true; end;
-  reset role;
-  if not ok then raise exception 'unconfirmed minor signed the typed-name MOU'; end if;
-  if exists (select 1 from public.mou_signatures where result_id = rid) then raise exception 'signature stored for a minor'; end if;
-
-  -- parent signed through the emailed link: confirm works
-  insert into public.parent_consents (user_id, parent_email, token_hash, expires_at, signed_at)
-    values (hs, 'mom@example.com', 'h2', now() + interval '1 day', now());
-  perform set_config('request.jwt.claims', json_build_object('sub', hs, 'email', 'hs@example.com')::text, true);
-  set local role authenticated;
-  perform public.minor_mou_confirm();
+  ob := public.get_onboarding();
+  if (ob->>'minor')::boolean is not true or (ob->>'required')::boolean is not false or (ob->>'mou_done')::boolean is not false then
+    raise exception 'minor onboarding differs from an adult before signing: %', ob;
+  end if;
   perform public.sign_mou(rid, 'Hal Student', true);
+  ob := public.get_onboarding();
   reset role;
-  if not exists (select 1 from public.mou_signatures where result_id = rid and user_id = hs) then raise exception 'confirmed minor could not sign'; end if;
+  if not exists (select 1 from public.mou_signatures where result_id = rid and user_id = hs) then raise exception 'minor could not sign alone'; end if;
+  if (ob->>'required')::boolean is not false or (ob->>'mou_done')::boolean is not true then raise exception 'onboarding still requires something after signing: %', ob; end if;
 end $$;
 rollback;
