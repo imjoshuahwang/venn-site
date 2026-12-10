@@ -16,11 +16,28 @@ const demoRoute = { name: 'demo-route', hooks: { 'astro:config:setup': ({ comman
   if (command === 'dev') for (const [pattern, entrypoint] of DEV_ROUTES) injectRoute({ pattern, entrypoint });
 } } };
 
+// Pages answer `Accept: text/markdown` with their .md twin (ADR 0007). vercel.json rewrites run after static files, so these
+// routes go into the build output ahead of the filesystem check, one per twin the build wrote.
+const mdNegotiation = { name: 'md-negotiation', hooks: { 'astro:build:done': async ({ dir }) => {
+  const { readFile, writeFile, readdir } = await import('node:fs/promises');
+  const out = '.vercel/output', cfgPath = `${out}/config.json`;
+  const cfg = JSON.parse(await readFile(cfgPath, 'utf8'));
+  const twins = (await readdir(dir, { recursive: true })).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  const names = twins.filter((t) => t !== 'index').join('|'); // twin names are slugs: letters, digits, - and /
+  const src = `^/(${names})/?$`;
+  const has = [{ type: 'header', key: 'accept', value: '.*text/markdown.*' }];
+  const md = { src, has, dest: '/$1.md', headers: { Vary: 'Accept' } };
+  const home = { src: '^/$', has, dest: '/index.md', headers: { Vary: 'Accept' } };
+  const vary = { src: `^/(?:${names})?/?$`, headers: { Vary: 'Accept' }, continue: true };
+  cfg.routes.splice(cfg.routes.findIndex((r) => r.handle === 'filesystem'), 0, vary, home, md);
+  await writeFile(cfgPath, JSON.stringify(cfg, null, 2));
+} } };
+
 export default defineConfig({
   site: 'https://joinvenn.org',
   trailingSlash: 'ignore',
   adapter: vercel(),
-  integrations: [demoRoute, sitemap({ filter: (page) => !page.includes('/apply') && !page.includes('/refer') && !page.includes('/unsubscribe') && !page.includes('/portal') })],
+  integrations: [demoRoute, mdNegotiation, sitemap({ filter: (page) => !page.includes('/apply') && !page.includes('/refer') && !page.includes('/unsubscribe') && !page.includes('/portal') })],
   security: { allowedDomains: [{ hostname: 'joinvenn.org', protocol: 'https' }, { hostname: 'www.joinvenn.org', protocol: 'https' }] },
   devToolbar: { enabled: false },
   redirects: { '/seasons': '/#seasons' },
