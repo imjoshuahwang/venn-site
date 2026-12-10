@@ -6,3 +6,4 @@
 - [0004 Minor detection uses applications.level](0004-minor-detection.md)
 - [0005 Peer match data layer](0005-peer-matches.md)
 - [0006 Students under 18 sign the MOU alone](0006-minors-sign-alone.md)
+- [0007 Every public page has a markdown twin, served on request](0007-markdown-twins.md)

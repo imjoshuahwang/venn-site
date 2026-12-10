@@ -5,6 +5,8 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/global.css';
 import Icons from '../components/Icons.astro';
+import { twinPaths } from '../lib/mirrors';
+const twins = await twinPaths();
 
 interface Props {
   title: string;
@@ -19,6 +21,10 @@ interface Props {
 
 const { title, description, type = 'website', schema, bare = false, noindex = false, ogTitle = title, shareUrl = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// This page's markdown twin, if it has one (/students -> /students.md).
+const path = Astro.url.pathname;
+const twinPath = path === '/' ? '/index.md' : `${path.replace(/\/$/, '')}.md`;
+const twin = twins.has(twinPath) ? twinPath : null;
 // Sitewide entity data for search and AI engines. Separate from the per-page `schema` prop.
 const site = {
   '@context': 'https://schema.org',
@@ -57,7 +63,8 @@ const site = {
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:alt" content="Venn">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="alternate" type="text/markdown" href="/llms.txt" title="llms.txt">
+  {twin && <link rel="alternate" type="text/markdown" href={twin}>}
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
   <script type="application/ld+json" set:html={JSON.stringify(site)} />
   {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
