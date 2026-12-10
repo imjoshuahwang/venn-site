@@ -1,12 +1,12 @@
 ---
 // One question per screen. Submissions go through the Supabase function `submit_application` (see supabase/migrations),
 // which returns the applicant's private page token (not the public ref_code). `locked` = the focused /apply page: slim top progress bar, no wandering off.
+import { roles, levels, building, collegeOnly } from '../data/apply';
 const { locked = false } = Astro.props;
 import { TURNSTILE_TEST } from '../lib/portal/turnstile-test-keys.ts';
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? TURNSTILE_TEST.siteKey : '');
 const url = import.meta.env.PUBLIC_SUPABASE_URL ?? '';
 const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '';
-import { roles, levels, building, collegeOnly } from '../data/apply';
 ---
 <form class:list={['form', { locked }]} id="apply-form" data-url={url} data-key={key} novalidate>
   <div class="progress" aria-hidden="true"><div class="progress-bar"><i></i></div><span class="progress-txt">0% done</span></div>
@@ -66,7 +66,7 @@ import { roles, levels, building, collegeOnly } from '../data/apply';
   import { capMessage } from '../scripts/apply-errors';
   import { minWait } from '../scripts/wait';
   import { turnstileToken, turnstileReset } from '../scripts/turnstile';
-  import { roleCopy } from '../data/apply';
+  import { roleCopy } from '../data/apply.ts';
 
   const form = document.getElementById('apply-form') as HTMLFormElement;
   const status = document.getElementById('f-status')!;

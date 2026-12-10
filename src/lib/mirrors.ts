@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { faq } from '../data/faq';
 import { gets as studentGets, how as studentHow } from '../data/students';
 import { stats, steps, season, gets as companyGets, rules } from '../data/startups';
+import { roles, levels, building, collegeOnly, roleCopy } from '../data/apply';
 
 export const SITE = 'https://joinvenn.org';
 export const NAME = 'Venn';
@@ -11,7 +12,9 @@ export const SUMMARY = 'Venn is a selective network of student organizations tha
 export type Mirror = { path: string; url: string; title: string; description: string; md: string };
 
 const link = (path: string) => `${SITE}${path}`;
-const mdUrl = (path: string) => `${SITE}${path === '/' ? '/index' : path.replace(/\/$/, '')}.md`;
+// '/' -> /index.md, '/guides/' -> /guides.md, '/guides/x/' -> /guides/x.md
+const mdPath = (path: string) => `${path === '/' ? '/index' : path.replace(/\/$/, '')}.md`;
+const mdUrl = (path: string) => `${SITE}${mdPath(path)}`;
 
 function home(): Mirror {
   const md = `# Venn: the student organization connector
@@ -95,6 +98,56 @@ One email, one 20-minute call, and a match plan for your program: contact@joinve
   return { path: '/startups', url: link('/startups'), title: 'For companies', description: 'How companies run programs through Venn: steps, Season timeline, what you get.', md };
 }
 
+function apply(): Mirror {
+  const [org, work, need] = roleCopy.student;
+  const md = `# Apply to Venn
+
+> Students in high school or college who are building something apply free. Every application is read by a person, and the answer comes to the email given.
+
+Form: ${link('/apply')}
+
+The form is one question per screen and needs a person to fill it in. It asks:
+
+1. **Who are you?** ${roles.map((r) => `${r.title} (${r.sub.toLowerCase()})`).join('; ')}.
+2. **Where are you in school?** (students) ${levels.map((l) => l.title).join(', ')}.
+3. **What are you building?** (students, pick all that apply) ${building.join(', ')}. ${collegeOnly} shows only to college students.
+4. **What's your name?**
+5. **Where can we reach you?** An email address.
+6. **${org}** College clubs are asked "${roleCopy.college_club[0]}" and companies "${roleCopy.organization[0]}".
+7. **Anywhere we can see it?** Optional link or handle.
+8. **${work}**
+9. **${need}** Optional.
+
+Companies can skip the form and write to contact@joinvenn.org.
+`;
+  return { path: '/apply', url: link('/apply'), title: 'Apply', description: 'Who can apply and every question the application form asks.', md };
+}
+
+function refer(): Mirror {
+  const md = `# Refer friends to Venn
+
+> After applying, each applicant gets a private link in their confirmation email to share their application and bring a friend.
+
+Page: ${link('/refer')}
+
+The page only works from the link in the confirmation email. Without it, start at ${link('/apply')}.
+`;
+  return { path: '/refer', url: link('/refer'), title: 'Refer friends', description: 'What the referral page is and why it needs the confirmation email link.', md };
+}
+
+async function guides(): Promise<Mirror> {
+  const list = (await getGuides()).map(guideMirror);
+  const md = `# Guides
+
+> Playbooks from Venn for students running clubs, nonprofits, projects and startups.
+
+Page: ${link('/guides/')}
+
+${list.map((g) => `- [${g.title}](${mdUrl(g.path)}): ${g.description}`).join('\n')}
+`;
+  return { path: '/guides/', url: link('/guides/'), title: 'Guides', description: 'Every Venn guide, newest first.', md };
+}
+
 export async function getGuides() {
   return (await getCollection('guides')).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
 }
@@ -114,14 +167,14 @@ ${(g.body ?? '').trim()}
 }
 
 export async function getPages() {
-  return [home(), students(), startups()];
+  return [home(), students(), startups(), apply(), refer(), await guides()];
 }
 
 export const llmsHeader = `# ${NAME}
 
 > ${SUMMARY}
 
-Free for students, always. Companies pay Venn. Venn never sells or shares student data. Contact: contact@joinvenn.org. Every page below has a plain markdown version at the same path with .md.
+Free for students, always. Companies pay Venn. Venn never sells or shares student data. Students in high school or college who are building something can apply. Every page has a plain markdown version at its path plus .md, and pages also return markdown when asked with \`Accept: text/markdown\`. Contact: contact@joinvenn.org
 `;
 
 export async function llmsTxt() {
@@ -137,11 +190,15 @@ ${pages.map(line).join('\n')}
 
 ${guides.map(line).join('\n')}
 
+## Actions
+
+- [Apply](${link('/apply')}): a person fills in the form, one question per screen; the questions are in ${mdUrl('/apply')}
+- [Contact](mailto:contact@joinvenn.org): companies, partnerships and anything else
+
 ## Optional
 
-- [Apply](${link('/apply')}): the application form for students
+- [Full text of this site](${link('/llms-full.txt')}): every page and guide in one file
 - [Sitemap](${link('/sitemap-index.xml')}): every public page
-- [Full text of this site](${link('/llms-full.txt')}): all pages and guides in one file
 `;
 }
 
@@ -155,4 +212,10 @@ ${[...pages, ...guides].map(section).join('\n\n---\n\n')}
 `;
 }
 
-export { mdUrl };
+// Every markdown twin path on the site, for <link rel="alternate"> and the twin test.
+export async function twinPaths() {
+  const all = [...(await getPages()), ...(await getGuides()).map(guideMirror)];
+  return new Set(all.map((m) => mdPath(m.path)));
+}
+
+export { mdUrl, mdPath };
