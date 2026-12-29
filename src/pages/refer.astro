@@ -333,7 +333,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     const org = !!st.role && st.role !== 'student';
     $('#steps-label').textContent = submitted ? 'Step 2 of 2 done' : 'Step 2 of 2: share';
     $('#bar').style.transform = `scaleX(${submitted ? 1 : 0.5})`;
-    $('#headline').textContent = submitted ? `Submitted, ${nm}. You're in the running for F26.`
+    $('#headline').textContent = submitted ? `Submitted, ${nm}. You're in the running for W27.`
       : voided ? "This application wasn't submitted in time, so it's void."
       : `Your application is saved, ${nm}. It's submitted once you share it.`;
     $('#subline').textContent = submitted ? 'Know someone building something? Send them your link below. Up to 10 friends count.'
@@ -551,7 +551,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
       const b = $('#share');
       b.hidden = false;
       b.addEventListener('click', () => {
-        const p = navigator.share({ text: "I just applied to Venn's F26 season. If you're building something, apply with my link:", url: link });
+        const p = navigator.share({ text: "I just applied to Venn's W27 season. If you're building something, apply with my link:", url: link });
         p.catch(() => { /* cancelled */ });
       });
     }

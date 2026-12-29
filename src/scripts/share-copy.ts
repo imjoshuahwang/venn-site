@@ -8,15 +8,15 @@ export { LINKEDIN_POSTS, OPENERS, SMS_TEXTS, VENN_LINKEDIN } from '../data/share
 export const FRIEND_EMAILS: { subject: string; body: string }[] = [
   {
     subject: 'Apply to Venn with me',
-    body: "Hey {friend},\n\nI just applied to Venn F26. It's a season for high schoolers who are already building things (clubs, projects, nonprofits, startups). You'd be a good fit, so I'm sending you my link: {link}\n\n{name}",
+    body: "Hey {friend},\n\nI just applied to Venn W27. It's a season for high schoolers who are already building things (clubs, projects, nonprofits, startups). You'd be a good fit, so I'm sending you my link: {link}\n\n{name}",
   },
   {
     subject: 'You should apply to this',
-    body: "Hi {friend},\n\nRemember {blank}? I'm building it, and I applied to Venn's fall batch to build it with other high schoolers doing the same. You should apply too: {link}\n\n{name}",
+    body: "Hi {friend},\n\nRemember {blank}? I'm building it, and I applied to Venn's winter batch to build it with other high schoolers doing the same. You should apply too: {link}\n\n{name}",
   },
   {
     subject: 'Thought of you for this',
-    body: "Hey {friend}, quick one:\n\nVenn picks a small batch of high schoolers building things each season. I applied for F26 and thought of you right away. Here's my link: {link}\n\n{name}",
+    body: "Hey {friend}, quick one:\n\nVenn picks a small batch of high schoolers building things each season. I applied for W27 and thought of you right away. Here's my link: {link}\n\n{name}",
   },
 ];
 
